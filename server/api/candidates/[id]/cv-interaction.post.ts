@@ -5,16 +5,21 @@ import webpush from "web-push";
 import { getErrorDebugMessage } from "../../../utils/proxyError";
 import { getBackendAuthHeaders } from "../../../utils/backendAuth";
 
-const DEFAULT_VAPID_PUBLIC_KEY =
-  "BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok";
-const DEFAULT_VAPID_PRIVATE_KEY = "oJXO_P5wuj45JaC8taPC1E3pPR8Hu1zi_kAiv5yAaNg";
-const DEFAULT_VAPID_SUBJECT = "mailto:contacto@franciscojgh.com";
-
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT || DEFAULT_VAPID_SUBJECT,
-  process.env.VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY,
-  process.env.VAPID_PRIVATE_KEY || DEFAULT_VAPID_PRIVATE_KEY,
+const localVapidSubject =
+  process.env.VAPID_SUBJECT || "mailto:contacto@franciscojgh.com";
+const localVapidPublicKey = process.env.VAPID_PUBLIC_KEY?.trim() || "";
+const localVapidPrivateKey = process.env.VAPID_PRIVATE_KEY?.trim() || "";
+const localWebPushEnabled = Boolean(
+  localVapidPublicKey && localVapidPrivateKey,
 );
+
+if (localWebPushEnabled) {
+  webpush.setVapidDetails(
+    localVapidSubject,
+    localVapidPublicKey,
+    localVapidPrivateKey,
+  );
+}
 
 export default defineEventHandler(async (event) => {
   const candidateId = getRouterParam(event, "id");
@@ -81,7 +86,7 @@ export default defineEventHandler(async (event) => {
       "..",
       ".push-subscription.json",
     );
-    if (fs.existsSync(subPath)) {
+    if (localWebPushEnabled && fs.existsSync(subPath)) {
       const subRaw = fs.readFileSync(subPath, "utf-8");
       const subscription = JSON.parse(subRaw);
       if (subscription?.endpoint && subscription?.keys) {
