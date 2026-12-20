@@ -1,4 +1,5 @@
 import { callCognito } from "../../utils/cognito";
+import { throwBackendProxyError } from "../../utils/proxyError";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -24,12 +25,7 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
     };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage:
-        error.statusMessage || "Error al desactivar MFA en Cognito",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error al desactivar MFA en Cognito");
   }
 });

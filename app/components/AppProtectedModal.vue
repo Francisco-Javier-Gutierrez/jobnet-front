@@ -15,7 +15,7 @@
         data-modal-active="true"
       >
         <div
-          class="w-full max-w-sm sm:max-w-md bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-2xl p-6 text-center space-y-5 relative"
+          class="w-full max-w-sm sm:max-w-md bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-lift p-6 text-center space-y-5 relative"
           role="dialog"
           aria-modal="true"
           aria-labelledby="protected-modal-title"
@@ -31,7 +31,7 @@
 
           <!-- Lock Icon Header -->
           <div
-            class="mx-auto w-14 h-14 rounded-full bg-primary/10 dark:bg-indigo-500/20 border border-primary/20 flex items-center justify-center text-primary dark:text-indigo-400"
+            class="mx-auto w-14 h-14 rounded-full bg-primary/10 dark:bg-primary/15 border border-primary/20 flex items-center justify-center text-primary dark:text-primary"
           >
             <span class="material-symbols-outlined text-2xl" aria-hidden="true"
               >lock</span
@@ -75,7 +75,7 @@
               <button
                 type="button"
                 @click="goToRegister"
-                class="text-xs font-semibold text-primary dark:text-indigo-400 hover:underline transition"
+                class="text-xs font-semibold text-primary dark:text-primary hover:underline transition"
               >
                 ¿Aún no tienes cuenta? Registrarse
               </button>

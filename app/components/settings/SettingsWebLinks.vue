@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <div class="flex items-center justify-between">
       <h2
@@ -75,7 +75,7 @@
           type="button"
           @click="addLink"
           :disabled="!newLinkLabel.trim() || !newLinkUrl.trim()"
-          class="bg-primary hover:bg-primary-container text-white disabled:bg-primary/40 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
+          class="bg-primary hover:bg-primary-container text-white disabled:bg-primary/40 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1 shadow-soft active:scale-95 cursor-pointer"
         >
           <span class="material-symbols-outlined text-sm">add</span>
           <span>Agregar Enlace</span>
@@ -98,7 +98,7 @@
         <div
           v-for="(link, index) in linkList"
           :key="link.url || index"
-          class="flex items-center justify-between p-3 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/50 rounded-xl shadow-sm hover:border-primary/40 transition"
+          class="flex items-center justify-between p-3 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/50 rounded-xl shadow-soft hover:border-primary/40 transition"
         >
           <div class="flex items-center gap-3 min-w-0">
             <div
@@ -174,7 +174,7 @@ const linkList = computed<WebLinkItem[]>(() => {
   return [];
 });
 
-function getIconForLink(label: string, url: string): string {
+function getIconForLink(label: string | undefined, url: string): string {
   const text = `${label} ${url}`.toLowerCase();
   if (text.includes("github")) return "code";
   if (text.includes("linkedin")) return "badge";

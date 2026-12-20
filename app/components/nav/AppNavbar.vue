@@ -2,7 +2,7 @@
   <div class="md:hidden">
     <!-- Fixed Mobile Top Header -->
     <header
-      class="fixed top-0 w-full z-50 bg-white dark:bg-slate-950 border-b border-outline-variant/60 dark:border-slate-800 h-16 flex items-center justify-between px-4 transition-transform duration-300 ease-in-out select-none shadow-xs"
+      class="fixed top-0 w-full z-50 bg-surface-container-lowest dark:bg-slate-950 border-b border-outline-variant/60 dark:border-slate-800 h-16 flex items-center justify-between px-4 transition-transform duration-300 ease-in-out select-none shadow-xs"
       :class="headerVisibilityClass"
       role="banner"
     >
@@ -14,7 +14,7 @@
           class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container/60 dark:hover:bg-slate-800 transition active:scale-95 cursor-pointer"
           :class="
             isMobileMenuOpen
-              ? 'bg-primary/10 text-primary dark:bg-indigo-950/60 dark:text-indigo-400'
+              ? 'bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary'
               : ''
           "
           :aria-expanded="isMobileMenuOpen"
@@ -25,7 +25,7 @@
             class="material-symbols-outlined text-[24px] transition-transform duration-200"
             :class="
               isMobileMenuOpen
-                ? 'rotate-90 text-primary dark:text-indigo-400'
+                ? 'rotate-90 text-primary dark:text-primary'
                 : 'rotate-0'
             "
           >
@@ -35,15 +35,21 @@
 
         <NuxtLink
           to="/"
-          class="flex items-center group"
+          class="flex items-center gap-2 group"
           aria-label="Inicio"
           @click="closeMenu"
         >
-          <img
-            src="/logo.svg"
-            alt="Logo"
-            class="h-9 w-9 filter brightness-100 dark:brightness-0 dark:invert transition-transform group-hover:scale-105"
-          />
+          <BrandMark size="sm" />
+          <span class="flex flex-col leading-none">
+            <span
+              class="font-display text-base font-bold tracking-tight text-on-surface dark:text-slate-100"
+              >JobNet</span
+            >
+            <span
+              class="mt-0.5 text-[8px] font-bold uppercase tracking-[0.2em] text-primary dark:text-primary"
+              >Meridian</span
+            >
+          </span>
         </NuxtLink>
       </div>
 
@@ -73,7 +79,7 @@
               class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container/60 dark:hover:bg-slate-800 transition active:scale-95 relative"
               :class="[
                 isActive('/notifications')
-                  ? 'text-primary bg-primary/10 dark:bg-indigo-950/60 font-bold'
+                  ? 'text-primary bg-primary/10 dark:bg-primary/15 font-bold'
                   : '',
               ]"
               aria-label="Notificaciones"
@@ -90,7 +96,7 @@
               class="w-8 h-8 rounded-full border transition flex items-center justify-center text-xs font-bold shadow-xs active:scale-95 overflow-hidden ml-0.5"
               :class="[
                 isActive(profileRoute)
-                  ? 'bg-primary text-white border-primary ring-2 ring-primary/30 dark:ring-indigo-400/40'
+                  ? 'bg-primary text-white border-primary ring-2 ring-primary/30 dark:ring-primary/40'
                   : 'bg-primary/10 border-primary/20 text-primary hover:scale-105',
               ]"
               :aria-label="`Perfil de ${userName}`"
@@ -153,7 +159,7 @@
     >
       <nav
         v-if="isMobileMenuOpen"
-        class="fixed top-16 inset-x-0 bottom-0 z-40 bg-white dark:bg-slate-950 flex flex-col justify-between p-4 overflow-y-auto border-t border-outline-variant/40 dark:border-slate-800 shadow-2xl select-none"
+        class="fixed top-16 inset-x-0 bottom-0 z-40 bg-surface-container-lowest dark:bg-slate-950 flex flex-col justify-between p-4 overflow-y-auto border-t border-outline-variant/40 dark:border-slate-800 shadow-2xl select-none"
         aria-label="Menú desplegable móvil"
       >
         <div class="flex-1 space-y-4 pb-4">
@@ -168,7 +174,7 @@
           >
             <div class="flex items-center gap-2.5">
               <span
-                class="material-symbols-outlined text-[18px] text-primary dark:text-indigo-400"
+                class="material-symbols-outlined text-[18px] text-primary dark:text-primary"
                 >search</span
               >
               <span
@@ -217,7 +223,7 @@
                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-150"
                   :class="[
                     isActive(item.to)
-                      ? 'bg-primary/10 text-primary dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold shadow-2xs'
+                      ? 'bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary font-semibold shadow-2xs'
                       : 'text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface dark:hover:text-white',
                   ]"
                 >
@@ -225,7 +231,7 @@
                     class="material-symbols-outlined text-[20px]"
                     :class="
                       isActive(item.to)
-                        ? 'text-primary dark:text-indigo-400'
+                        ? 'text-primary dark:text-primary'
                         : 'text-on-surface-variant dark:text-slate-400'
                     "
                   >
@@ -240,7 +246,7 @@
 
         <!-- Bottom Actions (Theme Toggle & Account Management) -->
         <div
-          class="flex-shrink-0 pt-3 border-t border-outline-variant/60 dark:border-slate-800 space-y-3 mt-auto bg-white dark:bg-slate-950"
+          class="flex-shrink-0 pt-3 border-t border-outline-variant/60 dark:border-slate-800 space-y-3 mt-auto bg-surface-container-lowest dark:bg-slate-950"
         >
           <!-- Appearance Toggle -->
           <div
@@ -324,7 +330,7 @@
               <NuxtLink
                 to="/register"
                 @click="closeMenu"
-                class="flex items-center justify-center gap-1.5 h-10 text-xs font-bold text-primary dark:text-indigo-400 bg-primary/10 hover:bg-primary/20 dark:bg-indigo-950/60 rounded-xl transition active:scale-95"
+                class="flex items-center justify-center gap-1.5 h-10 text-xs font-bold text-primary dark:text-primary bg-primary/10 hover:bg-primary/20 dark:bg-primary/15 rounded-xl transition active:scale-95"
               >
                 <span>Crear Cuenta</span>
               </NuxtLink>
@@ -356,7 +362,6 @@ const route = useRoute();
 const { openCommandPalette } = useCommandPalette();
 const {
   effectiveStatus,
-  userRole,
   userName,
   userInitial,
   userAvatar,

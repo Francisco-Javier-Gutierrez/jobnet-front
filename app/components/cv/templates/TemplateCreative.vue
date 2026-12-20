@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-creative text-slate-800 bg-white mx-auto p-8 flex flex-col justify-between font-sans"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -99,11 +100,13 @@
                 class="border-l-2 pl-3 space-y-1"
                 :style="{ borderColor: primaryColor || '#6366f1' }"
               >
-                <div class="flex justify-between items-baseline">
-                  <span class="text-xs font-bold text-slate-900">
+                <div class="flex justify-between items-baseline gap-4">
+                  <span class="text-xs font-bold text-slate-900 min-w-0">
                     {{ exp.puesto || exp.role || exp.title }}
                   </span>
-                  <span class="text-[10px] text-slate-400 font-medium">
+                  <span
+                    class="text-[10px] text-slate-400 font-medium shrink-0 whitespace-nowrap"
+                  >
                     {{ exp.periodo || exp.fecha || exp.dates }}
                   </span>
                 </div>
@@ -137,7 +140,7 @@
               <span
                 v-for="(skill, idx) in cv.skills"
                 :key="idx"
-                class="px-2.5 py-1 text-[10px] font-semibold rounded-lg shadow-sm"
+                class="px-2.5 py-1 text-[10px] font-semibold rounded-lg shadow-sm whitespace-nowrap"
                 :style="{
                   backgroundColor: '#ffffff',
                   color: primaryColor || '#6366f1',
@@ -221,6 +224,7 @@
 <script setup lang="ts">
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;

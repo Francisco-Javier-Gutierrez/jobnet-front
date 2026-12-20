@@ -1,3 +1,4 @@
+import { throwBackendProxyError } from "../../utils/proxyError";
 import {
   getCognitoConfig,
   calculateSecretHash,
@@ -17,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
   const { clientId, clientSecret } = getCognitoConfig();
 
-  const confirmSignUpParams: Record<string, any> = {
+  const confirmSignUpParams: Record<string, unknown> = {
     ClientId: clientId,
     Username: email,
     ConfirmationCode: code,
@@ -37,11 +38,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       message: "Cuenta verificada con éxito",
     };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage: error.statusMessage || "Error al verificar el código",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error al verificar el código");
   }
 });

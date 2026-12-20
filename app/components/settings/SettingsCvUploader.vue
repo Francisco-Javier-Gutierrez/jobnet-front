@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2
@@ -181,7 +181,7 @@
           type="button"
           @click="triggerCvSelect"
           :disabled="uploadingCv"
-          class="px-4 py-2 bg-primary hover:bg-primary-container disabled:bg-primary/50 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+          class="px-4 py-2 bg-primary hover:bg-primary-container disabled:bg-primary/50 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-soft active:scale-95"
         >
           <span
             v-if="uploadingCv"
@@ -309,14 +309,15 @@ async function onFileDrop(e: DragEvent) {
   isDragging.value = false;
   if (uploadingCv.value) return;
   const files = e.dataTransfer?.files;
-  if (!files || files.length === 0) return;
-  await processAndUploadCv(files[0]);
+  const file = files?.[0];
+  if (!file) return;
+  await processAndUploadCv(file);
 }
 
 async function handleCvFileInput(e: Event) {
   const target = e.target as HTMLInputElement;
-  if (!target.files || target.files.length === 0) return;
-  const file = target.files[0];
+  const file = target.files?.[0];
+  if (!file) return;
   await processAndUploadCv(file);
   // Reset input value to allow selecting same file again if desired
   if (cvFileInput.value) cvFileInput.value.value = "";

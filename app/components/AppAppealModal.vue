@@ -6,7 +6,7 @@
     aria-modal="true"
   >
     <div
-      class="bg-surface dark:bg-slate-900 border border-outline-variant/60 rounded-2xl sm:rounded-3xl max-w-2xl w-full flex flex-col h-[90dvh] sm:h-[650px] max-h-[92vh] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 min-h-0"
+      class="bg-surface dark:bg-slate-900 border border-outline-variant/60 rounded-2xl sm:rounded-3xl max-w-2xl w-full flex flex-col h-[90dvh] sm:h-[650px] max-h-[92vh] shadow-lift overflow-hidden animate-in fade-in zoom-in-95 duration-200 min-h-0"
     >
       <!-- Header (Identical to Messages.vue Header) -->
       <div
@@ -264,10 +264,11 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { useAppFeedback } from "~/composables/useAppFeedback";
-import type { AppealMessage, AppealAttachment } from "~/types";
+import type { AppealAttachment } from "~/types";
 import { apiFetch } from "~/composables/useApiClient";
-const { showError, showSuccess, showInfo } = useAppFeedback();
+const { showError, showInfo } = useAppFeedback();
 
 const props = defineProps<{
   isOpen: boolean;
@@ -296,9 +297,25 @@ const isLoading = ref(false);
 const isSending = ref(false);
 const statusText = ref("En revisión");
 
+interface AppealChatMessage {
+  id?: string;
+  messageId?: string | null;
+  companyId?: string;
+  senderId: string;
+  senderRole?: string;
+  text: string;
+  attachment?: AppealAttachment | null;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+  attachmentName?: string | null;
+  timestamp?: string | number;
+  createdAt?: string;
+  time?: string;
+}
+
 const socket = ref<WebSocket | null>(null);
 const wsConnected = ref(false);
-const messages = ref<AppealMessage[]>([]);
+const messages = ref<AppealChatMessage[]>([]);
 
 const orgMessageCount = computed(() => {
   return messages.value.filter((m) => m.senderId === props.companyId).length;
@@ -322,24 +339,27 @@ const fetchAppealMessages = async () => {
       method: "POST",
     }).catch(() => {});
 
-    const data = await apiFetch<any[]>(
+    const data = await apiFetch<Record<string, unknown>[]>(
       `/moderator/appeals/${compId}/messages`,
     ).catch(() => []);
 
-    messages.value = (data || []).map((m) => ({
-      id: `m-${m.createdAt}`,
-      companyId: props.companyId,
-      senderId: m.senderId,
-      text: m.text,
-      attachmentUrl: m.attachmentUrl || null,
-      attachmentType: m.attachmentType || null,
-      attachmentName: m.attachmentName || null,
-      timestamp: m.createdAt || Date.now(),
-      time: new Date(m.createdAt || Date.now()).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    }));
+    messages.value = (data || []).map((m) => {
+      const createdAt = m.createdAt as string | number | undefined;
+      return {
+        id: `m-${String(m.createdAt ?? "")}`,
+        companyId: props.companyId,
+        senderId: m.senderId as string,
+        text: m.text as string,
+        attachmentUrl: (m.attachmentUrl as string) || null,
+        attachmentType: (m.attachmentType as string) || null,
+        attachmentName: (m.attachmentName as string) || null,
+        timestamp: createdAt || Date.now(),
+        time: new Date(createdAt || Date.now()).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+    });
   } catch (err) {
     console.error("Error fetching appeal messages:", err);
   } finally {
@@ -357,10 +377,18 @@ const connectWebSocket = async () => {
 
   const currentSession = await getSession().catch(() => null);
   const s = currentSession || session.value;
+  const sessionRecord = s as unknown as
+    | {
+        idToken?: string;
+        accessToken?: string;
+        user?: { idToken?: string };
+      }
+    | null
+    | undefined;
   const token =
-    s?.user?.idToken ||
-    (s as Record<string, any>)?.idToken ||
-    (s as Record<string, any>)?.accessToken ||
+    sessionRecord?.user?.idToken ||
+    sessionRecord?.idToken ||
+    sessionRecord?.accessToken ||
     "";
 
   if (!token) {
@@ -493,9 +521,12 @@ const handleFileUpload = async (event: Event) => {
     } else if (s3UploadError.value) {
       showError("Error", `Error al subir archivo: ${s3UploadError.value}`);
     }
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error uploading file to S3:", err);
-    showError("Error", `Error al subir el archivo: ${err.message || err}`);
+    showError(
+      "Error",
+      `Error al subir el archivo: ${extractApiErrorMessage(err, "Error desconocido")}`,
+    );
   } finally {
     isUploading.value = false;
     if (fileInput.value) fileInput.value.value = "";
@@ -566,14 +597,22 @@ const sendMessage = async () => {
 const sendHttpFallback = async (
   compId: string,
   text: string,
-  attachment: any,
+  attachment: AppealAttachment | null,
   messageId?: string,
 ) => {
   try {
+    const sessionRecord = session.value as unknown as
+      | {
+          idToken?: string;
+          accessToken?: string;
+          user?: { idToken?: string };
+        }
+      | null
+      | undefined;
     const token =
-      session.value?.user?.idToken ||
-      (session.value as Record<string, any>)?.idToken ||
-      (session.value as Record<string, any>)?.accessToken ||
+      sessionRecord?.user?.idToken ||
+      sessionRecord?.idToken ||
+      sessionRecord?.accessToken ||
       "";
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -606,7 +645,7 @@ const sendHttpFallback = async (
 
 const isImageUrl = (url?: string) => {
   if (!url) return false;
-  const cleanUrl = url.split("?")[0];
+  const cleanUrl = url.split("?")[0] ?? url;
   return /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(cleanUrl);
 };
 

@@ -2,8 +2,7 @@ export default defineNuxtRouteMiddleware((to) => {
   const { status, data } = useAuth();
 
   const effectiveStatus = status.value;
-  const rawRole =
-    (data.value?.user as any)?.tipoUsuario || (data.value?.user as any)?.role;
+  const rawRole = data.value?.user?.tipoUsuario || data.value?.user?.role;
   const userRole = (rawRole || "").toUpperCase();
 
   const path = to.path.toLowerCase();

@@ -266,8 +266,8 @@ describe("useSupportTickets Composable", () => {
         },
       });
       expect(messages.value).toHaveLength(1);
-      expect(messages.value[0].text).toBe("Respuesta de soporte");
-      expect(messages.value[0].message).toBe("Respuesta de soporte");
+      expect(messages.value[0]!.text).toBe("Respuesta de soporte");
+      expect(messages.value[0]!.message).toBe("Respuesta de soporte");
     });
   });
 
@@ -306,8 +306,10 @@ describe("useSupportTickets Composable", () => {
 
       handleWsMessage(incomingPayload);
       expect(messages.value).toHaveLength(1);
-      expect(messages.value[0].text).toBe("Hola, sigo con el problema");
-      expect(activeTicket.value.lastMessage).toBe("Hola, sigo con el problema");
+      expect(messages.value[0]!.text).toBe("Hola, sigo con el problema");
+      expect(activeTicket.value!.lastMessage).toBe(
+        "Hola, sigo con el problema",
+      );
 
       // Idempotency: Duplicate message should not be appended twice
       handleWsMessage(incomingPayload);
@@ -329,7 +331,7 @@ describe("useSupportTickets Composable", () => {
       });
 
       expect(tickets.value).toHaveLength(1);
-      expect(tickets.value[0].subject).toBe("Fallo técnico urgente");
+      expect(tickets.value[0]!.subject).toBe("Fallo técnico urgente");
     });
 
     it("should update assignment when SUPPORT_TICKET_CLAIMED arrives", () => {
@@ -339,7 +341,7 @@ describe("useSupportTickets Composable", () => {
         ticketId: "ticket-claim-1",
         status: "ABIERTO",
       } as any;
-      tickets.value = [activeTicket.value];
+      tickets.value = [activeTicket.value as any];
 
       handleWsMessage({
         type: "SUPPORT_TICKET_CLAIMED",
@@ -349,9 +351,9 @@ describe("useSupportTickets Composable", () => {
         status: "EN_ATENCION",
       });
 
-      expect(activeTicket.value.assignedModeratorId).toBe("mod-456");
-      expect(activeTicket.value.assignedModeratorName).toBe("Mod Maria");
-      expect(activeTicket.value.status).toBe("EN_ATENCION");
+      expect(activeTicket.value!.assignedModeratorId).toBe("mod-456");
+      expect(activeTicket.value!.assignedModeratorName).toBe("Mod Maria");
+      expect(activeTicket.value!.status).toBe("EN_ATENCION");
     });
 
     it("should update status and append resolution message when SUPPORT_TICKET_RESOLVED arrives", () => {
@@ -362,7 +364,7 @@ describe("useSupportTickets Composable", () => {
         ticketId: "ticket-res-1",
         status: "EN_ATENCION",
       } as any;
-      tickets.value = [activeTicket.value];
+      tickets.value = [activeTicket.value as any];
 
       handleWsMessage({
         type: "SUPPORT_TICKET_RESOLVED",
@@ -378,12 +380,126 @@ describe("useSupportTickets Composable", () => {
         },
       });
 
-      expect(activeTicket.value.status).toBe("RESUELTO");
-      expect(activeTicket.value.resolutionNotes).toBe("Contraseña reseteada.");
+      expect(activeTicket.value!.status).toBe("RESUELTO");
+      expect(activeTicket.value!.resolutionNotes).toBe("Contraseña reseteada.");
       expect(messages.value).toHaveLength(1);
-      expect(messages.value[0].text).toBe(
+      expect(messages.value[0]!.text).toBe(
         "[Caso Resuelto]: Contraseña reseteada.",
       );
+    });
+
+    it("should update chatBlocked state and append systemMessage on SUPPORT_TICKET_BLOCK_CHANGED", () => {
+      const {
+        handleWsMessage,
+        activeTicket,
+        messages,
+        tickets,
+        isChatLocked,
+        isChatBlockedByMod,
+      } = useSupportTickets();
+      activeTicket.value = {
+        id: "ticket-blk-ws",
+        ticketId: "ticket-blk-ws",
+        status: "EN_ATENCION",
+        chatBlocked: false,
+      } as any;
+      tickets.value = [activeTicket.value as any];
+
+      expect(isChatLocked.value).toBe(false);
+
+      handleWsMessage({
+        type: "SUPPORT_TICKET_BLOCK_CHANGED",
+        ticketId: "ticket-blk-ws",
+        chatBlocked: true,
+        blockedReason: "Spam repetitivo",
+        systemMessage: {
+          messageId: "blk-msg-1",
+          ticketId: "ticket-blk-ws",
+          senderId: "mod-test-1",
+          text: "[Chat Bloqueado]: Moderación ha bloqueado el envío de mensajes en este ticket.",
+          createdAt: "2026-11-29T18:00:00.000Z",
+        },
+      });
+
+      expect(activeTicket.value!.chatBlocked).toBe(true);
+      expect(activeTicket.value!.blockedReason).toBe("Spam repetitivo");
+      expect(isChatLocked.value).toBe(true);
+      expect(isChatBlockedByMod.value).toBe(true);
+      expect(messages.value).toHaveLength(1);
+    });
+  });
+
+  describe("Read-Only Conversation Lock & Moderator Block Toggle", () => {
+    it("should block sendMessage client-side when ticket is RESUELTO or chatBlocked", async () => {
+      const { activeTicket, sendMessage, isTicketClosed, isChatLocked } =
+        useSupportTickets();
+
+      activeTicket.value = {
+        id: "t-resolved",
+        ticketId: "t-resolved",
+        status: "RESUELTO",
+      } as any;
+
+      expect(isTicketClosed.value).toBe(true);
+      expect(isChatLocked.value).toBe(true);
+      const resClosed = await sendMessage("t-resolved", "Gracias!");
+      expect(resClosed).toBe(false);
+      expect(apiFetch).not.toHaveBeenCalled();
+
+      activeTicket.value = {
+        id: "t-blocked",
+        ticketId: "t-blocked",
+        status: "EN_ATENCION",
+        chatBlocked: true,
+      } as any;
+
+      expect(isTicketClosed.value).toBe(false);
+      expect(isChatLocked.value).toBe(true);
+      const resBlocked = await sendMessage("t-blocked", "Hola?");
+      expect(resBlocked).toBe(false);
+      expect(apiFetch).not.toHaveBeenCalled();
+    });
+
+    it("should toggle block state via toggleTicketBlock API call", async () => {
+      vi.mocked(apiFetch).mockResolvedValueOnce({
+        ticketId: "t-55",
+        chatBlocked: true,
+        blockedReason: "En espera de revisión",
+        systemMessage: {
+          messageId: "sys-1",
+          ticketId: "t-55",
+          senderId: "mod-test-1",
+          senderName: "Moderador Test",
+          senderRole: "MODERATOR",
+          text: "[Chat Bloqueado]: Moderación ha bloqueado el envío de mensajes en este ticket.",
+          createdAt: "2026-11-29T18:10:00.000Z",
+        },
+      });
+
+      const { activeTicket, tickets, messages, toggleTicketBlock } =
+        useSupportTickets();
+      activeTicket.value = {
+        id: "t-55",
+        ticketId: "t-55",
+        status: "EN_ATENCION",
+        assignedModeratorId: "mod-test-1",
+        chatBlocked: false,
+      } as any;
+      tickets.value = [activeTicket.value as any];
+
+      const ok = await toggleTicketBlock("t-55", true, "En espera de revisión");
+      expect(ok).toBe(true);
+      expect(apiFetch).toHaveBeenCalledWith("/support/tickets/t-55/block", {
+        method: "POST",
+        body: {
+          blocked: true,
+          reason: "En espera de revisión",
+          moderatorName: "Moderador Test",
+        },
+      });
+      expect(activeTicket.value!.chatBlocked).toBe(true);
+      expect(activeTicket.value!.blockedReason).toBe("En espera de revisión");
+      expect(messages.value).toHaveLength(1);
     });
   });
 });

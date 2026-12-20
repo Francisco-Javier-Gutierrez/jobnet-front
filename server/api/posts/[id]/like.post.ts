@@ -1,26 +1,28 @@
 import { defineEventHandler, readBody } from "h3";
+import { throwBackendProxyError } from "../../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../../utils/backendAuth";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const id = event.context.params?.id;
   const body = await readBody(event);
   const userUuid = body?.userUuid || body?.userId || body?.user_id;
+  const headers = await getBackendAuthHeaders(event);
   try {
-    const data = await $fetch<any>(`${config.public.apiUrl}/posts/${id}/like`, {
-      method: "POST",
-      body: {
-        ...body,
-        userUuid,
-        userId: userUuid,
+    const data = await $fetch<unknown>(
+      `${config.public.apiUrl}/posts/${id}/like`,
+      {
+        method: "POST",
+        headers,
+        body: {
+          ...body,
+          userUuid,
+          userId: userUuid,
+        },
       },
-    });
+    );
     return data;
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage:
-        error.statusMessage || "Error toggling like in AWS backend",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error toggling like in AWS backend");
   }
 });

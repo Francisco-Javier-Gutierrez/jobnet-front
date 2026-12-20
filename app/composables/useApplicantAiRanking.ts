@@ -1,6 +1,11 @@
 import { ref, computed } from "vue";
 import { apiFetch } from "~/composables/useApiClient";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import {
+  extractApiErrorMessage,
+  getApiErrorData,
+  getApiErrorStatus,
+} from "~/utils/apiError";
 
 export interface CandidateAiMatch {
   candidateId: string;
@@ -173,31 +178,40 @@ export function useApplicantAiRanking() {
         "Comparativa Generada",
         "La Inteligencia Artificial ha analizado y clasificado a los candidatos con éxito.",
       );
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error generating AI candidate ranking:", err);
+      const errorData = getApiErrorData(err);
       const is429 =
-        err?.statusCode === 429 ||
-        err?.status === 429 ||
-        err?.data?.cooldown === true;
+        getApiErrorStatus(err) === 429 || errorData.cooldown === true;
 
       if (is429) {
         userCooldown.value = {
           isBlocked: true,
-          remainingSeconds: err?.data?.remainingSeconds || 24 * 60 * 60,
-          remainingMs: err?.data?.remainingMs || 24 * 60 * 60 * 1000,
-          expiresAt: err?.data?.expiresAt,
+          remainingSeconds:
+            typeof errorData.remainingSeconds === "number"
+              ? errorData.remainingSeconds
+              : 24 * 60 * 60,
+          remainingMs:
+            typeof errorData.remainingMs === "number"
+              ? errorData.remainingMs
+              : 24 * 60 * 60 * 1000,
+          expiresAt:
+            typeof errorData.expiresAt === "string"
+              ? errorData.expiresAt
+              : undefined,
           jobId: targetJobId,
         };
-        const msg =
-          err?.data?.error ||
-          "Esta vacante ya fue evaluada recientemente con IA (límite de 24 horas).";
+        const msg = extractApiErrorMessage(
+          err,
+          "Esta vacante ya fue evaluada recientemente con IA (límite de 24 horas).",
+        );
         errorMessage.value = msg;
         showInfo("Límite de generación de 24 horas", msg);
       } else {
-        const msg =
-          err?.data?.error ||
-          err?.message ||
-          "No se pudo completar el análisis comparativo con IA.";
+        const msg = extractApiErrorMessage(
+          err,
+          "No se pudo completar el análisis comparativo con IA.",
+        );
         errorMessage.value = msg;
         showError("Error de Análisis IA", msg);
       }

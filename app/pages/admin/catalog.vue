@@ -38,7 +38,7 @@
     />
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex items-center gap-4"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-soft flex items-center gap-4"
       >
         <div
           class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary"
@@ -56,7 +56,7 @@
         </div>
       </div>
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex items-center gap-4"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-soft flex items-center gap-4"
       >
         <div
           class="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center text-secondary"
@@ -77,7 +77,7 @@
 
     <!-- RF-10: Expansión del Catálogo (Agregar Nuevo Elemento) -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 shadow-sm mb-8"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 shadow-soft mb-8"
     >
       <h3
         class="text-sm font-bold text-on-background mb-4 flex items-center gap-2"
@@ -132,7 +132,7 @@
           spinner-size="md"
           loading-text="Guardando..."
           label="Guardar"
-          class="bg-primary hover:bg-primary-container text-white font-semibold text-sm px-6 h-11 rounded-xl w-full sm:w-auto shadow-sm active:scale-95 duration-100 cursor-pointer"
+          class="bg-primary hover:bg-primary-container text-white font-semibold text-sm px-6 h-11 rounded-xl w-full sm:w-auto shadow-soft active:scale-95 duration-100 cursor-pointer"
         />
       </form>
     </div>
@@ -161,7 +161,7 @@
 
     <!-- RF-9 & RF-11: Listado, Paginación y Modificación -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-sm"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-soft"
     >
       <table class="w-full text-left border-collapse">
         <thead>
@@ -270,7 +270,7 @@
                     spinner-size="xs"
                     loading-text="Guardando..."
                     label="Guardar"
-                    class="bg-secondary text-white hover:bg-[#005236] px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm cursor-pointer"
+                    class="bg-secondary text-white hover:bg-[#005236] px-3 py-1.5 rounded-lg text-xs font-bold shadow-soft cursor-pointer"
                     title="Guardar cambios"
                   />
                   <button

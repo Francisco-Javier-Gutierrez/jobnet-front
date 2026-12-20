@@ -87,7 +87,9 @@ const {
   refresh: refreshAnomalies,
 } = useModeratorAnomalies();
 
-const incidentsPanelRef = ref<any>(null);
+const incidentsPanelRef = ref<{
+  fetchIncidents?: () => Promise<unknown>;
+} | null>(null);
 
 const {
   isSanctionModalOpen,

@@ -48,12 +48,12 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   website: string;
   linkedin: string;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
   (e: "update:website", value: string): void;
   (e: "update:linkedin", value: string): void;
 }>();

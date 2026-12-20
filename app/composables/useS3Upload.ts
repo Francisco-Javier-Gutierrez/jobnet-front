@@ -1,3 +1,4 @@
+import { extractApiErrorMessage } from "~/utils/apiError";
 export interface UploadOptions {
   folder?: string;
   userId?: string;
@@ -38,7 +39,7 @@ export function useS3Upload() {
       const apiBase =
         config.public.apiUrl ||
         config.public.apiBase ||
-        "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com";
+        "https://z79mmps5xk.execute-api.us-east-1.amazonaws.com";
 
       const folder = options.folder || "general";
       const userId = options.userId || "user";
@@ -75,8 +76,8 @@ export function useS3Upload() {
       // Use the standard S3 HTTPS REST endpoint
       const filePublicUrl = publicUrl || url.split("?")[0];
       return { url: filePublicUrl, key };
-    } catch (err: any) {
-      uploadError.value = err.message || "Error al subir archivo";
+    } catch (err) {
+      uploadError.value = extractApiErrorMessage(err, "Error al subir archivo");
       return null;
     } finally {
       isUploading.value = false;
@@ -93,7 +94,7 @@ export function useS3Upload() {
       const apiBase =
         config.public.apiUrl ||
         config.public.apiBase ||
-        "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com";
+        "https://z79mmps5xk.execute-api.us-east-1.amazonaws.com";
       const res = await fetch(
         `${apiBase}/view-url?url=${encodeURIComponent(keyOrUrl)}`,
       );

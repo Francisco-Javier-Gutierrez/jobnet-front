@@ -74,7 +74,7 @@
         </div>
 
         <!-- Messages list -->
-        <div
+        <template
           v-for="(msg, index) in messages"
           :key="
             msg.messageId ||
@@ -82,134 +82,150 @@
               ? msg.createdAt + '-' + (msg.senderId || '')
               : 'msg-' + index)
           "
-          :class="[
-            'flex gap-3 max-w-[85%]',
-            msg.senderId === userId ? 'ml-auto justify-end' : '',
-          ]"
         >
-          <!-- Avatar only for recipient message -->
+          <!-- Day separator pill -->
           <div
-            v-if="msg.senderId !== userId"
-            class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0"
+            v-if="shouldShowDayDivider(index)"
+            class="flex justify-center my-1.5 select-none"
           >
-            {{ activeChat.name.charAt(0).toUpperCase() }}
+            <span
+              class="px-3 py-1 rounded-full text-[11px] font-semibold bg-surface-container dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 border border-outline-variant/40 dark:border-slate-700 shadow-2xs"
+            >
+              {{ resolveDayLabel(msg.createdAt) }}
+            </span>
           </div>
 
-          <!-- Message container -->
           <div
             :class="[
-              'p-3.5 rounded-2xl text-xs leading-relaxed transition shadow-2xs',
-              msg.senderId === userId
-                ? 'bg-primary text-white rounded-tr-none shadow-primary/15'
-                : 'bg-surface-container-low dark:bg-slate-800 border border-outline-variant/30 rounded-tl-none text-on-surface dark:text-slate-100',
+              'flex gap-3 max-w-[85%]',
+              msg.senderId === userId ? 'ml-auto justify-end' : '',
             ]"
           >
-            <p v-if="msg.text" class="whitespace-pre-wrap">
-              {{ msg.text }}
-            </p>
+            <!-- Avatar only for recipient message -->
+            <div
+              v-if="msg.senderId !== userId"
+              class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0"
+            >
+              {{ activeChat.name.charAt(0).toUpperCase() }}
+            </div>
 
-            <!-- Attachment Rendering -->
-            <div v-if="msg.attachmentUrl" class="mt-2">
-              <!-- Image attachment -->
-              <div
-                v-if="
-                  msg.attachmentType === 'image' ||
-                  isImageUrl(msg.attachmentUrl)
-                "
-                class="rounded-xl overflow-hidden border border-white/20 max-w-[240px] group relative bg-black/5"
-              >
-                <img
-                  :src="msg.attachmentUrl"
-                  :alt="msg.attachmentName || 'Adjunto'"
-                  class="w-full h-auto object-cover max-h-[190px] cursor-pointer group-hover:scale-102 transition duration-200"
-                  @click="
-                    openImagePreview(
-                      msg.attachmentUrl,
-                      msg.attachmentName || 'Imagen adjunta',
-                    )
-                  "
-                />
-                <button
-                  type="button"
-                  @click="
-                    openImagePreview(
-                      msg.attachmentUrl,
-                      msg.attachmentName || 'Imagen adjunta',
-                    )
-                  "
-                  class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white gap-1 font-medium text-[11px]"
-                >
-                  <span class="material-symbols-outlined text-base"
-                    >zoom_in</span
-                  >
-                  <span>Ver pantalla completa</span>
-                </button>
-              </div>
+            <!-- Message container -->
+            <div
+              :class="[
+                'p-3.5 rounded-2xl text-xs leading-relaxed transition shadow-2xs',
+                msg.senderId === userId
+                  ? 'bg-primary text-white rounded-tr-none shadow-primary/15'
+                  : 'bg-surface-container-low dark:bg-slate-800 border border-outline-variant/30 rounded-tl-none text-on-surface dark:text-slate-100',
+              ]"
+            >
+              <p v-if="msg.text" class="whitespace-pre-wrap">
+                {{ msg.text }}
+              </p>
 
-              <!-- PDF / Document attachment -->
-              <div
-                v-else
-                class="p-2.5 rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 flex flex-col gap-2 max-w-[260px]"
-              >
-                <div class="flex items-center gap-2 min-w-0">
-                  <span
-                    class="material-symbols-outlined text-rose-500 text-xl flex-shrink-0"
-                    >picture_as_pdf</span
-                  >
-                  <span class="truncate text-[11px] font-medium">{{
-                    msg.attachmentName || "Documento PDF"
-                  }}</span>
-                </div>
+              <!-- Attachment Rendering -->
+              <div v-if="msg.attachmentUrl" class="mt-2">
+                <!-- Image attachment -->
                 <div
-                  class="flex items-center gap-2 pt-1 border-t border-white/10"
+                  v-if="
+                    msg.attachmentType === 'image' ||
+                    isImageUrl(msg.attachmentUrl)
+                  "
+                  class="rounded-xl overflow-hidden border border-white/20 max-w-[240px] group relative bg-black/5"
                 >
+                  <img
+                    :src="msg.attachmentUrl"
+                    :alt="msg.attachmentName || 'Adjunto'"
+                    class="w-full h-auto object-cover max-h-[190px] cursor-pointer group-hover:scale-102 transition duration-200"
+                    @click="
+                      openImagePreview(
+                        msg.attachmentUrl,
+                        msg.attachmentName || 'Imagen adjunta',
+                      )
+                    "
+                  />
                   <button
                     type="button"
                     @click="
-                      openPdfViewer(
+                      openImagePreview(
                         msg.attachmentUrl,
-                        msg.attachmentName || 'Documento PDF',
+                        msg.attachmentName || 'Imagen adjunta',
                       )
                     "
-                    class="flex-1 text-center py-1 px-2 rounded-lg bg-primary/20 hover:bg-primary/30 text-current text-[10px] font-semibold transition flex items-center justify-center gap-1"
+                    class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white gap-1 font-medium text-[11px]"
                   >
-                    <span class="material-symbols-outlined text-xs"
-                      >visibility</span
+                    <span class="material-symbols-outlined text-base"
+                      >zoom_in</span
                     >
-                    <span>Ver</span>
+                    <span>Ver pantalla completa</span>
                   </button>
-                  <AppActionButton
-                    type="button"
-                    @click="
-                      downloadAttachment(
-                        msg.attachmentUrl,
-                        msg.attachmentName || 'documento.pdf',
-                      )
-                    "
-                    :loading="isAttachmentDownloading(msg.attachmentUrl)"
-                    icon="download"
-                    spinner-size="xs"
-                    icon-class="text-xs"
-                    loading-text="Descargando..."
-                    label="Descargar"
-                    class="flex-1 text-center py-1 px-2 rounded-lg bg-black/10 hover:bg-black/20 dark:bg-white/10 dark:hover:bg-white/20 text-current text-[10px] font-semibold"
-                  />
+                </div>
+
+                <!-- PDF / Document attachment -->
+                <div
+                  v-else
+                  class="p-2.5 rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 flex flex-col gap-2 max-w-[260px]"
+                >
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span
+                      class="material-symbols-outlined text-rose-500 text-xl flex-shrink-0"
+                      >picture_as_pdf</span
+                    >
+                    <span class="truncate text-[11px] font-medium">{{
+                      msg.attachmentName || "Documento PDF"
+                    }}</span>
+                  </div>
+                  <div
+                    class="flex items-center gap-2 pt-1 border-t border-white/10"
+                  >
+                    <button
+                      type="button"
+                      @click="
+                        openPdfViewer(
+                          msg.attachmentUrl,
+                          msg.attachmentName || 'Documento PDF',
+                        )
+                      "
+                      class="flex-1 text-center py-1 px-2 rounded-lg bg-primary/20 hover:bg-primary/30 text-current text-[10px] font-semibold transition flex items-center justify-center gap-1"
+                    >
+                      <span class="material-symbols-outlined text-xs"
+                        >visibility</span
+                      >
+                      <span>Ver</span>
+                    </button>
+                    <AppActionButton
+                      type="button"
+                      @click="
+                        downloadAttachment(
+                          msg.attachmentUrl,
+                          msg.attachmentName || 'documento.pdf',
+                        )
+                      "
+                      :loading="isAttachmentDownloading(msg.attachmentUrl)"
+                      icon="download"
+                      spinner-size="xs"
+                      icon-class="text-xs"
+                      loading-text="Descargando..."
+                      label="Descargar"
+                      class="flex-1 text-center py-1 px-2 rounded-lg bg-black/10 hover:bg-black/20 dark:bg-white/10 dark:hover:bg-white/20 text-current text-[10px] font-semibold"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <span
-              :class="[
-                'block text-[9px] mt-1.5 text-right',
-                msg.senderId === userId
-                  ? 'text-white/80'
-                  : 'text-on-surface-variant dark:text-slate-300/80',
-              ]"
-            >
-              {{ formatTime(msg.createdAt) }}
-            </span>
+              <span
+                :class="[
+                  'block text-[9px] mt-1.5 text-right',
+                  msg.senderId === userId
+                    ? 'text-white/80'
+                    : 'text-on-surface-variant dark:text-slate-300/80',
+                ]"
+                :title="resolveFullDateTime(msg.createdAt)"
+              >
+                {{ formatTime(msg.createdAt) }}
+              </span>
+            </div>
           </div>
-        </div>
+        </template>
       </div>
 
       <!-- Read-only banner -->
@@ -491,9 +507,12 @@
 import ReportModal from "~/components/ReportModal.vue";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import type { ChatConversation, ChatMessage } from "~/types";
-import type {
-  StagedFile,
-  FilePreviewModalState,
+import {
+  formatChatDayLabel as defaultFormatDayLabel,
+  formatFullDateTime as defaultFormatFullDateTime,
+  getMessageDateKey as defaultGetMessageDateKey,
+  type StagedFile,
+  type FilePreviewModalState,
 } from "~/composables/useMessages";
 
 const props = defineProps<{
@@ -512,7 +531,28 @@ const props = defineProps<{
   downloadAttachment: (url: string, name?: string) => void;
   isDownloadingAttachment?: (url?: string | null) => boolean;
   formatTime: (isoString?: string) => string;
+  formatDayLabel?: (isoString?: string) => string;
+  formatFullDateTime?: (isoString?: string) => string;
+  getMessageDateKey?: (isoString?: string) => string;
 }>();
+
+const resolveDayLabel = (isoString?: string) =>
+  (props.formatDayLabel || defaultFormatDayLabel)(isoString);
+
+const resolveFullDateTime = (isoString?: string) =>
+  (props.formatFullDateTime || defaultFormatFullDateTime)(isoString);
+
+const resolveDateKey = (isoString?: string) =>
+  (props.getMessageDateKey || defaultGetMessageDateKey)(isoString);
+
+const shouldShowDayDivider = (index: number): boolean => {
+  const current = props.messages[index];
+  const currentKey = resolveDateKey(current?.createdAt);
+  if (!currentKey) return false;
+  if (index === 0) return true;
+  const previousKey = resolveDateKey(props.messages[index - 1]?.createdAt);
+  return currentKey !== previousKey;
+};
 
 const isAttachmentDownloading = (url?: string | null) =>
   Boolean(props.isDownloadingAttachment?.(url));

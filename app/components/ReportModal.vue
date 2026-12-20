@@ -137,14 +137,15 @@ const reasonOptions = computed(() => {
   return props.targetType === "CHAT" ? chatReasons : defaultReasons;
 });
 
-const reason = ref(
-  props.targetType === "CHAT" ? chatReasons[0] : defaultReasons[0],
+const reason = ref<string>(
+  (props.targetType === "CHAT" ? chatReasons[0] : defaultReasons[0]) ?? "",
 );
 
 watch(
   () => props.targetType,
   (newType) => {
-    reason.value = newType === "CHAT" ? chatReasons[0] : defaultReasons[0];
+    reason.value =
+      (newType === "CHAT" ? chatReasons[0] : defaultReasons[0]) ?? "";
   },
 );
 
@@ -183,9 +184,10 @@ const submitReport = async () => {
       "Usuario Registrado";
 
     const token =
-      (authSession.value as any)?.idToken ||
-      (authSession.value as any)?.accessToken ||
-      (authSession.value as any)?.token ||
+      authSession.value?.idToken ||
+      authSession.value?.accessToken ||
+      (authSession.value as unknown as { token?: string } | null | undefined)
+        ?.token ||
       "";
     const headers: Record<string, string> = {};
     if (token) {

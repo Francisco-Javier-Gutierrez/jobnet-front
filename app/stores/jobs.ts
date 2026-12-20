@@ -35,7 +35,7 @@ export const useJobsStore = defineStore("jobs", {
     }) {
       this.loading = true;
       try {
-        const query: Record<string, any> = {};
+        const query: Record<string, unknown> = {};
         if (params?.q) query.q = params.q;
         if (params?.modalidad) query.modalidad = params.modalidad;
         if (params?.page) query.page = params.page;
@@ -44,7 +44,7 @@ export const useJobsStore = defineStore("jobs", {
         const config = useRuntimeConfig();
         const baseUrl = config.public.apiUrl || "";
         const targetUrl = baseUrl ? `${baseUrl}/jobs` : "/api/jobs";
-        const res = await $fetch<any>(targetUrl, { query });
+        const res = await $fetch<Record<string, unknown>>(targetUrl, { query });
         if (res && Array.isArray(res.data)) {
           this.jobs = res.data;
         } else if (Array.isArray(res)) {

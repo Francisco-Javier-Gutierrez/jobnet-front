@@ -21,11 +21,11 @@ export function useCvInteraction() {
   ): Promise<{ success: boolean; sentPush?: boolean; notifId?: string }> => {
     if (!candidateId) return { success: false };
 
-    const recruiterUser = (session.value?.user as any) || {};
+    const recruiterUser = session.value?.user;
     const rawRole = (
-      recruiterUser.tipoUsuario ||
-      recruiterUser.role ||
-      (session.value as any)?.tipoUsuario ||
+      recruiterUser?.tipoUsuario ||
+      recruiterUser?.role ||
+      session.value?.tipoUsuario ||
       ""
     ).toUpperCase();
 
@@ -33,7 +33,7 @@ export function useCvInteraction() {
     // Nunca notificar si es un CANDIDATO o si el usuario interactúa con su propio CV
     const isCandidate = rawRole === "CANDIDATO";
     const currentUserId =
-      recruiterUser.id || recruiterUser.uuid || recruiterUser.sub;
+      recruiterUser?.id || recruiterUser?.uuid || recruiterUser?.sub;
     if (
       isCandidate ||
       (currentUserId &&
@@ -45,12 +45,15 @@ export function useCvInteraction() {
 
     const action = options.action || "VIEW";
     const recruiterName =
-      options.recruiterName || recruiterUser.name || recruiterUser.nombre || "";
+      options.recruiterName ||
+      recruiterUser?.name ||
+      recruiterUser?.nombre ||
+      "";
     const companyName =
       options.companyName ||
-      recruiterUser.companyName ||
-      recruiterUser.nombreComercial ||
-      recruiterUser.empresa ||
+      recruiterUser?.companyName ||
+      recruiterUser?.nombreComercial ||
+      recruiterUser?.empresa ||
       "Organización Reclutadora";
     const vacancyTitle = options.vacancyTitle || "";
 

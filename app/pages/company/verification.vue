@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 
 useSeoMeta({
@@ -70,6 +71,13 @@ const organizacionVerificada = ref(false);
 const loading = ref(true);
 const submittingVerification = ref(false);
 
+interface VerificationProfileRecord {
+  taxId?: string;
+  documentoVerificacion?: string;
+  estatusVerificacion?: string;
+  organizacionVerificada?: boolean;
+}
+
 const fetchVerificationStatus = async () => {
   if (status.value !== "authenticated" || !sessionData.value?.user?.id) {
     return;
@@ -77,7 +85,7 @@ const fetchVerificationStatus = async () => {
   companyId.value = sessionData.value.user.id;
   loading.value = true;
   try {
-    const profile = await $fetch<any>(
+    const profile = await $fetch<VerificationProfileRecord>(
       `${config.public.apiUrl}/profile/${companyId.value}`,
     );
     if (profile) {
@@ -119,11 +127,14 @@ const handleVerificationRequest = async () => {
       "Tu solicitud de verificación fue enviada al equipo de moderación.",
       3500,
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error requesting verification:", error);
     showError(
       "Error en Solicitud",
-      error?.data?.error || "Ocurrió un error al solicitar la verificación.",
+      extractApiErrorMessage(
+        error,
+        "Ocurrió un error al solicitar la verificación.",
+      ),
       null,
     );
   } finally {

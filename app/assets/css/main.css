@@ -3,44 +3,223 @@
 @tailwind utilities;
 
 :root {
-  --color-background: #f9f9ff;
-  --color-on-background: #111c2d;
-  --color-surface: #f9f9ff;
-  --color-on-surface: #111c2d;
-  --color-on-surface-variant: #464555;
-  --color-surface-container: #e7eeff;
-  --color-surface-container-low: #f0f3ff;
-  --color-surface-container-high: #dee8ff;
-  --color-surface-container-highest: #d8e3fb;
+  /* JobNet Meridian 2026 — tokens de tema (light) */
+  --font-body:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: #f5f7fb;
+  --color-on-background: #0b1b33;
+  --color-surface: #ffffff;
+  --color-on-surface: #0b1b33;
+  --color-on-surface-variant: #4a5a75;
+  --color-surface-container: #eef2f8;
+  --color-surface-container-low: #f5f7fb;
+  --color-surface-container-high: #e6ecf5;
+  --color-surface-container-highest: #dce4f0;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-variant: #d8e3fb;
-  --color-surface-bright: #f9f9ff;
-  --color-surface-dim: #cfdaf2;
-  --color-outline: #777587;
-  --color-outline-variant: #c7c4d8;
-  --color-inverse-surface: #263143;
-  --color-inverse-on-surface: #ecf1ff;
+  --color-surface-variant: #e8edf5;
+  --color-surface-bright: #ffffff;
+  --color-surface-dim: #e6ecf5;
+  --color-outline: #7c8ba3;
+  --color-outline-variant: #e2e8f0;
+  --color-inverse-surface: #0b1b33;
+  --color-inverse-on-surface: #f5f7fb;
+
+  --color-primary: #2450e6;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #1b3fc4;
+  --color-on-primary-container: #e3ebff;
+  --color-secondary: #0891b2;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #0e7490;
+  --color-on-secondary-container: #ddf6fb;
+  --color-tertiary: #b45309;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #92400e;
+  --color-on-tertiary-container: #ffe9c7;
+  --color-error: #d92d20;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffe4e1;
+  --color-on-error-container: #93000a;
+
+  --shadow-soft:
+    0 1px 2px rgba(11, 27, 51, 0.04), 0 8px 24px -12px rgba(11, 27, 51, 0.18);
+  --shadow-lift:
+    0 2px 4px rgba(11, 27, 51, 0.05), 0 24px 48px -24px rgba(11, 27, 51, 0.28);
 }
 
 .dark,
 [data-theme="dark"] {
-  --color-background: #090d16;
-  --color-on-background: #f1f5f9;
-  --color-surface: #0f172a;
-  --color-on-surface: #f8fafc;
-  --color-on-surface-variant: #cbd5e1;
-  --color-surface-container: #1e293b;
-  --color-surface-container-low: #0f172a;
-  --color-surface-container-high: #334155;
-  --color-surface-container-highest: #475569;
-  --color-surface-container-lowest: #0f172a;
-  --color-surface-variant: #1e293b;
-  --color-surface-bright: #1e293b;
-  --color-surface-dim: #090d16;
-  --color-outline: #94a3b8;
-  --color-outline-variant: #334155;
-  --color-inverse-surface: #f8fafc;
-  --color-inverse-on-surface: #0f172a;
+  /* JobNet Meridian 2026 — modo Midnight */
+  --color-background: #070e1c;
+  --color-on-background: #e8eef9;
+  --color-surface: #0e1830;
+  --color-on-surface: #e8eef9;
+  --color-on-surface-variant: #9fb0cc;
+  --color-surface-container: #152340;
+  --color-surface-container-low: #0b1426;
+  --color-surface-container-high: #1b2c4f;
+  --color-surface-container-highest: #22365e;
+  --color-surface-container-lowest: #0a1122;
+  --color-surface-variant: #152340;
+  --color-surface-bright: #152340;
+  --color-surface-dim: #070e1c;
+  --color-outline: #64748b;
+  --color-outline-variant: #22345a;
+  --color-inverse-surface: #e8eef9;
+  --color-inverse-on-surface: #070e1c;
+
+  --color-primary: #7ca2ff;
+  --color-on-primary: #071226;
+  --color-primary-container: #1b2f63;
+  --color-on-primary-container: #dbe6ff;
+  --color-secondary: #22d3ee;
+  --color-on-secondary: #053b47;
+  --color-secondary-container: #0e4a5c;
+  --color-on-secondary-container: #cffafe;
+  --color-tertiary: #fbbf24;
+  --color-on-tertiary: #3b2500;
+  --color-tertiary-container: #5b3a00;
+  --color-on-tertiary-container: #fff1d6;
+  --color-error: #f87171;
+  --color-on-error: #450a0a;
+  --color-error-container: #5c1a16;
+  --color-on-error-container: #ffe4e1;
+
+  --shadow-soft:
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.65);
+  --shadow-lift:
+    0 2px 6px rgba(0, 0, 0, 0.4), 0 28px 56px -28px rgba(0, 0, 0, 0.75);
+}
+
+/* ==============================================================================
+   JobNet Meridian — base tipográfica y utilidades de carga
+   ============================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display,
+.font-headline-xl,
+.font-headline-lg,
+.font-headline-lg-mobile,
+.font-headline-md,
+.font-headline-sm {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* El CV imprimible conserva su propia tipografía y tracking 1:1 con el PDF. */
+.cv-letter-page :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.font-mono,
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skeleton shimmer (Meridian): sustituye el pulse plano por un brillo que recorre
+   el placeholder. Respeta prefers-reduced-motion. */
+.meridian-shimmer,
+.sk-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-surface-container-high) 0%,
+    var(--color-surface-container-low) 32%,
+    var(--color-surface-container-high) 64%,
+    var(--color-surface-container-high) 100%
+  );
+  background-size: 200% 100%;
+  animation: meridian-shimmer 1.6s linear infinite;
+}
+
+@keyframes meridian-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Spinner de marca: doble anillo zafiro → aqua. */
+.meridian-spinner {
+  display: inline-block;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 210deg,
+    var(--color-primary),
+    var(--color-secondary),
+    transparent 72%,
+    var(--color-primary)
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 0
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0);
+  animation: meridian-spin 0.85s linear infinite;
+}
+
+@keyframes meridian-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Barra de progreso superior de navegación (2px, gradiente Meridian). */
+.meridian-route-progress {
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    var(--color-secondary)
+  );
+}
+
+/* Tarjeta Meridian base. */
+.meridian-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meridian-shimmer,
+  .sk-shimmer,
+  .meridian-spinner {
+    animation: none;
+  }
 }
 
 /* Global Form Control Theme Overrides */
@@ -60,19 +239,19 @@ select {
   ),
 .dark textarea,
 .dark select {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
+  background-color: #152340 !important;
+  color: #e8eef9 !important;
+  border-color: #22345a !important;
 }
 
 .dark select option {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
+  background-color: #152340 !important;
+  color: #e8eef9 !important;
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #9fb0cc !important;
 }
 
 /* Browser Autofill Overrides (Remove ugly yellow/blue background & shadow) */
@@ -105,10 +284,10 @@ select:-webkit-autofill:active {
 .dark select:-webkit-autofill:hover,
 .dark select:-webkit-autofill:focus,
 .dark select:-webkit-autofill:active {
-  -webkit-text-fill-color: #f8fafc !important;
-  -webkit-box-shadow: 0 0 0px 1000px #1e293b inset !important;
+  -webkit-text-fill-color: #e8eef9 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #152340 inset !important;
   transition: background-color 5000s ease-in-out 0s;
-  caret-color: #f8fafc !important;
+  caret-color: #e8eef9 !important;
 }
 
 /* ==============================================================================
@@ -146,6 +325,17 @@ select:-webkit-autofill:active {
    ============================================================================== */
 .cv-letter-page {
   box-sizing: border-box;
+  /* Misma fuente que la página (Inter auto-hospedada) declarada explícitamente
+     para que preview, PDF (modern-screenshot) y print midan igual. */
+  font-family:
+    "Inter",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-kerning: normal;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-wrap: break-word;
@@ -291,21 +481,23 @@ select:-webkit-autofill:active {
 
 .skeleton-shimmer {
   background: linear-gradient(
-    90deg,
-    var(--color-surface-container) 25%,
-    var(--color-surface-container-high) 50%,
-    var(--color-surface-container) 75%
+    100deg,
+    var(--color-surface-container-high) 0%,
+    var(--color-surface-container-low) 32%,
+    var(--color-surface-container-high) 64%,
+    var(--color-surface-container-high) 100%
   );
   background-size: 200% 100%;
-  animation: jobnetShimmer 1.6s ease-in-out infinite;
+  animation: jobnetShimmer 1.6s linear infinite;
 }
 
 .dark .skeleton-shimmer {
   background: linear-gradient(
-    90deg,
-    rgba(30, 41, 59, 0.85) 25%,
-    rgba(51, 65, 85, 0.9) 50%,
-    rgba(30, 41, 59, 0.85) 75%
+    100deg,
+    var(--color-surface-container-high) 0%,
+    var(--color-surface-container) 32%,
+    var(--color-surface-container-high) 64%,
+    var(--color-surface-container-high) 100%
   );
   background-size: 200% 100%;
 }
@@ -321,4 +513,24 @@ select:-webkit-autofill:active {
   .animate-fade-in {
     animation: none;
   }
+}
+
+/* ==============================================================================
+   Global Modal & Overlay Scroll Lock
+   ============================================================================== */
+html.jobnet-scroll-lock,
+html.jobnet-scroll-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html.jobnet-scroll-lock main {
+  overflow: hidden !important;
+}
+
+[data-modal-active="true"],
+[role="dialog"][aria-modal="true"],
+[data-scroll-lock="true"],
+.fixed.inset-0 {
+  overscroll-behavior: contain;
 }

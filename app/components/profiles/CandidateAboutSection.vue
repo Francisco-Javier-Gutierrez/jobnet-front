@@ -45,7 +45,7 @@
 
 <script setup lang="ts">
 defineProps<{
-  profile: Record<string, any>;
+  profile: Record<string, unknown>;
   sectors: string[];
 }>();
 </script>

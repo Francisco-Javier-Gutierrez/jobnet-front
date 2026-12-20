@@ -1,10 +1,9 @@
-import { useRuntimeConfig } from "#imports";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import { apiFetch } from "~/composables/useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export function useOrgActions(refreshData: () => Promise<void>) {
-  const config = useRuntimeConfig();
   const { showError } = useAppFeedback();
   const { isPending, runWithLoading } = useActionLoading();
   const successMsg = ref("");
@@ -14,7 +13,7 @@ export function useOrgActions(refreshData: () => Promise<void>) {
     Boolean(orgId && isPending(`verify-${orgId}`));
 
   const isSanctionModalOpen = ref(false);
-  const selectedOrg = ref<any | null>(null);
+  const selectedOrg = ref<Record<string, unknown> | null>(null);
   const suspensionReasonInput = ref("Infracción de términos de servicio");
   const graceDaysInput = ref(4);
 
@@ -24,7 +23,7 @@ export function useOrgActions(refreshData: () => Promise<void>) {
     { number: 3, label: "Dictamen Final" },
   ];
 
-  const toggleVerification = async (org: any) => {
+  const toggleVerification = async (org: Record<string, unknown>) => {
     const orgKey = org.id || org.companyId;
     await runWithLoading(`verify-${orgKey}`, async () => {
       try {
@@ -43,7 +42,7 @@ export function useOrgActions(refreshData: () => Promise<void>) {
     });
   };
 
-  const openSanctionModal = (org: any) => {
+  const openSanctionModal = (org: Record<string, unknown>) => {
     selectedOrg.value = org;
     isSanctionModalOpen.value = true;
     suspensionReasonInput.value = "Infracción de términos de servicio";
@@ -51,7 +50,7 @@ export function useOrgActions(refreshData: () => Promise<void>) {
   };
 
   const getOrgStatusKey = (
-    org: any | null,
+    org: Record<string, unknown> | null,
   ): "ACTIVO" | "REVISION" | "SUSPENDIDA" => {
     if (!org) return "ACTIVO";
     const statusStr = [org.suspensionStatus, org.estatus, org.estadoCuenta]
@@ -129,9 +128,12 @@ export function useOrgActions(refreshData: () => Promise<void>) {
         );
       }
       await refreshData();
-    } catch (e: any) {
+    } catch (e) {
       console.error("Error applying sanction status:", e);
-      showError("Error", `Error al procesar la acción: ${e.message || e}`);
+      showError(
+        "Error",
+        `Error al procesar la acción: ${extractApiErrorMessage(e, "Error desconocido")}`,
+      );
     } finally {
       isApplyingSanction.value = false;
     }

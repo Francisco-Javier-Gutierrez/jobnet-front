@@ -12,7 +12,7 @@
     <div class="space-y-4 py-1">
       <div class="p-4 rounded-2xl border" :class="typeBannerBg">
         <p
-          class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium select-text"
+          class="text-sm text-on-surface leading-relaxed font-medium select-text"
         >
           {{ displayMessage }}
         </p>
@@ -21,7 +21,7 @@
       <!-- Auto-close Progress Bar (Shown only if autoCloseTimeout is set and > 0) -->
       <div
         v-if="hasAutoClose && progressWidth > 0"
-        class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden mt-3"
+        class="w-full bg-surface-container dark:bg-slate-800 rounded-full h-1.5 overflow-hidden mt-3"
       >
         <div
           :class="progressColorClass"
@@ -36,7 +36,7 @@
         type="button"
         @click="handleConfirm"
         :class="confirmBtnClass"
-        class="w-full font-bold text-sm py-2.5 px-5 rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95 duration-100"
+        class="w-full font-bold text-sm py-2.5 px-5 rounded-xl transition shadow-glow flex items-center justify-center gap-2 cursor-pointer active:scale-95 duration-100"
       >
         <span class="material-symbols-outlined text-lg">check_circle</span>
         <span>{{ confirmText || "Aceptar" }}</span>
@@ -195,7 +195,7 @@ const typeIconBg = computed(() => {
       return "bg-amber-500/10 text-amber-600 dark:text-amber-400";
     case "info":
     default:
-      return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400";
+      return "bg-indigo-500/10 text-indigo-600 dark:text-primary";
   }
 });
 

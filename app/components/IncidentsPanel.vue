@@ -277,7 +277,7 @@
                 loading-text="Abriendo..."
                 spinner-size="xs"
                 @click="openAudit(inc)"
-                class="bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-bold text-xs px-3 py-2 rounded-xl cursor-pointer"
+                class="bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-primary border border-indigo-200 dark:border-primary/20 font-bold text-xs px-3 py-2 rounded-xl cursor-pointer"
                 title="Admitir controversia y notificar apertura de auditoría a ambas partes (Fase 1)"
               />
             </template>
@@ -367,6 +367,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import type { Incident } from "~/types";
 import DisputeAuditModal from "~/components/mod/DisputeAuditModal.vue";
 import { useDisputeAudit } from "~/composables/useDisputeAudit";
@@ -382,11 +383,11 @@ const userRole = computed(() => {
 });
 
 const currentUserId = computed(() => {
-  const u: any = session.value?.user;
+  const u = session.value?.user;
   return u?.id || u?.uuid || u?.sub || "";
 });
 
-const isLockedByOther = (inc: any) => {
+const isLockedByOther = (inc: Record<string, unknown>) => {
   return (
     inc.assignedModeratorId &&
     inc.assignedModeratorId !== currentUserId.value &&
@@ -449,11 +450,13 @@ const processingAction = ref<string | null>(null);
 const fetchIncidents = async (initial = false) => {
   if (initial) loading.value = true;
   try {
-    const data = await apiFetch<any>("/moderator/incidents");
+    const data = await apiFetch<Record<string, unknown>>(
+      "/moderator/incidents",
+    );
     const fetched =
       data?.value || data?.Items || (Array.isArray(data) ? data : []);
-    incidents.value = fetched;
-  } catch (e: any) {
+    incidents.value = Array.isArray(fetched) ? (fetched as Incident[]) : [];
+  } catch (e) {
     console.error("Error loading incidents:", e);
     incidents.value = [];
   } finally {
@@ -503,13 +506,14 @@ const resolve = async (id: string, action: string) => {
       const idx = incidents.value.findIndex(
         (i) =>
           i.id === id ||
-          (i as any).incidentId === id ||
+          (i as Record<string, unknown>).incidentId === id ||
           i.targetId === id ||
-          (i as any).jobId === id,
+          (i as Record<string, unknown>).jobId === id,
       );
-      if (idx !== -1) {
+      const current = idx !== -1 ? incidents.value[idx] : undefined;
+      if (current) {
         incidents.value[idx] = {
-          ...incidents.value[idx],
+          ...current,
           status: "EVALUACION",
           estatus: "EVALUACION",
         };
@@ -517,14 +521,20 @@ const resolve = async (id: string, action: string) => {
       }
     } else {
       incidents.value = incidents.value.filter(
-        (i) => i.id !== id && (i as any).incidentId !== id && i.targetId !== id,
+        (i) =>
+          i.id !== id &&
+          (i as Record<string, unknown>).incidentId !== id &&
+          i.targetId !== id,
       );
     }
     // Re-fetch in background to synchronize any server-side cascades immediately
     await fetchIncidents(false);
-  } catch (e: any) {
+  } catch (e) {
     console.error("Error resolving incident:", e);
-    showError(e?.data?.error || e?.message || "Error al resolver incidencia.");
+    showError(
+      "Error al resolver incidencia",
+      extractApiErrorMessage(e, "Error al resolver incidencia."),
+    );
   } finally {
     processingId.value = null;
     processingAction.value = null;

@@ -40,15 +40,19 @@
             class="w-full bg-surface-container-low dark:bg-slate-800 text-xs pl-8 pr-3 py-2 rounded-xl border border-outline-variant/40 focus:outline-none focus:border-primary text-on-background placeholder:text-on-surface-variant/60"
           />
         </div>
-        <select
-          v-model="selectedModality"
-          class="bg-surface-container-low dark:bg-slate-800 text-xs px-3 py-2 rounded-xl border border-outline-variant/40 focus:outline-none focus:border-primary text-on-background"
-        >
-          <option value="ALL">Todas las modalidades</option>
-          <option value="Presencial">Presencial</option>
-          <option value="Híbrido">Híbrido</option>
-          <option value="Remoto">Remoto</option>
-        </select>
+        <div class="w-full sm:w-52 shrink-0">
+          <AppSelect
+            v-model="selectedModality"
+            aria-label="Modalidad"
+            placeholder="Todas las modalidades"
+            :options="[
+              { value: 'ALL', label: 'Todas las modalidades' },
+              { value: 'Presencial', label: 'Presencial' },
+              { value: 'Híbrido', label: 'Híbrido' },
+              { value: 'Remoto', label: 'Remoto' },
+            ]"
+          />
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -223,7 +227,7 @@ interface VacancyItem {
   salarioFormatted?: string;
   lat?: number;
   lng?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 useSeoMeta({
@@ -251,7 +255,9 @@ const { data: rawJobs, pending } = await useAsyncData<VacancyItem[]>(
   "map-vacancies",
   async () => {
     try {
-      const res = await $fetch<any>(`${config.public.apiUrl}/jobs`);
+      const res = await $fetch<Record<string, unknown>>(
+        `${config.public.apiUrl}/jobs`,
+      );
       if (Array.isArray(res)) return res;
       if (res?.data && Array.isArray(res.data)) return res.data;
       return [];

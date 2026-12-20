@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <h2
       class="text-base font-bold text-on-background mb-1 flex items-center gap-2"
@@ -23,7 +23,7 @@
       <span
         v-for="skill in skills"
         :key="skill"
-        class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 font-bold shadow-sm"
+        class="bg-indigo-50 dark:bg-primary/15 text-indigo-700 dark:text-primary border border-indigo-200 dark:border-primary/20 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 font-bold shadow-soft"
       >
         {{ skill }}
         <button

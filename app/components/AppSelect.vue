@@ -85,7 +85,7 @@
         role="listbox"
         tabindex="-1"
         :aria-labelledby="selectId"
-        class="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 space-y-0.5"
+        class="absolute left-0 right-0 top-full mt-1.5 z-50 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 space-y-0.5"
       >
         <div
           v-for="(option, index) in normalizedOptions"
@@ -212,7 +212,7 @@ const normalizedOptions = computed<SelectOption[]>(() => {
         label: opt.label,
         icon: opt.icon,
         disabled: opt.disabled || false,
-        badge: (opt as any).badge,
+        badge: opt.badge,
       };
     }
     return {

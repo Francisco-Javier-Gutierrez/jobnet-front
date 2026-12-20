@@ -15,14 +15,16 @@ export function useJobDetails(jobId: string) {
     return jobsStore.jobs.find((j) => j.id === jobId);
   });
 
-  const formatSalaryDisplay = (jobInfo: any) => {
+  const formatMoney = (value: unknown): string => {
+    if (typeof value === "number") return value.toLocaleString("es-MX");
+    if (typeof value === "string") return value;
+    return "";
+  };
+
+  const formatSalaryDisplay = (jobInfo: Record<string, unknown>) => {
     if (!jobInfo.salarioMin && !jobInfo.salarioMax) return null;
-    const min = jobInfo.salarioMin
-      ? `$${jobInfo.salarioMin.toLocaleString("es-MX")}`
-      : "";
-    const max = jobInfo.salarioMax
-      ? `$${jobInfo.salarioMax.toLocaleString("es-MX")}`
-      : "";
+    const min = jobInfo.salarioMin ? `$${formatMoney(jobInfo.salarioMin)}` : "";
+    const max = jobInfo.salarioMax ? `$${formatMoney(jobInfo.salarioMax)}` : "";
     if (min && max) return `${min} - ${max} MXN`;
     if (min) return `Desde ${min} MXN`;
     return `Hasta ${max} MXN`;

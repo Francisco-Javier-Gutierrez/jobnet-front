@@ -5,16 +5,17 @@
   >
     <!-- Header -->
     <div
-      class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+      class="mb-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4"
     >
-      <div>
+      <div class="min-w-0 w-full lg:w-auto">
         <h1
           class="text-2xl sm:text-3xl font-bold text-on-background dark:text-slate-100 mb-1 flex items-center gap-2.5"
         >
-          <span class="material-symbols-outlined text-amber-500 text-3xl"
+          <span
+            class="material-symbols-outlined text-amber-500 text-3xl shrink-0"
             >support_agent</span
           >
-          Centro de Soporte y Ayuda
+          <span>Centro de Soporte y Ayuda</span>
         </h1>
         <p
           class="text-on-surface-variant dark:text-slate-300 text-xs sm:text-sm"
@@ -25,7 +26,9 @@
       </div>
 
       <!-- Connection status & Action Button -->
-      <div class="flex items-center gap-3">
+      <div
+        class="flex flex-wrap items-center justify-between lg:justify-end gap-3 w-full lg:w-auto shrink-0"
+      >
         <div class="flex items-center gap-2">
           <span
             :class="[
@@ -42,7 +45,7 @@
 
         <button
           @click="showCreateModal = true"
-          class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold transition flex items-center gap-2 shadow-sm active:scale-95 flex-shrink-0 cursor-pointer"
+          class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-soft active:scale-95 max-w-full whitespace-nowrap cursor-pointer"
         >
           <span class="material-symbols-outlined text-base"
             >report_problem</span
@@ -54,7 +57,7 @@
 
     <!-- Main Grid / Workspace -->
     <div
-      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-sm animate-fadeIn"
+      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fadeIn"
     >
       <!-- Left Panel: Tickets List (5 Cols) -->
       <div
@@ -203,6 +206,15 @@
                 >
                   {{ formatStatus(ticket.status) }}
                 </span>
+                <span
+                  v-if="ticket.chatBlocked"
+                  class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase bg-rose-500/10 text-rose-600 dark:text-rose-400 inline-flex items-center gap-0.5"
+                >
+                  <span class="material-symbols-outlined text-[10px]"
+                    >lock</span
+                  >
+                  Bloqueado
+                </span>
               </div>
 
               <p
@@ -223,7 +235,7 @@
         <template v-if="activeTicket">
           <!-- Ticket Header -->
           <div
-            class="p-3 sm:p-4 border-b border-outline-variant/60 bg-surface-container-lowest dark:bg-slate-900 flex items-center justify-between shadow-sm flex-shrink-0"
+            class="p-3 sm:p-4 border-b border-outline-variant/60 bg-surface-container-lowest dark:bg-slate-900 flex items-center justify-between shadow-soft flex-shrink-0"
           >
             <div class="flex items-center gap-2.5 min-w-0">
               <!-- Back button on mobile -->
@@ -248,6 +260,15 @@
                     :class="getStatusPillClass(activeTicket.status)"
                   >
                     {{ formatStatus(activeTicket.status) }}
+                  </span>
+                  <span
+                    v-if="activeTicket.chatBlocked"
+                    class="text-[9px] font-bold px-2 py-0.5 rounded uppercase bg-rose-500/10 text-rose-600 dark:text-rose-400 inline-flex items-center gap-1 flex-shrink-0"
+                  >
+                    <span class="material-symbols-outlined text-[11px]"
+                      >lock</span
+                    >
+                    Solo lectura
                   </span>
                 </div>
                 <p
@@ -288,7 +309,7 @@
           >
             <!-- Initial Problem Context Box -->
             <div
-              class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-xl p-4 max-w-xl mx-auto shadow-sm"
+              class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-xl p-4 max-w-xl mx-auto shadow-soft"
             >
               <div
                 class="flex items-center gap-2 mb-2 text-primary font-bold text-xs"
@@ -329,7 +350,7 @@
 
             <!-- Resolution Notice Banner -->
             <div
-              v-if="activeTicket.status === 'RESUELTO'"
+              v-if="isTicketClosed"
               class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 max-w-xl mx-auto text-emerald-800 dark:text-emerald-300 text-xs flex items-start gap-2.5"
             >
               <span
@@ -338,7 +359,9 @@
               >
               <div>
                 <p class="font-bold">
-                  Este caso ha sido marcado como RESUELTO por moderación.
+                  Este caso ha sido marcado como
+                  {{ formatStatus(activeTicket.status).toUpperCase() }} por
+                  moderación.
                 </p>
                 <p
                   v-if="activeTicket.resolutionNotes"
@@ -346,6 +369,27 @@
                 >
                   <strong>Resolución:</strong>
                   {{ activeTicket.resolutionNotes }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Moderator Conversation Lock Notice Banner -->
+            <div
+              v-else-if="isChatBlockedByMod"
+              class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3.5 max-w-xl mx-auto text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2.5"
+            >
+              <span
+                class="material-symbols-outlined text-rose-600 text-xl flex-shrink-0"
+                >lock</span
+              >
+              <div>
+                <p class="font-bold">
+                  Conversación bloqueada temporalmente por moderación (Solo
+                  lectura).
+                </p>
+                <p v-if="activeTicket.blockedReason" class="mt-0.5 text-[11px]">
+                  <strong>Motivo:</strong>
+                  {{ activeTicket.blockedReason }}
                 </p>
               </div>
             </div>
@@ -391,7 +435,7 @@
               </div>
 
               <div
-                class="max-w-[75%] rounded-2xl px-4 py-2.5 text-xs shadow-sm whitespace-pre-wrap"
+                class="max-w-[75%] rounded-2xl px-4 py-2.5 text-xs shadow-soft whitespace-pre-wrap"
                 :class="
                   isMyMessage(msg)
                     ? 'bg-primary text-white rounded-tr-none'
@@ -451,8 +495,30 @@
             </div>
           </div>
 
+          <!-- Read-only lock banner when ticket is closed or blocked -->
+          <div
+            v-if="isChatLocked"
+            class="p-4 border-t border-outline-variant/60 bg-surface-container-lowest dark:bg-slate-900 flex items-center justify-center text-center flex-shrink-0"
+          >
+            <p
+              class="text-xs text-on-surface-variant dark:text-slate-300 font-medium flex items-center gap-2"
+            >
+              <span class="material-symbols-outlined text-sm text-amber-600"
+                >lock</span
+              >
+              <span>
+                {{
+                  activeTicket.chatBlocked
+                    ? "Este chat ha sido bloqueado por moderación y es de solo lectura."
+                    : "Este chat es de solo lectura porque el ticket ha concluido."
+                }}
+              </span>
+            </p>
+          </div>
+
           <!-- Message Input Bar -->
           <div
+            v-else
             class="bg-surface-container-lowest dark:bg-slate-900 border-t border-outline-variant/60 flex flex-col flex-shrink-0 sticky bottom-0 z-10"
           >
             <!-- Staged File Pre-send Preview Bar -->
@@ -546,7 +612,7 @@
                   isSending ||
                   isUploading
                 "
-                class="bg-primary hover:bg-primary-container text-white disabled:opacity-50 font-bold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm flex-shrink-0 cursor-pointer"
+                class="bg-primary hover:bg-primary-container text-white disabled:opacity-50 font-bold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95 shadow-soft flex-shrink-0 cursor-pointer"
               >
                 <span
                   v-if="isSending || isUploading"
@@ -624,6 +690,9 @@ const {
   isCreatingTicket,
   isSending,
   userId,
+  isTicketClosed,
+  isChatLocked,
+  isChatBlockedByMod,
   wsConnected,
   connectWebSocket,
   closeWebSocket,
@@ -652,6 +721,7 @@ const triggerFileInput = () => {
 };
 
 const handleFileSelect = (e: Event) => {
+  if (isChatLocked.value) return;
   const target = e.target as HTMLInputElement;
   const file = target.files?.[0];
   if (!file) return;
@@ -684,7 +754,7 @@ const removeStagedAttachment = () => {
   if (fileInputRef.value) fileInputRef.value.value = "";
 };
 
-const isImgAttachment = (att: any) => {
+const isImgAttachment = (att: TicketAttachment) => {
   if (!att?.url) return false;
   return (
     att.type === "image" ||
@@ -698,7 +768,7 @@ const showCreateModal = ref(false);
 const newMessageText = ref("");
 const chatContainer = ref<HTMLDivElement | null>(null);
 
-let pollInterval: any = null;
+let pollInterval: ReturnType<typeof setInterval> | null = null;
 
 const filteredTickets = computed(() => {
   if (!searchQuery.value.trim()) return tickets.value;
@@ -711,9 +781,11 @@ const filteredTickets = computed(() => {
   );
 });
 
-const initialAttachments = computed(() => {
+const initialAttachments = computed<TicketAttachment[]>(() => {
   if (!activeTicket.value) return [];
-  const meta: any = activeTicket.value;
+  const meta = activeTicket.value as SupportTicket & {
+    attachments?: TicketAttachment[];
+  };
   return meta.attachments || [];
 });
 
@@ -726,8 +798,10 @@ const handleSelectTicket = async (ticket: SupportTicket) => {
   scrollToBottom();
 };
 
-const onTicketCreated = async (payload: CreateTicketDTO) => {
-  const newTicket = await createTicket(payload);
+const onTicketCreated = async (
+  payload: CreateTicketDTO | Record<string, unknown>,
+) => {
+  const newTicket = await createTicket(payload as CreateTicketDTO);
   showCreateModal.value = false;
   if (newTicket) {
     await selectTicket(newTicket);
@@ -738,6 +812,7 @@ const onTicketCreated = async (payload: CreateTicketDTO) => {
 const handleSendMessage = async () => {
   if (
     !activeTicket.value ||
+    isChatLocked.value ||
     (!newMessageText.value.trim() && !stagedAttachment.value) ||
     isSending.value ||
     isUploading.value
@@ -764,7 +839,7 @@ const handleSendMessage = async () => {
           },
         ];
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al subir archivo adjunto de soporte:", err);
       showError("Error de subida", "No se pudo subir el archivo adjunto.");
       return;
@@ -825,11 +900,16 @@ const getCategoryClass = (cat: string) => {
 };
 
 const formatStatus = (st: string) => {
-  switch (st) {
+  switch (String(st || "").toUpperCase()) {
     case "EN_PROCESO":
+    case "EN_ATENCION":
       return "En atención";
     case "RESUELTO":
       return "Resuelto";
+    case "CERRADO":
+      return "Cerrado";
+    case "BLOQUEADO":
+      return "Bloqueado";
     case "ABIERTO":
     default:
       return "Abierto";
@@ -837,11 +917,15 @@ const formatStatus = (st: string) => {
 };
 
 const getStatusBadgeClass = (st: string) => {
-  switch (st) {
+  switch (String(st || "").toUpperCase()) {
     case "EN_PROCESO":
-      return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400";
+    case "EN_ATENCION":
+      return "bg-indigo-500/10 text-indigo-600 dark:text-primary";
     case "RESUELTO":
+    case "CERRADO":
       return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+    case "BLOQUEADO":
+      return "bg-rose-500/10 text-rose-600 dark:text-rose-400";
     case "ABIERTO":
     default:
       return "bg-amber-500/10 text-amber-600 dark:text-amber-400";
@@ -849,11 +933,15 @@ const getStatusBadgeClass = (st: string) => {
 };
 
 const getStatusPillClass = (st: string) => {
-  switch (st) {
+  switch (String(st || "").toUpperCase()) {
     case "EN_PROCESO":
-      return "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300";
+    case "EN_ATENCION":
+      return "bg-indigo-100 dark:bg-primary/15 text-indigo-700 dark:text-primary";
     case "RESUELTO":
+    case "CERRADO":
       return "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300";
+    case "BLOQUEADO":
+      return "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300";
     case "ABIERTO":
     default:
       return "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300";
@@ -861,11 +949,15 @@ const getStatusPillClass = (st: string) => {
 };
 
 const getStatusIcon = (st: string) => {
-  switch (st) {
+  switch (String(st || "").toUpperCase()) {
     case "EN_PROCESO":
+    case "EN_ATENCION":
       return "support_agent";
     case "RESUELTO":
+    case "CERRADO":
       return "check_circle";
+    case "BLOQUEADO":
+      return "lock";
     case "ABIERTO":
     default:
       return "help_outline";
@@ -913,9 +1005,9 @@ watch(
 onMounted(async () => {
   connectWebSocket();
 
-  const loaded = await fetchMyTickets(false);
+  const loaded = (await fetchMyTickets(false)) as unknown as SupportTicket[];
   if (loaded && loaded.length > 0) {
-    await selectTicket(loaded[0], false);
+    await selectTicket(loaded[0]!, false);
     scrollToBottom();
   }
 

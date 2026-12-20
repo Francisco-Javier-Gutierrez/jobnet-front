@@ -13,26 +13,24 @@ export const useProfileState = () => {
       const apiBase =
         config.public.apiUrl ||
         config.public.apiBase ||
-        "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com";
+        "https://z79mmps5xk.execute-api.us-east-1.amazonaws.com";
       const res = await $fetch(`${apiBase}/profile/${userId}`).catch(
         () => null,
       );
-      const profile: any = typeof res === "string" ? JSON.parse(res) : res;
-      if (
-        profile &&
-        (profile.fotoPerfil ||
-          profile.avatarUrl ||
-          profile.logo ||
-          profile.image)
-      ) {
-        profilePic.value =
-          profile.fotoPerfil ||
-          profile.avatarUrl ||
-          profile.logo ||
-          profile.image;
-      } else {
-        profilePic.value = "";
-      }
+      const profile: Record<string, unknown> =
+        typeof res === "string" ? JSON.parse(res) : res;
+      const photo = profile
+        ? [
+            profile.fotoPerfil,
+            profile.avatarUrl,
+            profile.logo,
+            profile.image,
+          ].find(
+            (value): value is string =>
+              typeof value === "string" && value.length > 0,
+          )
+        : undefined;
+      profilePic.value = photo || "";
     } catch {
       profilePic.value = "";
     } finally {

@@ -143,7 +143,7 @@
           class="w-full flex items-center gap-3 px-3.5 py-2 text-sm font-medium transition-colors"
           :class="[
             theme === 'light'
-              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 font-semibold'
+              ? 'text-indigo-600 dark:text-primary bg-indigo-50/80 dark:bg-indigo-950/40 font-semibold'
               : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80',
           ]"
         >
@@ -163,7 +163,7 @@
           class="w-full flex items-center gap-3 px-3.5 py-2 text-sm font-medium transition-colors"
           :class="[
             theme === 'dark'
-              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 font-semibold'
+              ? 'text-indigo-600 dark:text-primary bg-indigo-50/80 dark:bg-indigo-950/40 font-semibold'
               : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80',
           ]"
         >
@@ -183,7 +183,7 @@
           class="w-full flex items-center gap-3 px-3.5 py-2 text-sm font-medium transition-colors"
           :class="[
             theme === 'system'
-              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 font-semibold'
+              ? 'text-indigo-600 dark:text-primary bg-indigo-50/80 dark:bg-indigo-950/40 font-semibold'
               : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80',
           ]"
         >
@@ -205,7 +205,7 @@
 <script setup lang="ts">
 import type { ThemeMode } from "~/composables/useTheme";
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     mode?: "icon" | "pills" | "dropdown";
     placement?: "up" | "down";

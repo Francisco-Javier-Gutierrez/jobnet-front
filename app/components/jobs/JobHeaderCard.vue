@@ -51,7 +51,7 @@
               >payments</span
             >
             {{
-              job.salarioFormatted || formatSalaryDisplay(job) || "A convenir"
+              job.salarioFormatted || formatSalaryDisplay?.(job) || "A convenir"
             }}
           </span>
           <span

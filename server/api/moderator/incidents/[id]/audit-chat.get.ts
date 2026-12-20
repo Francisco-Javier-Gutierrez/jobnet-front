@@ -1,3 +1,4 @@
+import { getErrorDebugMessage } from "../../../../utils/proxyError";
 export default defineEventHandler(async (event) => {
   const incidentId = getRouterParam(event, "id");
   const config = useRuntimeConfig();
@@ -22,25 +23,25 @@ export default defineEventHandler(async (event) => {
 
   // Try calling backend API
   try {
-    const backendData = await $fetch<any>(
-      `${config.public.apiUrl}/moderator/incidents/${incidentId}/audit-chat`,
-      {
-        method: "GET",
-        headers: {
-          ...(authHeader ? { Authorization: authHeader } : {}),
-          "x-user-role": userRoleHeader,
-          ...(userIdHeader ? { "x-user-id": userIdHeader } : {}),
-        },
+    const backendData = await $fetch<{
+      success?: boolean;
+      messages?: unknown[];
+    }>(`${config.public.apiUrl}/moderator/incidents/${incidentId}/audit-chat`, {
+      method: "GET",
+      headers: {
+        ...(authHeader ? { Authorization: authHeader } : {}),
+        "x-user-role": userRoleHeader,
+        ...(userIdHeader ? { "x-user-id": userIdHeader } : {}),
       },
-    );
+    });
 
     if (backendData?.success && Array.isArray(backendData?.messages)) {
       return backendData;
     }
-  } catch (err: any) {
+  } catch (err) {
     console.warn(
       `Could not fetch audit-chat for incident ${incidentId}:`,
-      err?.message,
+      getErrorDebugMessage(err),
     );
   }
 

@@ -1,3 +1,4 @@
+import { getErrorDebugMessage } from "../../utils/proxyError";
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const authHeader = getHeader(event, "authorization");
@@ -20,24 +21,24 @@ export default defineEventHandler(async (event) => {
 
   // 2. Fetch from backend API
   try {
-    const backendData = await $fetch<any>(
-      `${config.public.apiUrl}/moderator/concurrency-alerts`,
-      {
-        method: "GET",
-        headers: {
-          ...(authHeader ? { Authorization: authHeader } : {}),
-          "x-user-role": userRoleHeader,
-        },
+    const backendData = await $fetch<{
+      success?: boolean;
+      anomalies?: unknown[];
+    }>(`${config.public.apiUrl}/moderator/concurrency-alerts`, {
+      method: "GET",
+      headers: {
+        ...(authHeader ? { Authorization: authHeader } : {}),
+        "x-user-role": userRoleHeader,
       },
-    );
+    });
 
     if (backendData?.success && backendData?.anomalies) {
       return backendData;
     }
-  } catch (err: any) {
+  } catch (err) {
     console.warn(
       "Could not reach backend for concurrency alerts:",
-      err?.message,
+      getErrorDebugMessage(err),
     );
   }
 

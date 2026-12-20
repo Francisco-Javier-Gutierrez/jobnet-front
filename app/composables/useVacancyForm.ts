@@ -3,10 +3,29 @@ import { useAuth } from "#imports"; // or wherever it comes from
 import { useCatalogStore } from "~/stores/catalog";
 import { useUploadStore } from "~/stores/upload";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { extractApiErrorMessage } from "~/utils/apiError";
 import {
   EDO_MEX_FEATURES,
   EDO_MEX_MUNICIPALITIES,
 } from "~/utils/edoMexGeoJSON";
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function asNumber(value: unknown): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return NaN;
+}
+
+function toNumberOrNull(value: unknown): number | null {
+  const parsed = asNumber(value);
+  return Number.isNaN(parsed) ? null : parsed;
+}
 
 export interface VacancyFormState {
   title: string;
@@ -92,6 +111,7 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
     const target = e.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
       const file = target.files[0];
+      if (!file) return;
       const isPdf =
         file.type === "application/pdf" ||
         file.type === "application/x-pdf" ||
@@ -237,11 +257,12 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
     }
 
     try {
-      const profile = await $fetch<any>(
+      const profile = await $fetch<Record<string, unknown>>(
         `${config.public.apiUrl}/profile/${session.value.user.id}`,
       );
       if (profile) {
-        companyName.value = profile.nombre || "Organización Corporativa";
+        companyName.value =
+          asString(profile.nombre) || "Organización Corporativa";
       }
     } catch (e) {
       console.error("Error fetching company name for vacancy posting:", e);
@@ -255,42 +276,56 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
 
       if (options.isEdit && route.params.id) {
         try {
-          const job = await $fetch<any>(
+          const job = await $fetch<Record<string, unknown>>(
             `${config.public.apiUrl}/jobs/${route.params.id}`,
           );
           if (job) {
-            form.value.title = job.title || "";
-            form.value.modality = job.modalidad || "Remoto";
-            form.value.description = job.descripcion || "";
-            form.value.skills = job.habilidadesRequeridas || [];
-            form.value.sectors = job.sectores || [];
+            const jobSectors = Array.isArray(job.sectores)
+              ? job.sectores.map((sector) => String(sector))
+              : [];
+            const jobSkills = Array.isArray(job.habilidadesRequeridas)
+              ? job.habilidadesRequeridas.map((skill) => String(skill))
+              : [];
+            const location = asString(job.location);
+            const rawQuestions = Array.isArray(job.preguntasFiltro)
+              ? job.preguntasFiltro
+              : Array.isArray(job.screeningQuestions)
+                ? job.screeningQuestions
+                : [];
+            const closingDate =
+              asString(job.fechaCierre) || asString(job.fechaVigencia);
+
+            form.value.title = asString(job.title) || "";
+            form.value.modality = asString(job.modalidad) || "Remoto";
+            form.value.description = asString(job.descripcion) || "";
+            form.value.skills = jobSkills;
+            form.value.sectors = jobSectors;
             form.value.sector =
-              job.sector || (job.sectores && job.sectores[0]) || "Tecnología";
-            form.value.aptitudes = job.aptitudes || "";
-            form.value.experienceYears = job.experienciaAnos || null;
-            form.value.vacantesDisponibles = job.vacantesDisponibles || 1;
-            form.value.maxPostulantes = job.maxPostulantes || null;
-            form.value.salaryMin = job.salarioMinimo || null;
-            form.value.salaryMax = job.salarioMaximo || null;
+              asString(job.sector) || asString(jobSectors[0]) || "Tecnología";
+            form.value.aptitudes = asString(job.aptitudes) || "";
+            form.value.experienceYears =
+              toNumberOrNull(job.experienciaAnos) || null;
+            form.value.vacantesDisponibles =
+              toNumberOrNull(job.vacantesDisponibles) || 1;
+            form.value.maxPostulantes =
+              toNumberOrNull(job.maxPostulantes) || null;
+            form.value.salaryMin = toNumberOrNull(job.salarioMinimo) || null;
+            form.value.salaryMax = toNumberOrNull(job.salarioMaximo) || null;
             form.value.salarioConfidencial = Boolean(
               job.salarioConfidencial || job.isSalaryConfidential,
             );
             form.value.municipio =
-              job.municipio ||
-              (job.location
-                ? job.location.replace(", Estado de México", "").trim()
+              asString(job.municipio) ||
+              (location
+                ? location.replace(", Estado de México", "").trim()
                 : "Toluca");
-            form.value.lat = job.lat || 19.2826;
-            form.value.lng = job.lng || -99.6557;
-            form.value.preguntasFiltro = Array.isArray(job.preguntasFiltro)
-              ? job.preguntasFiltro.slice(0, 3)
-              : Array.isArray(job.screeningQuestions)
-                ? job.screeningQuestions.slice(0, 3)
-                : [];
-            if (job.fechaCierre || job.fechaVigencia) {
-              form.value.fechaCierre = (
-                job.fechaCierre || job.fechaVigencia
-              ).split("T")[0];
+            form.value.lat = toNumberOrNull(job.lat) || 19.2826;
+            form.value.lng = toNumberOrNull(job.lng) || -99.6557;
+            form.value.preguntasFiltro = rawQuestions
+              .slice(0, 3)
+              .map((question) => String(question));
+            if (closingDate) {
+              form.value.fechaCierre = closingDate.split("T")[0] ?? closingDate;
             }
           }
         } catch (e) {
@@ -441,7 +476,7 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
           ? form.value.sectors
           : [form.value.sector.trim() || "Tecnología"];
 
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         title: form.value.title.trim(),
         company: companyName.value,
         empresaUuid: session.value.user.id,
@@ -477,15 +512,11 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
           : undefined,
       };
 
-      const token =
-        (session.value as any)?.idToken ||
-        (session.value as any)?.accessToken ||
-        "";
-      const userId =
-        session.value.user.id || (session.value?.user as any)?.sub || "";
+      const token = session.value?.idToken || session.value?.accessToken || "";
+      const userId = session.value.user.id || session.value?.user?.sub || "";
       const userRole =
-        (session.value?.user as any)?.role ||
-        (session.value?.user as any)?.tipoUsuario ||
+        session.value?.user?.role ||
+        session.value?.user?.tipoUsuario ||
         "ORGANIZACION";
 
       const reqHeaders: Record<string, string> = {
@@ -498,7 +529,7 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
 
       let response;
       if (options.isEdit && route.params.id) {
-        response = await $fetch<any>(
+        response = await $fetch<Record<string, unknown>>(
           `${config.public.apiUrl}/jobs/${route.params.id}`,
           {
             method: "PUT",
@@ -510,11 +541,14 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
           successMessage.value = "¡Vacante de empleo actualizada con éxito!";
         }
       } else {
-        response = await $fetch<any>(`${config.public.apiUrl}/jobs`, {
-          method: "POST",
-          headers: reqHeaders,
-          body: payload,
-        });
+        response = await $fetch<Record<string, unknown>>(
+          `${config.public.apiUrl}/jobs`,
+          {
+            method: "POST",
+            headers: reqHeaders,
+            body: payload,
+          },
+        );
         if (response) {
           successMessage.value =
             "¡Vacante de empleo publicada y registrada con éxito!";
@@ -550,14 +584,14 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
           router.push("/my-vacancies");
         }, 1500);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error creating/updating vacancy:", error);
-      errorMessage.value =
-        error?.data?.error ||
-        error?.response?._data?.error ||
-        (options.isEdit
+      errorMessage.value = extractApiErrorMessage(
+        error,
+        options.isEdit
           ? "Ocurrió un error al intentar actualizar la vacante."
-          : "Ocurrió un error al intentar publicar la vacante.");
+          : "Ocurrió un error al intentar publicar la vacante.",
+      );
     } finally {
       submitting.value = false;
     }

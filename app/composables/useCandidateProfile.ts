@@ -1,7 +1,43 @@
-import { useRoute } from "vue-router";
-import { useRuntimeConfig } from "#app";
-import type { CandidateProfile, Post } from "~/types";
+import {
+  useRoute,
+  useRuntimeConfig,
+  useAuth,
+  useAsyncData,
+  useLazyAsyncData,
+  useShare,
+} from "#imports";
+import type { CandidateProfile } from "~/types";
 import { useCvInteraction } from "~/composables/useCvInteraction";
+import { useConfirmDialog } from "~/composables/useConfirmDialog";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import {
+  isItemBookmarked,
+  resolveItemId,
+  useContentInteractions,
+  type ContentItem,
+} from "~/composables/useContentInteractions";
+import {
+  clearLocalBookmarkState,
+  getRemoveBookmarkConfirmOptions,
+  useSavedBookmarks,
+} from "~/composables/useSavedBookmarks";
+import { extractApiErrorMessage } from "~/utils/apiError";
+
+type ContentInput = string | Record<string, unknown> | ContentItem;
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function asContentItem(value: unknown): ContentItem {
+  return value as unknown as ContentItem;
+}
 
 export function useCandidateProfile(candidateIdParam?: string) {
   const route = useRoute();
@@ -41,7 +77,7 @@ export function useCandidateProfile(candidateIdParam?: string) {
 
   // --- Ownership Check ---
   const isOwner = computed(() => {
-    const user = authData.value?.user as any;
+    const user = authData.value?.user;
     if (!user) return false;
     const uid = user.id ? String(user.id).toLowerCase() : "";
     const uemail = user.email ? String(user.email).toLowerCase() : "";
@@ -87,7 +123,7 @@ export function useCandidateProfile(candidateIdParam?: string) {
     const linksObj = profile.value.enlacesWeb;
 
     if (Array.isArray(linksArray) && linksArray.length > 0) {
-      linksArray.forEach((item: any) => {
+      linksArray.forEach((item) => {
         const name = item.label || item.nombre || "Enlace Web";
         const url = item.url;
         if (url) {
@@ -114,6 +150,7 @@ export function useCandidateProfile(candidateIdParam?: string) {
       meta: string;
       type: string;
       url: string;
+      esEnlaceExterno?: boolean;
     }> = [];
 
     // Primary CV
@@ -127,17 +164,18 @@ export function useCandidateProfile(candidateIdParam?: string) {
     }
 
     // Additional documents
-    const rawDocs =
+    const rawDocs: unknown =
       profile.value.documentosAdicionales ||
       profile.value.documentosProfesionales;
     if (Array.isArray(rawDocs) && rawDocs.length > 0) {
-      rawDocs.forEach((d: any) => {
-        if (d) {
-          const url = typeof d === "string" ? d : d.url;
-          const name =
-            typeof d === "string"
-              ? "Documento Adicional"
-              : d.name || d.nombre || "Documento Adicional";
+      rawDocs.forEach((entry: unknown) => {
+        if (entry) {
+          const isStringEntry = typeof entry === "string";
+          const d = isStringEntry ? {} : asRecord(entry);
+          const url = isStringEntry ? entry : asString(d.url);
+          const name = isStringEntry
+            ? "Documento Adicional"
+            : asString(d.name) || asString(d.nombre) || "Documento Adicional";
           if (url) {
             const isExternalLink =
               d.esEnlaceExterno === true ||
@@ -145,13 +183,14 @@ export function useCandidateProfile(candidateIdParam?: string) {
               (!url.includes(".pdf") && url.startsWith("http"));
             const isPdf =
               !isExternalLink &&
-              ((typeof d !== "string" && d.type === "pdf") ||
+              ((!isStringEntry && d.type === "pdf") ||
                 (url && url.toLowerCase().includes(".pdf")));
 
             let meta = "Documento";
+            const institucion = asString(d.institucion);
             if (isExternalLink) {
-              meta = d.institucion
-                ? `Credencial Verificable · ${d.institucion}`
+              meta = institucion
+                ? `Credencial Verificable · ${institucion}`
                 : "Enlace Externo Verificable";
             } else if (d.tipoDocumento) {
               const typeLabels: Record<string, string> = {
@@ -160,7 +199,7 @@ export function useCandidateProfile(candidateIdParam?: string) {
                 CONSTANCIA: "Constancia PDF",
                 OTRO: "Documento PDF",
               };
-              meta = typeLabels[d.tipoDocumento] || "Documento PDF";
+              meta = typeLabels[String(d.tipoDocumento)] || "Documento PDF";
             } else {
               meta = isPdf ? "Documento PDF" : "Archivo Adjunto";
             }
@@ -180,9 +219,8 @@ export function useCandidateProfile(candidateIdParam?: string) {
       typeof rawDocs === "object" &&
       !Array.isArray(rawDocs)
     ) {
-      for (const [name, doc] of Object.entries(rawDocs)) {
-        const d = doc as any;
-        const url = typeof d === "string" ? d : d?.url;
+      for (const [name, doc] of Object.entries(asRecord(rawDocs))) {
+        const url = typeof doc === "string" ? doc : asString(asRecord(doc).url);
         if (url) {
           const isPdf = url.includes(".pdf");
           docs.push({
@@ -215,7 +253,10 @@ export function useCandidateProfile(candidateIdParam?: string) {
     try {
       const { data, error: fetchError } = await useAsyncData(
         `candidate-profile-${candidateId}`,
-        () => $fetch<any>(`${config.public.apiUrl}/profile/${candidateId}`),
+        () =>
+          $fetch<Record<string, unknown>>(
+            `${config.public.apiUrl}/profile/${candidateId}`,
+          ),
       );
 
       if (fetchError.value) {
@@ -230,12 +271,12 @@ export function useCandidateProfile(candidateIdParam?: string) {
       }
 
       profile.value = parsedData;
-    } catch (e: any) {
+    } catch (e) {
       error.value = true;
-      errorMessage.value =
-        e?.data?.message ||
-        e?.message ||
-        "Ocurrió un error al cargar el perfil. Por favor, inténtalo de nuevo.";
+      errorMessage.value = extractApiErrorMessage(
+        e,
+        "Ocurrió un error al cargar el perfil. Por favor, inténtalo de nuevo.",
+      );
     } finally {
       loading.value = false;
     }
@@ -247,7 +288,7 @@ export function useCandidateProfile(candidateIdParam?: string) {
 
   // --- Posts & Bookmarks Tab State ---
   const activeTab = ref<"posts" | "bookmarks">("posts");
-  const allUserPosts = ref<any[]>([]);
+  const allUserPosts = ref<Record<string, unknown>[]>([]);
 
   const { data: postsData, pending: postsPending } = useLazyAsyncData(
     `candidate-posts-${candidateId}`,
@@ -257,17 +298,55 @@ export function useCandidateProfile(candidateIdParam?: string) {
         .catch(() => ({ data: [] })),
   );
 
-  const allBookmarkedPosts = ref<any[]>([]);
-  const allBookmarkedJobs = ref<any[]>([]);
+  const {
+    bookmarkedPosts: sharedBookmarkedPosts,
+    bookmarkedJobs: sharedBookmarkedJobs,
+    lastRemovedBookmark,
+    syncBookmarksFromResponse,
+    addBookmarkedItem,
+    removeBookmarkedItem,
+  } = useSavedBookmarks();
+
+  const {
+    isOpen: isConfirmOpen,
+    isConfirming,
+    title: confirmTitle,
+    message: confirmMessage,
+    confirmText: confirmConfirmText,
+    cancelText: confirmCancelText,
+    icon: confirmIcon,
+    variant: confirmVariant,
+    openConfirm,
+    closeConfirm,
+    handleConfirm,
+  } = useConfirmDialog();
 
   const currentUserId = computed(() => {
-    const user = authData.value?.user as any;
+    const user = authData.value?.user;
     return user?.id || user?.email || "";
   });
 
   const effectiveBookmarkUserId = computed(() => {
     if (isOwner.value && currentUserId.value) return currentUserId.value;
     return candidateId;
+  });
+
+  const {
+    getUserIdentifiers,
+    toggleLike: toggleSharedLike,
+    toggleBookmark: toggleSharedBookmark,
+  } = useContentInteractions();
+
+  const bookmarkUserIdentifiers = computed(() => {
+    const extras = [
+      candidateId,
+      profile.value.id,
+      profile.value.usuarioUuid,
+      profile.value.email,
+    ]
+      .filter(Boolean)
+      .map(String);
+    return getUserIdentifiers(currentUserId.value, extras);
   });
 
   const {
@@ -286,7 +365,7 @@ export function useCandidateProfile(candidateIdParam?: string) {
       return $fetch(
         `/api/profile/${encodeURIComponent(targetId)}/bookmarks?userId=${encodeURIComponent(uid)}`,
         {
-          headers: uid ? { "x-user-id": uid } : {},
+          headers: getAuthHeaders(uid ? { "x-user-id": uid } : undefined),
         },
       )
         .then((res) => (typeof res === "string" ? JSON.parse(res) : res))
@@ -303,131 +382,194 @@ export function useCandidateProfile(candidateIdParam?: string) {
 
   watch(
     postsData,
-    (val: any) => {
-      if (val?.data) allUserPosts.value = val.data;
+    (val) => {
+      const data = asRecord(val).data;
+      if (Array.isArray(data)) {
+        allUserPosts.value = data as Record<string, unknown>[];
+      }
     },
     { immediate: true },
   );
 
   watch(
-    bookmarksData,
-    (val: any) => {
-      if (val) {
-        const posts =
-          Array.isArray(val.posts) && val.posts.length > 0
-            ? val.posts
-            : Array.isArray(val.data)
-              ? val.data.filter(
-                  (i: any) =>
-                    (i.PK && i.PK.startsWith("POST#")) ||
-                    i.uniqueId ||
-                    (i.content && !i.modalidad),
-                )
-              : [];
-        allBookmarkedPosts.value = posts;
-
-        const jobs =
-          Array.isArray(val.jobs) && val.jobs.length > 0
-            ? val.jobs
-            : Array.isArray(val.data)
-              ? val.data.filter(
-                  (i: any) =>
-                    (i.PK && i.PK.startsWith("VACANCY#")) ||
-                    i.empresaUuid !== undefined ||
-                    i.modalidad !== undefined ||
-                    i.salario !== undefined ||
-                    i.title !== undefined,
-                )
-              : [];
-        allBookmarkedJobs.value = jobs;
+    [bookmarksData, isOwner],
+    ([val, owner]) => {
+      if (owner && val) {
+        syncBookmarksFromResponse(
+          val,
+          effectiveBookmarkUserId.value,
+          bookmarkUserIdentifiers.value,
+        );
       }
     },
     { immediate: true },
   );
 
+  watch(lastRemovedBookmark, (removed) => {
+    if (!removed || removed.kind !== "post") return;
+    const match = allUserPosts.value.find(
+      (p) => resolveItemId(p, "post") === removed.id,
+    );
+    if (match) {
+      clearLocalBookmarkState(match, bookmarkUserIdentifiers.value);
+    }
+  });
+
   const loadingPosts = computed(
     () => postsPending.value || bookmarksPending.value,
   );
   const userPosts = computed(() => allUserPosts.value);
-  const bookmarkedPosts = computed(() => allBookmarkedPosts.value);
-  const bookmarkedJobs = computed(() => allBookmarkedJobs.value);
+  const bookmarkedPosts = computed(() =>
+    isOwner.value ? sharedBookmarkedPosts.value : [],
+  );
+  const bookmarkedJobs = computed(() =>
+    isOwner.value ? sharedBookmarkedJobs.value : [],
+  );
 
-  const isBookmarked = (post: any) => {
-    if (!post) return false;
-    const authUser = authData.value?.user as any;
-    const currentAuthId = authUser?.id || candidateId;
-    const currentAuthEmail = authUser?.email?.toLowerCase();
-
-    const bookmarks =
-      post.bookmarksList || post.bookmarkedBy || post.bookmarks || [];
-    if (Array.isArray(bookmarks)) {
-      return (
-        bookmarks.includes(candidateId) ||
-        (currentAuthId && bookmarks.includes(currentAuthId)) ||
-        (currentAuthEmail && bookmarks.includes(currentAuthEmail))
-      );
-    }
-    return Boolean(post.isBookmarked || post.bookmarked);
+  const isBookmarked = (item: Record<string, unknown> | ContentItem) => {
+    return isItemBookmarked(asContentItem(item), bookmarkUserIdentifiers.value);
   };
 
-  const { toggleLike: toggleSharedLike, toggleBookmark: toggleSharedBookmark } =
-    useContentInteractions();
-
-  const toggleLike = async (itemOrId: any) => {
+  const toggleLike = async (itemOrId: ContentInput) => {
     const post =
       typeof itemOrId === "string"
         ? allUserPosts.value.find(
             (p) => p.uniqueId === itemOrId || p.id === itemOrId,
           ) ||
-          allBookmarkedPosts.value.find(
+          sharedBookmarkedPosts.value.find(
             (p) => p.uniqueId === itemOrId || p.id === itemOrId,
           )
         : itemOrId;
 
     if (!post) return;
-    await toggleSharedLike(post, "post");
+    await toggleSharedLike(asContentItem(post), "post");
   };
 
-  const toggleBookmark = async (itemOrId: any) => {
+  const executeBookmarkRemoval = async (
+    item: ContentInput,
+    kind: "post" | "job",
+    extraTargets: ContentItem[],
+    uid: string,
+  ) => {
+    await removeBookmarkedItem(asContentItem(item), kind, {
+      userId: uid,
+      userIdentifiers: bookmarkUserIdentifiers.value,
+      extraTargets,
+    });
+  };
+
+  const toggleBookmark = async (itemOrId: ContentInput) => {
+    const targetId =
+      typeof itemOrId === "string"
+        ? itemOrId
+        : resolveItemId(asContentItem(itemOrId), "post");
+
+    const matchingUserPost = allUserPosts.value.find(
+      (p) => resolveItemId(asContentItem(p), "post") === targetId,
+    );
+    const matchingBookmarkedPost = sharedBookmarkedPosts.value.find(
+      (p) => resolveItemId(asContentItem(p), "post") === targetId,
+    );
     const post =
       typeof itemOrId === "string"
-        ? allUserPosts.value.find(
-            (p) => p.uniqueId === itemOrId || p.id === itemOrId,
-          ) ||
-          allBookmarkedPosts.value.find(
-            (p) => p.uniqueId === itemOrId || p.id === itemOrId,
-          )
+        ? matchingUserPost || matchingBookmarkedPost
         : itemOrId;
 
     if (!post) return;
-    await toggleSharedBookmark(post, "post");
-  };
-
-  const toggleJobBookmark = async (job: any) => {
-    const authUser = authData.value?.user as any;
-    const uid = authUser?.id || candidateId;
+    const uid = currentUserId.value || candidateId;
     if (!uid) return;
-    const jId = job.id || job.uniqueId;
 
-    await toggleSharedBookmark(job, "job", { userId: uid });
+    const extraTargets: ContentItem[] = [
+      matchingUserPost,
+      matchingBookmarkedPost,
+    ]
+      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+      .map(asContentItem);
+    const currentlyBookmarked =
+      isBookmarked(post) || Boolean(matchingBookmarkedPost);
 
-    if (job.isBookmarked) {
-      if (!allBookmarkedJobs.value.some((j) => (j.id || j.uniqueId) === jId)) {
-        allBookmarkedJobs.value.unshift(job);
-      }
-    } else {
-      const bIdx = allBookmarkedJobs.value.findIndex(
-        (j) => (j.id || j.uniqueId) === jId,
+    if (activeTab.value === "bookmarks" && currentlyBookmarked) {
+      openConfirm(
+        getRemoveBookmarkConfirmOptions(
+          asContentItem(post),
+          "post",
+          async () => {
+            await executeBookmarkRemoval(post, "post", extraTargets, uid);
+          },
+        ),
       );
-      if (bIdx !== -1) allBookmarkedJobs.value.splice(bIdx, 1);
+      return;
     }
+
+    if (currentlyBookmarked) {
+      await executeBookmarkRemoval(post, "post", extraTargets, uid);
+      return;
+    }
+
+    const contentPost = asContentItem(post);
+    await toggleSharedBookmark(contentPost, "post", {
+      userId: uid,
+      userIdentifiers: bookmarkUserIdentifiers.value,
+      extraTargets,
+      onSuccess: () => {
+        if (contentPost.isBookmarked) {
+          addBookmarkedItem(contentPost, "post", bookmarkUserIdentifiers.value);
+        }
+      },
+    });
   };
 
-  const toggleJobLike = async (job: any) => {
-    const authUser = authData.value?.user as any;
-    const uid = authUser?.id || candidateId;
+  const toggleJobBookmark = async (itemOrJob: ContentInput) => {
+    const uid = currentUserId.value || candidateId;
     if (!uid) return;
-    await toggleSharedLike(job, "job", { userId: uid });
+    const targetId =
+      typeof itemOrJob === "string"
+        ? itemOrJob
+        : resolveItemId(asContentItem(itemOrJob), "job");
+    const matchingBookmarkedJob = sharedBookmarkedJobs.value.find(
+      (j) => resolveItemId(asContentItem(j), "job") === targetId,
+    );
+    const job =
+      typeof itemOrJob === "string" ? matchingBookmarkedJob : itemOrJob;
+
+    if (!job) return;
+    const extraTargets: ContentItem[] = [matchingBookmarkedJob]
+      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+      .map(asContentItem);
+    const currentlyBookmarked =
+      isBookmarked(job) || Boolean(matchingBookmarkedJob);
+
+    if (activeTab.value === "bookmarks" && currentlyBookmarked) {
+      openConfirm(
+        getRemoveBookmarkConfirmOptions(asContentItem(job), "job", async () => {
+          await executeBookmarkRemoval(job, "job", extraTargets, uid);
+        }),
+      );
+      return;
+    }
+
+    if (currentlyBookmarked) {
+      await executeBookmarkRemoval(job, "job", extraTargets, uid);
+      return;
+    }
+
+    const contentJob = asContentItem(job);
+    await toggleSharedBookmark(contentJob, "job", {
+      userId: uid,
+      userIdentifiers: bookmarkUserIdentifiers.value,
+      extraTargets,
+      onSuccess: () => {
+        if (contentJob.isBookmarked) {
+          addBookmarkedItem(contentJob, "job", bookmarkUserIdentifiers.value);
+        }
+      },
+    });
+  };
+
+  const toggleJobLike = async (job: Record<string, unknown> | ContentItem) => {
+    const uid = currentUserId.value || candidateId;
+    if (!uid) return;
+    await toggleSharedLike(asContentItem(job), "job", { userId: uid });
   };
 
   return {
@@ -462,5 +604,15 @@ export function useCandidateProfile(candidateIdParam?: string) {
     sharePost,
     shareJob,
     authData,
+    isConfirmOpen,
+    isConfirming,
+    confirmTitle,
+    confirmMessage,
+    confirmConfirmText,
+    confirmCancelText,
+    confirmIcon,
+    confirmVariant,
+    closeConfirm,
+    handleConfirm,
   };
 }

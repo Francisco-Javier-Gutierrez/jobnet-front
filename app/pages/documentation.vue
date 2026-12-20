@@ -25,7 +25,7 @@
             />
           </NuxtLink>
           <span
-            class="hidden sm:inline-block text-xs font-mono px-2.5 py-0.5 rounded-md bg-primary/10 text-primary dark:text-indigo-300 font-semibold border border-primary/20"
+            class="hidden sm:inline-block text-xs font-mono px-2.5 py-0.5 rounded-md bg-primary/10 text-primary dark:text-primary font-semibold border border-primary/20"
           >
             BLUEPRINT & DOCS
           </span>
@@ -146,7 +146,7 @@
       <!-- Hero / Executive Overview Section -->
       <section
         id="overview"
-        class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-8 sm:p-12 shadow-sm border border-slate-200 dark:border-slate-800"
+        class="relative overflow-hidden rounded-3xl bg-surface-container-lowest dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-8 sm:p-12 shadow-sm border border-slate-200 dark:border-slate-800"
       >
         <div
           class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary/5 blur-3xl pointer-events-none"
@@ -158,7 +158,7 @@
         <div class="relative z-10 space-y-6 max-w-4xl">
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class="px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-primary/10 border border-primary/20 text-primary dark:text-indigo-300"
+              class="px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-primary/10 border border-primary/20 text-primary dark:text-primary"
             >
               Arquitectura Serverless Cloud-Native
             </span>
@@ -205,7 +205,7 @@
               class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-4 shadow-2xs"
             >
               <div
-                class="text-2xl sm:text-3xl font-extrabold text-primary dark:text-indigo-400"
+                class="text-2xl sm:text-3xl font-extrabold text-primary dark:text-primary"
               >
                 799
               </div>
@@ -288,7 +288,7 @@
       <section id="stack" class="space-y-6">
         <div class="flex items-center gap-3">
           <div
-            class="p-2.5 rounded-2xl bg-indigo-500/10 text-primary dark:text-indigo-400 border border-primary/20"
+            class="p-2.5 rounded-2xl bg-indigo-500/10 text-primary dark:text-primary border border-primary/20"
           >
             <span class="material-symbols-outlined text-2xl">layers</span>
           </div>
@@ -306,7 +306,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <!-- Card: Nuxt 4 & Vue 3 -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <span class="material-symbols-outlined text-3xl text-emerald-500"
@@ -339,14 +339,14 @@
 
           <!-- Card: Tailwind CSS & Material 3 -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <span class="material-symbols-outlined text-3xl text-indigo-500"
                 >palette</span
               >
               <span
-                class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-500/10 text-primary dark:text-indigo-400 border border-primary/20"
+                class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-500/10 text-primary dark:text-primary border border-primary/20"
               >
                 Design System
               </span>
@@ -372,7 +372,7 @@
 
           <!-- Card: State & Architecture -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <span class="material-symbols-outlined text-3xl text-purple-500"
@@ -407,7 +407,7 @@
 
           <!-- Card: Backend Node & Express -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <span class="material-symbols-outlined text-3xl text-amber-500"
@@ -442,7 +442,7 @@
 
           <!-- Card: Strict TypeScript -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <span class="material-symbols-outlined text-3xl text-sky-500"
@@ -475,7 +475,7 @@
 
           <!-- Card: Vitest & Unit Testing -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <span class="material-symbols-outlined text-3xl text-rose-500"
@@ -531,7 +531,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- AWS Lambda -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div class="flex items-center gap-3">
               <div
@@ -567,7 +567,7 @@
 
           <!-- Amazon DynamoDB -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div class="flex items-center gap-3">
               <div
@@ -601,11 +601,11 @@
 
           <!-- Amazon API Gateway v2 -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div class="flex items-center gap-3">
               <div
-                class="w-10 h-10 rounded-xl bg-indigo-500/10 text-primary dark:text-indigo-400 flex items-center justify-center"
+                class="w-10 h-10 rounded-xl bg-indigo-500/10 text-primary dark:text-primary flex items-center justify-center"
               >
                 <span class="material-symbols-outlined">hub</span>
               </div>
@@ -636,7 +636,7 @@
 
           <!-- Amazon Cognito -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div class="flex items-center gap-3">
               <div
@@ -668,7 +668,7 @@
 
           <!-- Amazon S3 & CloudFront -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div class="flex items-center gap-3">
               <div
@@ -698,7 +698,7 @@
 
           <!-- Amazon SES & EventBridge -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div class="flex items-center gap-3">
               <div
@@ -749,7 +749,7 @@
         </div>
 
         <div
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
+          class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
         >
           <div class="space-y-3">
             <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -782,7 +782,7 @@
                 Matriz de Claves y Patrones de Acceso (Schema Overview)
               </h4>
               <span
-                class="text-[11px] font-mono text-primary dark:text-indigo-400 bg-primary/10 px-2.5 py-1 rounded-lg"
+                class="text-[11px] font-mono text-primary dark:text-primary bg-primary/10 px-2.5 py-1 rounded-lg"
               >
                 Tabla: jobnet-jobs-prod | GSI: GSI1
               </span>
@@ -812,7 +812,7 @@
                     >
                       Perfil de Usuario
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       USER#&lt;uuid&gt;
                     </td>
                     <td class="p-3 text-slate-500">PROFILE</td>
@@ -832,7 +832,7 @@
                     >
                       Vacante Laboral
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       VACANCY#&lt;id&gt;
                     </td>
                     <td class="p-3 text-slate-500">METADATA</td>
@@ -852,7 +852,7 @@
                     >
                       Postulación ATS
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       VACANCY#&lt;id&gt;
                     </td>
                     <td class="p-3 text-slate-500">
@@ -874,7 +874,7 @@
                     >
                       Publicación Comunidad
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       POST#&lt;uuid&gt;
                     </td>
                     <td class="p-3 text-slate-500">METADATA</td>
@@ -894,7 +894,7 @@
                     >
                       Notificaciones In-App
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       NOTIFICATION#&lt;userId&gt;
                     </td>
                     <td class="p-3 text-slate-500">
@@ -914,7 +914,7 @@
                     >
                       Ticket Soporte / Mesa de Ayuda
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       SUPPORT#&lt;ticketId&gt;
                     </td>
                     <td class="p-3 text-slate-500">METADATA</td>
@@ -934,7 +934,7 @@
                     >
                       Mensaje Soporte / Appeal
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       SUPPORT#&lt;ticketId&gt;
                     </td>
                     <td class="p-3 text-slate-500">
@@ -954,7 +954,7 @@
                     >
                       Conexión WebSocket Activa
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       WS_CONNECTION#&lt;connId&gt;
                     </td>
                     <td class="p-3 text-slate-500">METADATA</td>
@@ -977,7 +977,7 @@
                     >
                       Suscripción WebPush VAPID
                     </td>
-                    <td class="p-3 text-primary dark:text-indigo-400">
+                    <td class="p-3 text-primary dark:text-primary">
                       USER#&lt;userId&gt;
                     </td>
                     <td class="p-3 text-slate-500">
@@ -1000,7 +1000,7 @@
             class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3"
           >
             <div
-              class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm"
+              class="flex items-center gap-2 text-indigo-600 dark:text-primary font-bold text-sm"
             >
               <span class="material-symbols-outlined text-lg">stream</span>
               DynamoDB Streams: Reactividad Desacoplada sin Polling
@@ -1043,7 +1043,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Account Linking Flow -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -1114,7 +1114,7 @@
 
           <!-- RBAC & Authorization Matrix -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
           >
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-2xl text-indigo-500"
@@ -1234,7 +1234,7 @@
         </div>
 
         <div
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
+          class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
         >
           <div class="space-y-3">
             <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -1396,10 +1396,10 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div
-              class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm"
+              class="flex items-center gap-2 text-indigo-600 dark:text-primary font-bold text-sm"
             >
               <span class="material-symbols-outlined">forum</span>
               Canal ATS Empresa-Candidato
@@ -1415,7 +1415,7 @@
           </div>
 
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div
               class="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-bold text-sm"
@@ -1434,7 +1434,7 @@
           </div>
 
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div
               class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm"
@@ -1479,7 +1479,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- GitHooks Details -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -1512,7 +1512,7 @@
                 class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1"
               >
                 <div
-                  class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold"
+                  class="flex items-center gap-2 text-indigo-600 dark:text-primary font-bold"
                 >
                   <span>🛡️ pre-commit</span>
                   <span class="text-[10px] text-slate-400 font-sans font-normal"
@@ -1563,7 +1563,7 @@
 
           <!-- Testing Breakdown -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -1627,15 +1627,15 @@
               </div>
 
               <div
-                class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 font-bold"
+                class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-primary/20/60 font-bold"
               >
                 <div
-                  class="flex items-center gap-2 text-primary dark:text-indigo-400"
+                  class="flex items-center gap-2 text-primary dark:text-primary"
                 >
                   <span class="material-symbols-outlined text-sm">stars</span>
                   <span>Total Cobertura Automatizada</span>
                 </div>
-                <div class="font-mono text-primary dark:text-indigo-400">
+                <div class="font-mono text-primary dark:text-primary">
                   799 Pruebas (100% Éxito)
                 </div>
               </div>
@@ -1674,10 +1674,10 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div
-              class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm"
+              class="flex items-center gap-2 text-indigo-600 dark:text-primary font-bold text-sm"
             >
               <span class="material-symbols-outlined">filter_alt</span>
               Capa 0: Filtro Determinista Sub-milisegundo
@@ -1695,7 +1695,7 @@
           </div>
 
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3"
           >
             <div
               class="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-bold text-sm"
@@ -1721,7 +1721,7 @@
       <section id="deployment" class="space-y-6">
         <div class="flex items-center gap-3">
           <div
-            class="p-2.5 rounded-2xl bg-indigo-500/10 text-primary dark:text-indigo-400 border border-primary/20"
+            class="p-2.5 rounded-2xl bg-indigo-500/10 text-primary dark:text-primary border border-primary/20"
           >
             <span class="material-symbols-outlined text-2xl"
               >rocket_launch</span
@@ -1742,7 +1742,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Card: Frontend SSR Deployment Pipeline -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -1886,7 +1886,7 @@
 
           <!-- Card: Backend Multi-Lambda Deployment Pipeline -->
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4 hover:border-primary/40 transition-all"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -2004,10 +2004,10 @@
         <!-- Comparative & Best Practices Strip -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
           >
             <div
-              class="flex items-center gap-2 text-primary dark:text-indigo-400 font-bold text-xs"
+              class="flex items-center gap-2 text-primary dark:text-primary font-bold text-xs"
             >
               <span class="material-symbols-outlined text-sm">terminal</span>
               Wrappers en Raíz del Workspace
@@ -2023,7 +2023,7 @@
           </div>
 
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
           >
             <div
               class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs"
@@ -2044,7 +2044,7 @@
           </div>
 
           <div
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-1.5"
           >
             <div
               class="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-bold text-xs"

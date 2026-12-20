@@ -102,14 +102,8 @@
           class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shadow-inner flex-shrink-0 overflow-hidden"
         >
           <img
-            v-if="
-              (session?.user as any)?.fotoPerfil ||
-              (session?.user as any)?.avatarUrl
-            "
-            :src="
-              (session?.user as any)?.fotoPerfil ||
-              (session?.user as any)?.avatarUrl
-            "
+            v-if="session?.user?.fotoPerfil || session?.user?.avatarUrl"
+            :src="session?.user?.fotoPerfil || session?.user?.avatarUrl"
             :alt="session?.user?.name || 'Avatar'"
             class="w-full h-full object-cover"
           />
@@ -249,6 +243,8 @@
 import { useRouter } from "vue-router";
 import { useUploadStore } from "~/stores/upload";
 import { usePreviewStore } from "~/stores/preview";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 useSeoMeta({
   title: "Crear Nuevo - JobNet",
@@ -261,7 +257,7 @@ const { data: session, status } = useAuth();
 
 const userRole = computed<string>(() => {
   if (status.value !== "authenticated") return "guest";
-  const user = session.value?.user as any;
+  const user = session.value?.user;
   const tipo = (user?.tipoUsuario || user?.role || "").toUpperCase();
   if (tipo === "ORGANIZACION") return "company";
   if (tipo === "ADMIN") return "admin";
@@ -299,15 +295,13 @@ const previewStore = usePreviewStore();
 
 const mockPostPreview = computed(() => {
   const authorAvatar =
-    (session.value?.user as any)?.fotoPerfil ||
-    (session.value?.user as any)?.avatarUrl ||
-    (session.value?.user as any)?.avatar ||
+    session.value?.user?.fotoPerfil ||
+    session.value?.user?.avatarUrl ||
+    session.value?.user?.avatar ||
     undefined;
 
   let role = "Candidato";
-  const userType = (
-    (session.value?.user as any)?.tipoUsuario || ""
-  ).toUpperCase();
+  const userType = (session.value?.user?.tipoUsuario || "").toUpperCase();
   if (userType === "ORGANIZACION") {
     role = "Organización";
   }
@@ -343,14 +337,24 @@ const goToPreview = () => {
   router.push("/preview/post");
 };
 
+interface PostDraft {
+  newPostContent?: string;
+  selectedImageFile?: File | null;
+  selectedPdfFile?: File | null;
+  previewImage?: string | null;
+  previewPdf?: string | null;
+  previewPdfName?: string;
+}
+
 onMounted(() => {
   if (previewStore.postDraft) {
-    newPostContent.value = previewStore.postDraft.newPostContent;
-    selectedImageFile.value = previewStore.postDraft.selectedImageFile;
-    selectedPdfFile.value = previewStore.postDraft.selectedPdfFile;
-    previewImage.value = previewStore.postDraft.previewImage;
-    previewPdf.value = previewStore.postDraft.previewPdf;
-    previewPdfName.value = previewStore.postDraft.previewPdfName;
+    const draft = previewStore.postDraft as PostDraft;
+    newPostContent.value = draft.newPostContent ?? "";
+    selectedImageFile.value = draft.selectedImageFile ?? null;
+    selectedPdfFile.value = draft.selectedPdfFile ?? null;
+    previewImage.value = draft.previewImage ?? null;
+    previewPdf.value = draft.previewPdf ?? null;
+    previewPdfName.value = draft.previewPdfName ?? "";
   }
 });
 
@@ -362,6 +366,7 @@ const handleImageSelect = (e: Event) => {
   const target = e.target as HTMLInputElement;
   if (target.files && target.files.length > 0) {
     const file = target.files[0];
+    if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       target.value = "";
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
@@ -390,6 +395,7 @@ const handlePdfSelect = (e: Event) => {
   const target = e.target as HTMLInputElement;
   if (target.files && target.files.length > 0) {
     const file = target.files[0];
+    if (!file) return;
     const isPdf =
       file.type === "application/pdf" ||
       file.type === "application/x-pdf" ||
@@ -482,15 +488,13 @@ const publishPost = async () => {
 
   const author = session.value?.user?.name || "Usuario JobNet";
   const authorAvatar =
-    (session.value?.user as any)?.fotoPerfil ||
-    (session.value?.user as any)?.avatarUrl ||
-    (session.value?.user as any)?.avatar ||
+    session.value?.user?.fotoPerfil ||
+    session.value?.user?.avatarUrl ||
+    session.value?.user?.avatar ||
     undefined;
 
   let role = "Candidato";
-  const userType = (
-    (session.value?.user as any)?.tipoUsuario || ""
-  ).toUpperCase();
+  const userType = (session.value?.user?.tipoUsuario || "").toUpperCase();
   if (userType === "ORGANIZACION") {
     role = "Organización";
   } else {
@@ -512,14 +516,15 @@ const publishPost = async () => {
   try {
     await $fetch("/api/posts", {
       method: "POST",
+      headers: getAuthHeaders(),
       body: newPostPayload,
     });
-  } catch (e: any) {
+  } catch (e) {
     console.error("Error creating post on server:", e);
-    const serverMsg =
-      e?.data?.error ||
-      e?.response?._data?.error ||
-      "Error al publicar en el servidor de AWS.";
+    const serverMsg = extractApiErrorMessage(
+      e,
+      "Error al publicar en el servidor de AWS.",
+    );
     showError("Publicación rechazada", serverMsg);
     isPublishing.value = false;
     return;

@@ -1,4 +1,3 @@
-import { useRuntimeConfig } from "#imports";
 import type { ApplicantCandidate } from "~/types";
 import { apiClient } from "./useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
@@ -16,8 +15,6 @@ const { isPending, runWithLoading } = useActionLoading();
 const isSubmittingModal = ref(false);
 
 export const useApplicantActions = () => {
-  const config = useRuntimeConfig();
-
   const getStatusLabel = (st: string) => {
     switch (st) {
       case "PENDIENTE":
@@ -56,7 +53,7 @@ export const useApplicantActions = () => {
     Boolean(candidateId && isPending(`stage-${candidateId}`));
 
   const submitStatusUpdate = async (
-    candidate: any,
+    candidate: ApplicantCandidate,
     backendStatus: string,
     details?: string,
   ) => {
@@ -77,7 +74,7 @@ export const useApplicantActions = () => {
   };
 
   const runCandidateUpdateOrFallback = async (
-    candidate: any,
+    candidate: ApplicantCandidate,
     task: () => Promise<void>,
   ) => {
     await runWithLoading(`stage-${candidate.id}`, async () => {
@@ -89,7 +86,7 @@ export const useApplicantActions = () => {
     });
   };
 
-  const advanceCandidateStage = (candidate: any) => {
+  const advanceCandidateStage = (candidate: ApplicantCandidate) => {
     pendingCandidateItem.value = candidate;
     if (candidate.status === "PENDIENTE") {
       interviewDetails.value = "";
@@ -117,7 +114,7 @@ export const useApplicantActions = () => {
     }
   };
 
-  const triggerReject = (candidate: any) => {
+  const triggerReject = (candidate: ApplicantCandidate) => {
     pendingCandidateItem.value = candidate;
     rejectionReason.value = "";
     isRejectModalOpen.value = true;

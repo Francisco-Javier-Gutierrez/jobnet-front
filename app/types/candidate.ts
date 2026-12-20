@@ -1,20 +1,44 @@
 export interface EducacionItem {
-  institucion: string;
-  titulo: string;
+  id?: string;
+  institucion?: string;
+  institution?: string;
+  escuela?: string;
+  titulo?: string;
+  degree?: string;
+  carrera?: string;
+  grado?: string;
   campoEstudio?: string;
+  anioInicio?: string | number;
+  anioGraduacion?: string | number;
+  enCurso?: boolean;
   anoInicio?: string | number;
   anoFin?: string | number;
   actualmente?: boolean;
+  fecha?: string;
+  dates?: string;
+  periodo?: string;
   descripcion?: string;
+  description?: string;
 }
 
 export interface ExperienciaItem {
-  empresa: string;
-  puesto: string;
+  id?: string;
+  empresa?: string;
+  company?: string;
+  organización?: string;
+  puesto?: string;
+  role?: string;
+  title?: string;
+  fechaInicio?: string;
+  fechaFin?: string;
   anoInicio?: string | number;
   anoFin?: string | number;
+  fecha?: string;
+  dates?: string;
   actualmente?: boolean;
+  periodo?: string;
   descripcion?: string;
+  description?: string;
 }
 
 export interface WebLinkItem {
@@ -31,7 +55,7 @@ export interface AdditionalDoc {
   nombre?: string;
   url: string;
   s3Key?: string;
-  type: "pdf" | "image" | string;
+  type: string;
   tipoDocumento?: "CERTIFICACION" | "DIPLOMA" | "CONSTANCIA" | "OTRO";
   meta?: string;
   fechaSubida?: string;
@@ -51,7 +75,6 @@ export interface CandidateProfile {
   celular?: string;
   fotoPerfil?: string;
   avatarUrl?: string;
-  tituloProfesional?: string;
   titularProfesional?: string;
   titular?: string;
   bio?: string;
@@ -60,17 +83,31 @@ export interface CandidateProfile {
   biografia?: string;
   ubicacion?: string | { city?: string; pais?: string; estado?: string };
   habilidades?: string[];
+  habilidadesCertificadas?: string[];
   skills?: string[];
+  idiomas?: Array<string | { idioma?: string; nivel?: string }>;
   sectores?: string[];
-  links?: Array<{ label?: string; nombre?: string; url: string }>;
+  links?: Array<{
+    label?: string;
+    nombre?: string;
+    name?: string;
+    url: string;
+  }>;
   enlacesWeb?: Record<string, string>;
   cvUrl?: string;
   cvFileName?: string;
-  documentosAdicionales?: AdditionalDoc[] | Record<string, any>;
-  documentosProfesionales?: AdditionalDoc[] | Record<string, any>;
+  cvName?: string;
+  hasCv?: boolean;
+  completenessPercentage?: number;
+  portafolio?: unknown[];
+  certificados?: AdditionalDoc[];
+  documentosAdicionales?: AdditionalDoc[];
+  documentosProfesionales?: AdditionalDoc[];
   educacion?: EducacionItem[];
+  educacionOtros?: unknown[];
   experiencia?: ExperienciaItem[];
-  [key: string]: any;
+  experienciaOtros?: unknown[];
+  [key: string]: unknown;
 }
 
 export type ApplicantStage =
@@ -92,9 +129,26 @@ export interface ApplicantCandidate {
   experience: ExperienciaItem[];
   education: EducacionItem[];
   job: string;
+  jobTitle?: string;
   jobId: string;
   status: ApplicantStage | string;
   coverLetter?: string;
   time?: string;
+  appliedAt?: string;
   cvUrl?: string | null;
+  userId?: string;
+}
+
+export interface ApplicantApplication {
+  candidateId: string;
+  jobId: string;
+  status?: string;
+  coverLetter?: string;
+  appliedAt?: string;
+  updatedAt?: string;
+  motivoRechazo?: string | null;
+  detallesEntrevista?: string | null;
+  jobTitle?: string;
+  candidateName?: string;
+  candidateEmail?: string;
 }

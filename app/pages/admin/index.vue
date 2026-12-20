@@ -1,12 +1,12 @@
 <template>
   <div
-    class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200"
+    class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200"
     role="main"
   >
     <!-- Feedback Notification Banner -->
     <div
       v-if="successMsg"
-      class="mb-6 p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-500/40 rounded-xl text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between shadow-sm animate-fade-in"
+      class="mb-6 p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-500/40 rounded-xl text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between shadow-soft animate-fade-in"
       role="status"
     >
       <div class="flex items-center gap-2">
@@ -28,7 +28,7 @@
     <!-- Data Quality Warning -->
     <div
       v-if="error || (analyticsData.warnings?.length || 0) > 0"
-      class="mb-6 p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-500/40 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 shadow-sm"
+      class="mb-6 p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-500/40 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 shadow-soft"
       role="alert"
     >
       <span
@@ -56,7 +56,7 @@
       <div>
         <div class="flex items-center gap-2 mb-1">
           <span
-            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800"
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20"
           >
             <span class="material-symbols-outlined text-[14px]"
               >shield_person</span
@@ -68,7 +68,7 @@
           >
         </div>
         <h1
-          class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+          class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
         >
           Monitoreo y Métricas
         </h1>
@@ -82,7 +82,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <!-- Data Source Badge -->
         <div
-          class="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs"
+          class="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs"
           title="Las métricas se calculan directamente desde DynamoDB"
         >
           <span class="material-symbols-outlined text-base">database</span>
@@ -94,7 +94,7 @@
           type="button"
           @click="handleManualRefresh"
           :disabled="isRefreshing"
-          class="inline-flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary text-xs font-semibold rounded-xl transition shadow-xs text-slate-700 dark:text-slate-200 disabled:opacity-50"
+          class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary text-xs font-semibold rounded-xl transition shadow-xs text-slate-700 dark:text-slate-200 disabled:opacity-50"
           aria-label="Actualizar datos del sistema"
         >
           <span
@@ -183,7 +183,7 @@
               >Vacantes Activas</span
             >
             <div
-              class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"
+              class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-primary/15 text-indigo-600 dark:text-primary flex items-center justify-center"
             >
               <span class="material-symbols-outlined text-[20px]">work</span>
             </div>
@@ -328,11 +328,11 @@
         <!-- Module 1: Analítica Avanzada -->
         <NuxtLink
           to="/admin/analytics"
-          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between"
+          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-lift transition-all flex flex-col justify-between"
         >
           <div>
             <div
-              class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform"
+              class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-primary/15 text-indigo-600 dark:text-primary flex items-center justify-center mb-3 group-hover:scale-105 transition-transform"
             >
               <span class="material-symbols-outlined text-[22px]"
                 >insights</span
@@ -349,7 +349,7 @@
             </p>
           </div>
           <div
-            class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-primary dark:text-indigo-400"
+            class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-primary dark:text-primary"
           >
             <span>Explorar métricas de mercado</span>
             <span
@@ -362,7 +362,7 @@
         <!-- Module 2: Organizaciones -->
         <NuxtLink
           to="/admin/organizations"
-          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between"
+          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-lift transition-all flex flex-col justify-between"
         >
           <div>
             <div
@@ -396,7 +396,7 @@
         <!-- Module 3: Catálogo Maestro -->
         <NuxtLink
           to="/admin/catalog"
-          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between"
+          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-lift transition-all flex flex-col justify-between"
         >
           <div>
             <div
@@ -428,7 +428,7 @@
         <!-- Module 4: Notificaciones Push -->
         <NuxtLink
           to="/admin/push"
-          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between"
+          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-lift transition-all flex flex-col justify-between"
         >
           <div>
             <div
@@ -462,7 +462,7 @@
         <!-- Module 5: Auditoría y Fraude -->
         <NuxtLink
           to="/admin/fraud"
-          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between"
+          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-lift transition-all flex flex-col justify-between"
         >
           <div>
             <div
@@ -496,7 +496,7 @@
         <!-- Module 6: Canales de Apelación -->
         <NuxtLink
           to="/mod/appeals"
-          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between"
+          class="group p-5 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl shadow-xs hover:border-primary dark:hover:border-indigo-500 hover:shadow-lift transition-all flex flex-col justify-between"
         >
           <div>
             <div
@@ -755,7 +755,7 @@
       :sanction-steps="sanctionSteps"
       v-model:suspension-reason-input="suspensionReasonInput"
       v-model:grace-days-input="graceDaysInput"
-      :get-org-status-key="getOrgStatusKey"
+      :get-org-status-key="getOrgStatusKeyForModal"
       :is-submitting="isApplyingSanction"
       @apply-sanction="handleApplySanction"
     />
@@ -768,6 +768,7 @@ import SanctionModal from "~/components/admin/organizations/SanctionModal.vue";
 import { useAdminAnalytics } from "~/composables/useAdminAnalytics";
 import { useAdminOrganizations } from "~/composables/useAdminOrganizations";
 import { useOrgActions } from "~/composables/useOrgActions";
+import type { AdminOrganization, CompanyProfile } from "~/types";
 
 definePageMeta({
   alias: ["/admin/dashboard"],
@@ -813,14 +814,22 @@ const {
   await refreshOrgs();
 });
 
+const getOrgStatusKeyForModal = (
+  org: AdminOrganization | CompanyProfile | null,
+): string => getOrgStatusKey(org as AdminOrganization | null);
+
 const recentOrgs = computed(() => {
-  const getTimestamp = (org: any): number => {
-    const raw =
+  const getTimestamp = (org: AdminOrganization): number => {
+    const rawValue =
       org.fechaCreacion ||
       org.createdAt ||
       org.fechaActualizacion ||
       org.updatedAt ||
       0;
+    const raw =
+      typeof rawValue === "string" || typeof rawValue === "number"
+        ? rawValue
+        : 0;
     const time = new Date(raw).getTime();
     return Number.isNaN(time) ? 0 : time;
   };
@@ -872,7 +881,7 @@ const handleSanctionFromAlert = (org: {
 };
 
 const handleApplySanction = async (
-  action: "INITIATE" | "CANCEL" | "CONFIRM" | any,
+  action: "INITIATE" | "CANCEL" | "CONFIRM",
 ) => {
   await applySanction(action);
 };

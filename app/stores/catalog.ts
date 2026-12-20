@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export interface CatalogItem {
   id: string;
@@ -77,16 +78,14 @@ export const useCatalogStore = defineStore("catalog", {
         );
         this.items.push(response);
         return { success: true };
-      } catch (error: any) {
-        // Fallback local addition for mock/offline testing
-        const newItem: CatalogItem = {
-          id: `item-${Date.now()}`,
-          name: cleanName,
-          category,
-          createdAt: new Date().toISOString(),
+      } catch (error: unknown) {
+        return {
+          success: false,
+          error: extractApiErrorMessage(
+            error,
+            "No se pudo agregar el elemento al catálogo. Intenta de nuevo.",
+          ),
         };
-        this.items.push(newItem);
-        return { success: true };
       }
     },
 
@@ -160,6 +159,9 @@ export const useCatalogStore = defineStore("catalog", {
       }
 
       const item = this.items[itemIndex];
+      if (!item) {
+        return { success: false, error: "Elemento no encontrado" };
+      }
       const duplicate = this.items.some(
         (other) =>
           other.id !== id &&
@@ -183,12 +185,16 @@ export const useCatalogStore = defineStore("catalog", {
             body: { name: cleanName },
           },
         );
-        this.items[itemIndex].name = response.name;
+        item.name = response.name;
         return { success: true };
-      } catch (error: any) {
-        // Fallback local update for mock/offline testing
-        this.items[itemIndex].name = cleanName;
-        return { success: true };
+      } catch (error: unknown) {
+        return {
+          success: false,
+          error: extractApiErrorMessage(
+            error,
+            "No se pudo actualizar el elemento del catálogo. Intenta de nuevo.",
+          ),
+        };
       }
     },
 
@@ -200,10 +206,9 @@ export const useCatalogStore = defineStore("catalog", {
         });
         this.items = this.items.filter((item) => item.id !== id);
         return true;
-      } catch (error) {
-        // Fallback local deletion for mock/offline testing
-        this.items = this.items.filter((item) => item.id !== id);
-        return true;
+      } catch (error: unknown) {
+        console.warn("No se pudo eliminar el elemento del catálogo:", error);
+        return false;
       }
     },
   },

@@ -1,9 +1,7 @@
-import { useRuntimeConfig, useLazyAsyncData } from "#imports";
+import { useLazyAsyncData } from "#imports";
 import type { AdminOrganization } from "~/types";
 
 export function useAdminOrganizations() {
-  const config = useRuntimeConfig();
-
   const searchInput = ref("");
   const searchQuery = ref("");
   const filterVerification = ref<"ALL" | "VERIFIED" | "NOT_VERIFIED">("ALL");
@@ -19,26 +17,27 @@ export function useAdminOrganizations() {
     data: rawProfiles,
     pending: profilesPending,
     refresh,
-  } = useLazyAsyncData("admin-profiles-list", () => {
+  } = useLazyAsyncData<AdminOrganization[]>("admin-profiles-list", () => {
     const url = searchQuery.value
       ? `/api/profiles?tipoUsuario=ORGANIZACION&q=${encodeURIComponent(searchQuery.value)}`
       : "/api/profiles?tipoUsuario=ORGANIZACION";
-    return $fetch<any[]>(url)
-      .then((res) => (typeof res === "string" ? JSON.parse(res) : res))
-      .catch(() => []);
+    return $fetch<AdminOrganization[] | string>(url)
+      .then((res) =>
+        typeof res === "string"
+          ? (JSON.parse(res) as AdminOrganization[])
+          : res,
+      )
+      .catch(() => [] as AdminOrganization[]);
   });
 
   const loading = computed(() => profilesPending.value);
 
   const orgs = computed<AdminOrganization[]>(() => {
-    const list =
-      rawProfiles.value && rawProfiles.value.length > 0
-        ? rawProfiles.value
-        : [];
+    const list = rawProfiles.value ?? [];
 
     return list
-      .filter((p: any) => p.tipoUsuario === "ORGANIZACION" || !p.tipoUsuario)
-      .map((p: any) => {
+      .filter((p) => p.tipoUsuario === "ORGANIZACION" || !p.tipoUsuario)
+      .map((p) => {
         const companyId =
           p.id || p.companyId || (p.PK ? p.PK.replace("USER#", "") : "");
         return {
@@ -73,15 +72,13 @@ export function useAdminOrganizations() {
   };
 
   const verifiedCount = computed(
-    () => orgs.value.filter((o: any) => o.organizacionVerificada).length,
+    () => orgs.value.filter((o) => o.organizacionVerificada).length,
   );
   const inReviewCount = computed(
-    () =>
-      orgs.value.filter((o: any) => getOrgStatusKey(o) === "REVISION").length,
+    () => orgs.value.filter((o) => getOrgStatusKey(o) === "REVISION").length,
   );
   const suspendedCount = computed(
-    () =>
-      orgs.value.filter((o: any) => getOrgStatusKey(o) === "SUSPENDIDA").length,
+    () => orgs.value.filter((o) => getOrgStatusKey(o) === "SUSPENDIDA").length,
   );
 
   const executeServerSearch = () => {
@@ -111,34 +108,32 @@ export function useAdminOrganizations() {
     if (searchQuery.value.trim()) {
       const q = searchQuery.value.toLowerCase().trim();
       list = list.filter(
-        (o: any) =>
+        (o) =>
           (o.nombre || "").toLowerCase().includes(q) ||
           (o.taxId || "").toLowerCase().includes(q) ||
           (o.email || "").toLowerCase().includes(q),
       );
     }
     if (filterVerification.value === "VERIFIED") {
-      list = list.filter((o: any) => o.organizacionVerificada);
+      list = list.filter((o) => o.organizacionVerificada);
     } else if (filterVerification.value === "NOT_VERIFIED") {
-      list = list.filter((o: any) => !o.organizacionVerificada);
+      list = list.filter((o) => !o.organizacionVerificada);
     }
     if (filterAccountStatus.value !== "ALL") {
       list = list.filter(
-        (o: any) => getOrgStatusKey(o) === filterAccountStatus.value,
+        (o) => getOrgStatusKey(o) === filterAccountStatus.value,
       );
     }
     if (filterDateStart.value) {
       const start = new Date(filterDateStart.value).getTime();
       list = list.filter(
-        (o: any) =>
-          o.fechaCreacion && new Date(o.fechaCreacion).getTime() >= start,
+        (o) => o.fechaCreacion && new Date(o.fechaCreacion).getTime() >= start,
       );
     }
     if (filterDateEnd.value) {
       const end = new Date(filterDateEnd.value).getTime();
       list = list.filter(
-        (o: any) =>
-          o.fechaCreacion && new Date(o.fechaCreacion).getTime() <= end,
+        (o) => o.fechaCreacion && new Date(o.fechaCreacion).getTime() <= end,
       );
     }
     return list;

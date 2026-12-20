@@ -1,3 +1,26 @@
+import { ref } from "vue";
+
+const mockStateStore = new Map<string, any>();
+
+export const useState = <T>(key: string, init?: () => T) => {
+  if ((globalThis as any).useState) {
+    return (globalThis as any).useState(key, init);
+  }
+  if (!mockStateStore.has(key)) {
+    mockStateStore.set(key, ref(init ? init() : undefined));
+  }
+  return mockStateStore.get(key);
+};
+
+export const resetMockNuxtState = () => {
+  mockStateStore.clear();
+};
+
+export const clearNuxtData = (...args: any[]) =>
+  (globalThis as any).clearNuxtData
+    ? (globalThis as any).clearNuxtData(...args)
+    : undefined;
+
 export const useRoute = (...args: any[]) =>
   (globalThis as any).useRoute
     ? (globalThis as any).useRoute(...args)
@@ -32,6 +55,11 @@ export const useLazyAsyncData = (...args: any[]) =>
   (globalThis as any).useLazyAsyncData
     ? (globalThis as any).useLazyAsyncData(...args)
     : Promise.resolve({ data: { value: null } });
+
+export const useAsyncData = (...args: any[]) =>
+  (globalThis as any).useAsyncData
+    ? (globalThis as any).useAsyncData(...args)
+    : Promise.resolve({ data: { value: null }, error: { value: null } });
 
 export const navigateTo = (...args: any[]) =>
   (globalThis as any).navigateTo

@@ -5,17 +5,17 @@ export const usePreviewStore = defineStore("preview", () => {
   const previewPost = ref<Post | null>(null);
   const previewVacancy = ref<Job | null>(null);
 
-  const postDraft = ref<any>(null);
-  const vacancyDraft = ref<any>(null);
+  const postDraft = ref<Record<string, unknown> | null>(null);
+  const vacancyDraft = ref<Record<string, unknown> | null>(null);
 
-  function setPreviewPost(post: Post, draft?: any) {
+  function setPreviewPost(post: Post, draft?: Record<string, unknown>) {
     previewPost.value = post;
-    postDraft.value = draft;
+    postDraft.value = draft ?? null;
   }
 
-  function setPreviewVacancy(vacancy: Job, draft?: any) {
+  function setPreviewVacancy(vacancy: Job, draft?: Record<string, unknown>) {
     previewVacancy.value = vacancy;
-    vacancyDraft.value = draft;
+    vacancyDraft.value = draft ?? null;
   }
 
   function clearPreview() {

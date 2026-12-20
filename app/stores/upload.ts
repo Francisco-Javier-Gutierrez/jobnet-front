@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export const useUploadStore = defineStore("upload", {
   state: () => ({
@@ -63,7 +64,7 @@ export const useUploadStore = defineStore("upload", {
 
       if (parts.length > 1) {
         const finalExt = parts[parts.length - 1];
-        if (dangerousExtensions.includes(finalExt)) {
+        if (finalExt && dangerousExtensions.includes(finalExt)) {
           this.uploadError = "Extensión de archivo peligrosa no permitida.";
           this.uploading = false;
           return { url: "", success: false, error: this.uploadError };
@@ -71,7 +72,8 @@ export const useUploadStore = defineStore("upload", {
 
         if (parts.length > 2) {
           for (let i = 1; i < parts.length - 1; i++) {
-            if (knownExtensions.includes(parts[i])) {
+            const part = parts[i];
+            if (part && knownExtensions.includes(part)) {
               this.uploadError =
                 "Validación de doble extensión fallida. Nombre de archivo sospechoso (ej. cv.pdf.exe).";
               this.uploading = false;
@@ -152,14 +154,16 @@ export const useUploadStore = defineStore("upload", {
         });
 
         // 5. Construct the public S3 URL
-        const publicUrl = response.url.split("?")[0];
+        const publicUrl = response.url.split("?")[0] ?? response.url;
 
         this.uploadProgress = "";
         return { url: publicUrl, success: true };
-      } catch (error: any) {
+      } catch (error) {
         console.error("Error uploading file to S3:", error);
-        const errorMsg =
-          error.data?.error || error.message || "Error al subir el archivo.";
+        const errorMsg = extractApiErrorMessage(
+          error,
+          "Error al subir el archivo.",
+        );
         this.uploadError = errorMsg;
         return { url: "", success: false, error: errorMsg };
       } finally {

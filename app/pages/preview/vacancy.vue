@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
 import { usePreviewStore } from "~/stores/preview";
+import type { Job } from "~/types";
 
 const router = useRouter();
 const previewStore = usePreviewStore();
@@ -88,7 +89,7 @@ const goBack = () => {
   router.back();
 };
 
-const formatSalaryDisplay = (jobInfo: any) => {
+const formatSalaryDisplay = (jobInfo: Job) => {
   if (jobInfo?.salary) return jobInfo.salary;
   return null;
 };

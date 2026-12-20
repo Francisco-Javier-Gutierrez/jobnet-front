@@ -1,13 +1,13 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <div class="flex items-center justify-between">
       <h2
         class="text-base font-bold text-on-background flex items-center gap-2"
       >
         <span
-          class="material-symbols-outlined text-indigo-600 dark:text-indigo-400"
+          class="material-symbols-outlined text-indigo-600 dark:text-primary"
           >work</span
         >
         Experiencia Laboral
@@ -15,7 +15,7 @@
       <button
         type="button"
         @click="addExperiencia"
-        class="bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 transition flex items-center gap-1 active:scale-95"
+        class="bg-indigo-50 dark:bg-primary/15 hover:bg-indigo-100 text-indigo-600 dark:text-primary text-xs font-bold px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-primary/20 transition flex items-center gap-1 active:scale-95"
       >
         <span class="material-symbols-outlined text-sm">add</span>
         Agregar Empleo
@@ -44,7 +44,7 @@
         <div
           class="flex items-center justify-between border-b border-outline-variant/40 pb-2"
         >
-          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+          <span class="text-xs font-bold text-indigo-600 dark:text-primary">
             Experiencia #{{ idx + 1 }}
           </span>
           <button

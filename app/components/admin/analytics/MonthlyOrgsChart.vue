@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-soft flex flex-col justify-between"
   >
     <!-- Header -->
     <div
@@ -245,7 +245,8 @@ const trendLabel = computed(() => {
 
 const isLatest = (item: MonthlyOrgItem) => {
   if (series.value.length === 0) return false;
-  return series.value[series.value.length - 1].month === item.month;
+  const latest = series.value[series.value.length - 1];
+  return latest?.month === item.month;
 };
 
 const formatShortMonth = (fullMonth: string) => {

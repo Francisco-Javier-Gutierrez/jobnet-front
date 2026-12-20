@@ -97,13 +97,11 @@
           >
             Contraseña de acceso
           </label>
-          <input
+          <AppPasswordInput
             id="password"
             v-model="password"
-            type="password"
             required
             placeholder="••••••••"
-            class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
         </div>
 
@@ -188,6 +186,8 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
 definePageMeta({
   layout: "auth",
 });
@@ -252,7 +252,7 @@ const handleRegisterSecret = async () => {
   successMessage.value = "";
 
   try {
-    const res = await $fetch<any>("/api/auth/register", {
+    const res = await $fetch<Record<string, unknown>>("/api/auth/register", {
       method: "POST",
       body: {
         email: email.value.trim(),
@@ -272,11 +272,11 @@ const handleRegisterSecret = async () => {
         });
       }, 1500);
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message ||
-      error.message ||
-      "Error al registrar el usuario secreto.";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al registrar el usuario secreto.",
+    );
   } finally {
     loading.value = false;
   }

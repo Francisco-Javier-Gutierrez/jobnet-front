@@ -2,38 +2,42 @@
   <div class="space-y-6">
     <!-- Main Verification Status Card -->
     <div
-      class="p-6 md:p-8 rounded-2xl border transition-all duration-300 shadow-sm"
+      class="p-4 sm:p-6 md:p-8 rounded-2xl border transition-all duration-300 shadow-soft"
       :class="statusCardClasses"
     >
       <div
-        class="flex flex-col md:flex-row md:items-center justify-between gap-6"
+        class="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6"
       >
-        <div class="flex items-start gap-4">
+        <div class="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
           <div
-            class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md"
+            class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md"
             :class="badgeIconBoxClasses"
           >
-            <span class="material-symbols-outlined text-4xl">
+            <span class="material-symbols-outlined text-2xl sm:text-4xl">
               {{ statusIcon }}
             </span>
           </div>
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2.5">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
               <span
-                class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-xs"
+                class="inline-flex items-center max-w-full text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-xs leading-tight break-words"
                 :class="statusPillClasses"
               >
                 {{ statusLabel }}
               </span>
-              <span class="text-xs text-on-surface-variant dark:text-slate-400">
+              <span
+                class="text-xs text-on-surface-variant dark:text-slate-400 break-words min-w-0"
+              >
                 Identificador: {{ company.rfc || "Validación Institucional" }}
               </span>
             </div>
-            <h2 class="text-xl md:text-2xl font-bold text-on-surface">
+            <h2
+              class="text-lg sm:text-xl md:text-2xl font-bold text-on-surface leading-snug break-words"
+            >
               {{ statusHeading }}
             </h2>
             <p
-              class="text-xs md:text-sm text-on-surface-variant dark:text-slate-300 max-w-2xl leading-relaxed"
+              class="text-xs md:text-sm text-on-surface-variant dark:text-slate-300 max-w-2xl leading-relaxed break-words"
             >
               {{ statusDescription }}
             </p>
@@ -42,7 +46,7 @@
 
         <div
           v-if="isVerified"
-          class="flex md:flex-col items-center md:items-end justify-between border-t md:border-t-0 md:border-l border-outline-variant/30 pt-4 md:pt-0 md:pl-6 gap-2 flex-shrink-0"
+          class="flex flex-wrap md:flex-col items-start sm:items-center md:items-end justify-between border-t md:border-t-0 md:border-l border-outline-variant/30 pt-4 md:pt-0 md:pl-6 gap-3 md:gap-2 flex-shrink-0 w-full md:w-auto"
         >
           <div class="text-left md:text-right">
             <span
@@ -53,10 +57,10 @@
             <span
               class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1 md:justify-end"
             >
-              <span class="material-symbols-outlined text-[16px]"
+              <span class="material-symbols-outlined text-[16px] shrink-0"
                 >verified_user</span
               >
-              Acreditación Oficial
+              <span>Acreditación Oficial</span>
             </span>
           </div>
           <div class="text-left md:text-right">
@@ -73,32 +77,32 @@
 
     <!-- Validation Method Applied -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl shadow-sm border border-outline-variant/50 space-y-4"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-soft border border-outline-variant/50 space-y-4"
     >
       <h3
-        class="text-base font-bold text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-3"
+        class="text-base font-bold text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-3 leading-snug"
       >
-        <span class="material-symbols-outlined text-primary text-xl"
+        <span class="material-symbols-outlined text-primary text-xl shrink-0"
           >fact_check</span
         >
-        Métodos de Validación Institucional
+        <span>Métodos de Validación Institucional</span>
       </h3>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
         <!-- Método 1: Validación por Dominio Corporativo Privado (RN-3) -->
         <div
-          class="p-4 rounded-xl border transition flex flex-col justify-between gap-3"
+          class="p-3.5 sm:p-4 rounded-xl border transition flex flex-col justify-between gap-3 min-w-0"
           :class="[
             isDomainVerified
               ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-800/60'
               : 'bg-surface-container-low/50 dark:bg-slate-800/40 border-outline-variant/40',
           ]"
         >
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+          <div class="space-y-2 min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
                 <span
-                  class="material-symbols-outlined text-lg"
+                  class="material-symbols-outlined text-lg shrink-0 mt-0.5"
                   :class="
                     isDomainVerified
                       ? 'text-emerald-600 dark:text-emerald-400'
@@ -108,13 +112,13 @@
                   alternate_email
                 </span>
                 <h4
-                  class="font-bold text-xs uppercase tracking-wider text-on-surface"
+                  class="font-bold text-xs uppercase tracking-wider text-on-surface leading-snug break-words min-w-0"
                 >
                   Dominio Corporativo Privado (RN-3)
                 </h4>
               </div>
               <span
-                class="text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-md inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
                 :class="
                   isDomainVerified
                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
@@ -128,7 +132,7 @@
               </span>
             </div>
             <p
-              class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed"
+              class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed break-words"
             >
               Verificación criptográfica del dominio de correo empresarial
               registrado (excluyendo proveedores genéricos o de riesgo),
@@ -137,48 +141,51 @@
             </p>
           </div>
           <div
-            class="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 pt-2 border-t border-outline-variant/20 flex items-center gap-1.5"
+            class="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 pt-2 border-t border-outline-variant/20 flex items-start gap-1.5 min-w-0"
           >
-            <span class="material-symbols-outlined text-sm text-primary"
+            <span
+              class="material-symbols-outlined text-sm text-primary shrink-0 mt-0.5"
               >link</span
             >
-            <span>Dominio: {{ companyDomainDisplay }}</span>
+            <span class="min-w-0 break-all"
+              >Dominio: {{ companyDomainDisplay }}</span
+            >
           </div>
         </div>
 
         <!-- Método 2: Validación Fiscal Documental SAT -->
         <div
-          class="p-4 rounded-xl border transition flex flex-col justify-between gap-3"
+          class="p-3.5 sm:p-4 rounded-xl border transition flex flex-col justify-between gap-3 min-w-0"
           :class="[
             isFiscalVerified
-              ? 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/80 dark:border-indigo-800/60'
+              ? 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/80 dark:border-primary/20/60'
               : 'bg-surface-container-low/50 dark:bg-slate-800/40 border-outline-variant/40',
           ]"
         >
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+          <div class="space-y-2 min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
                 <span
-                  class="material-symbols-outlined text-lg"
+                  class="material-symbols-outlined text-lg shrink-0 mt-0.5"
                   :class="
                     isFiscalVerified
-                      ? 'text-indigo-600 dark:text-indigo-400'
+                      ? 'text-indigo-600 dark:text-primary'
                       : 'text-slate-400'
                   "
                 >
                   account_balance
                 </span>
                 <h4
-                  class="font-bold text-xs uppercase tracking-wider text-on-surface"
+                  class="font-bold text-xs uppercase tracking-wider text-on-surface leading-snug break-words min-w-0"
                 >
                   Cotejo Fiscal Documental (SAT)
                 </h4>
               </div>
               <span
-                class="text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-md inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
                 :class="
                   isFiscalVerified
-                    ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300'
+                    ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-primary'
                     : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400'
                 "
               >
@@ -189,7 +196,7 @@
               </span>
             </div>
             <p
-              class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed"
+              class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed break-words"
             >
               Validación de la personalidad jurídica mediante cotejo de sintaxis
               y registro formal de RFC ante las autoridades tributarias,
@@ -197,12 +204,15 @@
             </p>
           </div>
           <div
-            class="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 pt-2 border-t border-outline-variant/20 flex items-center gap-1.5"
+            class="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 pt-2 border-t border-outline-variant/20 flex items-start gap-1.5 min-w-0"
           >
-            <span class="material-symbols-outlined text-sm text-indigo-600"
+            <span
+              class="material-symbols-outlined text-sm text-indigo-600 shrink-0 mt-0.5"
               >badge</span
             >
-            <span>RFC Registrado: {{ company.rfc || "En trámite" }}</span>
+            <span class="min-w-0 break-all"
+              >RFC Registrado: {{ company.rfc || "En trámite" }}</span
+            >
           </div>
         </div>
       </div>
@@ -210,31 +220,34 @@
 
     <!-- Trust Guarantees for Candidates (4 Pillars) -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl shadow-sm border border-outline-variant/50 space-y-4"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-soft border border-outline-variant/50 space-y-4"
     >
       <h3
-        class="text-base font-bold text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-3"
+        class="text-base font-bold text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-3 leading-snug"
       >
-        <span class="material-symbols-outlined text-emerald-600 text-xl"
+        <span
+          class="material-symbols-outlined text-emerald-600 text-xl shrink-0"
           >shield</span
         >
-        Garantías de Confianza para Candidatos
+        <span>Garantías de Confianza para Candidatos</span>
       </h3>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"
+      >
         <div
-          class="p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2"
+          class="p-3.5 sm:p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2 min-w-0"
         >
           <div
             class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center"
           >
             <span class="material-symbols-outlined text-lg">gavel</span>
           </div>
-          <h4 class="font-bold text-xs text-on-surface">
+          <h4 class="font-bold text-xs text-on-surface break-words">
             Autenticidad Jurídica
           </h4>
           <p
-            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal"
+            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal break-words"
           >
             Persona moral acreditada legalmente, mitigando riesgos de
             suplantación corporativa.
@@ -242,16 +255,18 @@
         </div>
 
         <div
-          class="p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2"
+          class="p-3.5 sm:p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2 min-w-0"
         >
           <div
-            class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center"
+            class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-primary/15 text-indigo-700 dark:text-primary flex items-center justify-center"
           >
             <span class="material-symbols-outlined text-lg">policy</span>
           </div>
-          <h4 class="font-bold text-xs text-on-surface">Ofertas Legítimas</h4>
+          <h4 class="font-bold text-xs text-on-surface break-words">
+            Ofertas Legítimas
+          </h4>
           <p
-            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal"
+            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal break-words"
           >
             Supervisión activa contra cobros indebidos a postulantes, vacantes
             fantasma o discrepancias salariales.
@@ -259,18 +274,18 @@
         </div>
 
         <div
-          class="p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2"
+          class="p-3.5 sm:p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2 min-w-0"
         >
           <div
             class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center"
           >
             <span class="material-symbols-outlined text-lg">forum</span>
           </div>
-          <h4 class="font-bold text-xs text-on-surface">
+          <h4 class="font-bold text-xs text-on-surface break-words">
             Canal Directo Seguro
           </h4>
           <p
-            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal"
+            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal break-words"
           >
             Interacción con reclutadores autorizados bajo protocolo de
             mensajería formal y auditable.
@@ -278,16 +293,18 @@
         </div>
 
         <div
-          class="p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2"
+          class="p-3.5 sm:p-4 rounded-xl bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/40 space-y-2 min-w-0"
         >
           <div
             class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center"
           >
             <span class="material-symbols-outlined text-lg">lock</span>
           </div>
-          <h4 class="font-bold text-xs text-on-surface">Privacidad del CV</h4>
+          <h4 class="font-bold text-xs text-on-surface break-words">
+            Privacidad del CV
+          </h4>
           <p
-            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal"
+            class="text-[11px] text-on-surface-variant dark:text-slate-300 leading-normal break-words"
           >
             Tus datos curriculares se protegen bajo estrictas directivas de
             confidencialidad institucional.
@@ -299,61 +316,25 @@
     <!-- Verification Supporting Documents (If Any) -->
     <div
       v-if="verificationDocs && verificationDocs.length > 0"
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl shadow-sm border border-outline-variant/50 space-y-4"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-soft border border-outline-variant/50 space-y-4"
     >
       <h3
-        class="text-base font-bold text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-3"
+        class="text-base font-bold text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-3 leading-snug"
       >
-        <span class="material-symbols-outlined text-indigo-600 text-xl"
+        <span class="material-symbols-outlined text-indigo-600 text-xl shrink-0"
           >description</span
         >
-        Documentación Probatoria de Verificación
+        <span>Documentación Probatoria de Verificación</span>
       </h3>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
+        <CompanyDocumentCard
           v-for="doc in verificationDocs"
           :key="doc.id || doc.url || doc.nombre"
-          class="bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/50 dark:border-slate-800 p-4 rounded-xl flex items-center justify-between gap-3 shadow-sm"
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <div
-              class="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center flex-shrink-0"
-            >
-              <span class="material-symbols-outlined text-xl">verified</span>
-            </div>
-            <div class="min-w-0">
-              <span
-                class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800"
-              >
-                {{ doc.tipo || "Constancia Fiscal" }}
-              </span>
-              <p class="text-xs font-bold text-on-background truncate mt-1">
-                {{ doc.nombre || "Documento.pdf" }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              @click="$emit('previewDoc', doc)"
-              class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 font-bold text-xs rounded-lg transition flex items-center gap-1 shadow-sm active:scale-95"
-            >
-              <span class="material-symbols-outlined text-sm">visibility</span>
-              Ver
-            </button>
-            <a
-              v-if="doc.url"
-              :href="doc.url"
-              download
-              target="_blank"
-              class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold text-xs rounded-lg transition flex items-center gap-1 shadow-sm active:scale-95"
-            >
-              <span class="material-symbols-outlined text-sm">download</span>
-            </a>
-          </div>
-        </div>
+          :doc="doc"
+          variant="emerald"
+          @preview="$emit('previewDoc', $event)"
+        />
       </div>
     </div>
   </div>
@@ -362,13 +343,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { CompanyProfile } from "~/types";
+import CompanyDocumentCard from "~/components/profiles/CompanyDocumentCard.vue";
 
 const props = defineProps<{
   company: CompanyProfile;
 }>();
 
 defineEmits<{
-  (e: "previewDoc", doc: any): void;
+  (e: "previewDoc", doc: Record<string, unknown>): void;
 }>();
 
 const normalizedStatus = computed(() => {
@@ -470,10 +452,9 @@ const statusPillClasses = computed(() => {
 });
 
 const companyDomainDisplay = computed(() => {
-  if (props.company.website) {
-    return props.company.website
-      .replace(/^https?:\/\//i, "")
-      .replace(/\/.*$/, "");
+  const website = props.company.website;
+  if (typeof website === "string" && website) {
+    return website.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
   }
   if (props.company.email && props.company.email.includes("@")) {
     return props.company.email.split("@")[1];

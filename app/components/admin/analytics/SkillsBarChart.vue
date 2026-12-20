@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-soft flex flex-col justify-between"
   >
     <!-- Header -->
     <div
@@ -22,7 +22,7 @@
         </p>
       </div>
       <span
-        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary dark:bg-indigo-950/60 dark:text-indigo-400"
+        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary"
       >
         <span class="material-symbols-outlined text-[14px]">location_on</span>
         {{ region }}
@@ -63,7 +63,7 @@
           <!-- Rank & Skill Name -->
           <div class="flex items-center gap-2.5 min-w-0 pr-2">
             <span
-              class="w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 shadow-sm"
+              class="w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 shadow-soft"
               :class="getRankBadgeClass(index)"
             >
               {{ index + 1 }}
@@ -139,7 +139,7 @@ const getRankBadgeClass = (index: number) => {
 const getCategoryBadgeClass = (category: string) => {
   switch (category) {
     case "Frontend":
-      return "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300";
+      return "bg-indigo-50 dark:bg-primary/15 text-indigo-700 dark:text-primary";
     case "Cloud":
       return "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300";
     case "Backend":

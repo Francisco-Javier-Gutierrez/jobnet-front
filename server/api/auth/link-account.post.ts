@@ -28,7 +28,9 @@ export default defineEventHandler(async (event) => {
     authParams.SECRET_HASH = calculateSecretHash(email, clientId, clientSecret);
   }
 
-  let authResult: any;
+  let authResult: Awaited<
+    ReturnType<typeof callCognito>
+  >["AuthenticationResult"];
   try {
     const res = await callCognito("InitiateAuth", {
       AuthFlow: "USER_PASSWORD_AUTH",
@@ -36,7 +38,7 @@ export default defineEventHandler(async (event) => {
       AuthParameters: authParams,
     });
     authResult = res.AuthenticationResult;
-  } catch (error: any) {
+  } catch (error) {
     throw createError({
       statusCode: 401,
       statusMessage:
@@ -49,7 +51,7 @@ export default defineEventHandler(async (event) => {
   let nativeUserId = "";
   if (authResult?.IdToken) {
     try {
-      const payloadBase64 = authResult.IdToken.split(".")[1];
+      const payloadBase64 = authResult.IdToken.split(".")[1] || "";
       const payload = JSON.parse(
         Buffer.from(payloadBase64, "base64").toString("ascii"),
       );
@@ -63,16 +65,19 @@ export default defineEventHandler(async (event) => {
 
   // Si no se pudo extraer el UUID del token, buscar el perfil por email
   if (!nativeUserId) {
-    const profiles: any[] = await $fetch(
+    const profiles = await $fetch<Array<Record<string, unknown>>>(
       `${config.public.apiUrl}/profiles`,
-    ).catch(() => []);
+    ).catch(() => [] as Array<Record<string, unknown>>);
     const matched = profiles.find(
       (p) =>
-        p.email &&
+        typeof p.email === "string" &&
         p.email.toLowerCase() === email.toLowerCase() &&
         p.origenRegistro !== "GOOGLE_OAUTH",
     );
-    nativeUserId = matched?.id || matched?.PK?.replace("USER#", "") || "";
+    const matchedId = typeof matched?.id === "string" ? matched.id : "";
+    const matchedPk =
+      typeof matched?.PK === "string" ? matched.PK.replace("USER#", "") : "";
+    nativeUserId = matchedId || matchedPk;
   }
 
   if (!nativeUserId) {
@@ -83,7 +88,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // 3. Actualizar el perfil en DynamoDB registrando la vinculación con Google
-  const updatedProfile = await $fetch(
+  const updatedProfile = await $fetch<Record<string, unknown>>(
     `${config.public.apiUrl}/profile/${nativeUserId}`,
     {
       method: "POST",
@@ -98,7 +103,7 @@ export default defineEventHandler(async (event) => {
         fechaVinculacion: new Date().toISOString(),
       },
     },
-  ).catch((err: any) => {
+  ).catch((err: unknown) => {
     console.error("Error al actualizar perfil con vinculación de Google:", err);
     return null;
   });

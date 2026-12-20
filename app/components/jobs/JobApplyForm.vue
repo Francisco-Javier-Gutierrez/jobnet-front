@@ -35,18 +35,19 @@
 
     <div
       v-else-if="hasApplied"
-      class="p-6 bg-emerald-500/10 border border-emerald-500/20 rounded-3xl text-emerald-800 text-xs leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+      class="p-6 bg-emerald-500/10 border border-emerald-500/20 rounded-3xl text-emerald-800 dark:text-emerald-200 text-xs leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
     >
       <div class="flex items-center gap-3.5">
-        <span class="material-symbols-outlined text-emerald-600 text-4xl"
+        <span
+          class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-4xl"
           >check_circle</span
         >
         <div>
-          <p class="font-bold text-sm text-emerald-950">
-            ¡Solicitud de empleo transmitida con éxito!
+          <p class="font-bold text-sm text-emerald-950 dark:text-emerald-100">
+            Ya te postulaste a esta vacante
           </p>
-          <p class="text-emerald-800">
-            Tu perfil profesional y currículum han sido vinculados a esta
+          <p class="text-emerald-800 dark:text-emerald-300">
+            Tu perfil profesional y currículum ya están vinculados a esta
             convocatoria de <strong>{{ job.company }}</strong
             >.
           </p>

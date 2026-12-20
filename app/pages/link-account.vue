@@ -164,29 +164,13 @@
           >
             Contraseña actual de JobNet
           </label>
-          <div class="relative">
-            <input
-              id="link-password"
-              v-model="password"
-              :type="showPassword ? 'text' : 'password'"
-              required
-              placeholder="Ingresa tu contraseña de JobNet"
-              :disabled="loading"
-              class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 pr-11 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
-            />
-            <button
-              type="button"
-              @click="showPassword = !showPassword"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition p-1"
-              :aria-label="
-                showPassword ? 'Ocultar contraseña' : 'Ver contraseña'
-              "
-            >
-              <span class="material-symbols-outlined text-lg">{{
-                showPassword ? "visibility_off" : "visibility"
-              }}</span>
-            </button>
-          </div>
+          <AppPasswordInput
+            id="link-password"
+            v-model="password"
+            required
+            placeholder="Ingresa tu contraseña de JobNet"
+            :disabled="loading"
+          />
         </div>
 
         <div class="flex items-center justify-between text-xs pt-1">
@@ -233,6 +217,8 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
 definePageMeta({
   layout: "auth",
 });
@@ -266,7 +252,6 @@ const roleTitle = computed(() => {
 });
 
 const password = ref("");
-const showPassword = ref(false);
 const acceptStatute = ref(false);
 const loading = ref(false);
 const errorMessage = ref("");
@@ -300,7 +285,9 @@ const handleLinkAccount = async () => {
   successMessage.value = "";
 
   try {
-    const res: any = await $fetch("/api/auth/link-account", {
+    // URL en variable string para evitar la expansión excesiva de rutas tipadas de Nitro.
+    const linkAccountEndpoint: string = "/api/auth/link-account";
+    const res = await $fetch<{ success?: boolean }>(linkAccountEndpoint, {
       method: "POST",
       body: {
         email: email.value,
@@ -333,12 +320,11 @@ const handleLinkAccount = async () => {
         }, 1200);
       }
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.statusMessage ||
-      error.statusMessage ||
-      error.message ||
-      "Error al vincular cuentas. Verifica que tu contraseña sea correcta.";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al vincular cuentas. Verifica que tu contraseña sea correcta.",
+    );
   } finally {
     loading.value = false;
   }

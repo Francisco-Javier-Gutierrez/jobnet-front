@@ -1,7 +1,7 @@
 <template>
   <!-- Filters Bar -->
   <div
-    class="bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 mb-6 shadow-sm flex flex-col gap-4"
+    class="bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 mb-6 shadow-soft flex flex-col gap-4"
   >
     <!-- Top Row: Vacancy Selector + Search -->
     <div
@@ -33,7 +33,7 @@
           type="button"
           @click="handleOpenAiModal"
           :disabled="!selectedJobId"
-          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 border cursor-pointer"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition shadow-soft active:scale-95 border cursor-pointer"
           :class="[
             selectedJobId
               ? 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white border-transparent shadow-indigo-500/20'

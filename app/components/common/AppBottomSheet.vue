@@ -32,7 +32,7 @@
             :class="[
               maxWidthClass,
               customClass ||
-                'bg-surface-container-lowest dark:bg-slate-900 border-t md:border border-outline-variant/60 dark:border-slate-800 rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden',
+                'bg-surface-container-lowest dark:bg-slate-900 border-t md:border border-outline-variant/60 dark:border-slate-800 rounded-t-3xl md:rounded-3xl shadow-lift overflow-hidden',
             ]"
             class="relative w-full flex flex-col max-h-[88vh] pb-[env(safe-area-inset-bottom,0px)] md:pb-0"
             :style="sheetTransformStyle"
@@ -47,7 +47,7 @@
               aria-label="Arrastrar hacia abajo para cerrar"
             >
               <div
-                class="w-12 h-1.5 rounded-full bg-outline-variant/60 dark:bg-slate-700 transition-colors"
+                class="w-12 h-1.5 rounded-full bg-outline-variant dark:bg-slate-600 transition-colors"
               ></div>
             </div>
 
@@ -74,7 +74,7 @@
                   <div class="min-w-0 text-left">
                     <h3
                       v-if="title"
-                      class="font-bold text-on-surface dark:text-slate-100 text-sm sm:text-base truncate"
+                      class="font-display font-bold text-on-surface dark:text-slate-100 text-sm sm:text-base truncate"
                     >
                       {{ title }}
                     </h3>
@@ -218,15 +218,18 @@ const onTouchStart = (e: TouchEvent) => {
   if (bodyScrollRef.value && bodyScrollRef.value.scrollTop > 5) {
     return;
   }
-  if (e.touches.length === 1) {
-    startY.value = e.touches[0].clientY;
+  const touch = e.touches[0];
+  if (e.touches.length === 1 && touch) {
+    startY.value = touch.clientY;
     isDragging.value = true;
   }
 };
 
 const onTouchMove = (e: TouchEvent) => {
   if (!isDragging.value || e.touches.length !== 1) return;
-  const currentY = e.touches[0].clientY;
+  const touch = e.touches[0];
+  if (!touch) return;
+  const currentY = touch.clientY;
   const deltaY = currentY - startY.value;
 
   // Only allow downward drag

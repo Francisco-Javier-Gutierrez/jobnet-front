@@ -8,7 +8,15 @@
       class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
     >
       <div>
-        <h1 class="text-2xl font-bold text-on-background mb-1">
+        <span
+          class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
+        >
+          <span class="material-symbols-outlined text-[15px]">work</span>
+          Bolsa de empleo
+        </span>
+        <h1
+          class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-background mb-1"
+        >
           Explorar Vacantes
         </h1>
         <p class="text-on-surface-variant dark:text-slate-300 text-sm">
@@ -56,7 +64,7 @@
 
     <!-- Search & Filters Panel -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 mb-6 shadow-sm flex flex-col gap-4"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 mb-6 shadow-soft flex flex-col gap-4"
     >
       <!-- Search Bar Form -->
       <form @submit.prevent="executeServerSearch" class="flex gap-2 w-full">
@@ -84,7 +92,7 @@
         <button
           type="submit"
           :disabled="jobsStore.loading"
-          class="px-4 py-2.5 bg-primary hover:bg-primary-container text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-50 flex-shrink-0"
+          class="px-4 py-2.5 bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-glow active:scale-95 disabled:opacity-50 flex-shrink-0"
         >
           <span
             v-if="jobsStore.loading"
@@ -395,20 +403,20 @@
         <div class="lg:col-span-7 space-y-4">
           <div
             v-for="job in filteredJobs"
-            :key="job.id || (job as any).uniqueId"
-            :id="`job-card-${job.id || (job as any).uniqueId}`"
-            @mouseenter="hoveredJobId = job.id || (job as any).uniqueId"
+            :key="job.id || job.uniqueId"
+            :id="`job-card-${job.id || job.uniqueId}`"
+            @mouseenter="hoveredJobId = job.id || job.uniqueId || null"
             @mouseleave="hoveredJobId = null"
             class="transition-all duration-200 rounded-2xl"
             :class="
-              hoveredJobId === (job.id || (job as any).uniqueId)
+              hoveredJobId === (job.id || job.uniqueId || null)
                 ? 'ring-2 ring-primary dark:ring-indigo-500 shadow-md -translate-y-0.5'
                 : ''
             "
           >
             <JobCard
               :job="job"
-              :current-user-id="(session?.user as any)?.id || ''"
+              :current-user-id="session?.user?.id || ''"
               @like="toggleJobLike"
               @bookmark="toggleJobBookmark"
               @share="handleShareJob"
@@ -420,7 +428,7 @@
         <!-- Right Side: Sticky Multi-pin Map (5 columns) -->
         <div class="lg:col-span-5 sticky top-20">
           <VacanciesSplitMap
-            :jobs="filteredJobs"
+            :jobs="splitMapJobs"
             :highlighted-job-id="hoveredJobId"
             @hover-job="(id) => (hoveredJobId = id)"
             @select-job="handleMapJobSelect"
@@ -438,7 +446,7 @@
           v-for="job in filteredJobs"
           :key="job.id || job.uniqueId"
           :job="job"
-          :current-user-id="(session?.user as any)?.id || ''"
+          :current-user-id="session?.user?.id || ''"
           @like="toggleJobLike"
           @bookmark="toggleJobBookmark"
           @share="handleShareJob"
@@ -450,7 +458,8 @@
 </template>
 
 <script setup lang="ts">
-import { useJobsStore, type Job } from "../stores/jobs";
+import { useJobsStore, type Job as StoreJob } from "../stores/jobs";
+import type { Job } from "~/types";
 import { useCatalogStore } from "../stores/catalog";
 import VacanciesSplitMap from "../components/vacancies/VacanciesSplitMap.vue";
 
@@ -464,15 +473,14 @@ const jobsStore = useJobsStore();
 const catalogStore = useCatalogStore();
 const { data: session } = useAuth();
 const { shareJob } = useShare();
-const router = useRouter();
 
 // View Mode (List vs Split Map)
 const viewMode = ref<"list" | "split">("list");
 const hoveredJobId = ref<string | null>(null);
 
-const handleMapJobSelect = (job: Job) => {
-  const jobId = job.id || (job as any).uniqueId;
-  hoveredJobId.value = jobId;
+const handleMapJobSelect = (job: StoreJob) => {
+  const jobId = job.id || (job as unknown as Job).uniqueId || "";
+  hoveredJobId.value = jobId || null;
   if (process.client) {
     const cardEl = document.getElementById(`job-card-${jobId}`);
     if (cardEl) {
@@ -482,7 +490,12 @@ const handleMapJobSelect = (job: Job) => {
 };
 
 // Faceted options with live counters
-const allJobs = computed(() => jobsStore.jobs || []);
+const allJobs = computed<Job[]>(
+  () => (jobsStore.jobs || []) as unknown as Job[],
+);
+const splitMapJobs = computed<StoreJob[]>(
+  () => allJobs.value as unknown as StoreJob[],
+);
 
 const modalitySelectOptions = computed(() => {
   const total = allJobs.value.length;
@@ -649,8 +662,8 @@ const clearFilters = () => {
 };
 
 // Filtered jobs pipeline
-const filteredJobs = computed(() => {
-  let results = jobsStore.jobs || [];
+const filteredJobs = computed<Job[]>(() => {
+  let results: Job[] = [...allJobs.value];
 
   // Client text search filter
   if (searchQuery.value) {
@@ -741,15 +754,15 @@ const { toggleLike: toggleSharedLike, toggleBookmark: toggleSharedBookmark } =
   useContentInteractions();
 
 // Reactive Job Action Handlers for JobCard
-const toggleJobLike = async (job: any) => {
+const toggleJobLike = async (job: Record<string, unknown>) => {
   await toggleSharedLike(job, "job");
 };
 
-const toggleJobBookmark = async (job: any) => {
+const toggleJobBookmark = async (job: Record<string, unknown>) => {
   await toggleSharedBookmark(job, "job");
 };
 
-const handleShareJob = async (job: any) => {
+const handleShareJob = async (job: Record<string, unknown>) => {
   await shareJob(job);
 };
 

@@ -14,7 +14,7 @@
       class="flex items-center gap-5 p-5 bg-surface-container-low/40 rounded-2xl border border-outline-variant/40"
     >
       <div
-        class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group cursor-pointer flex-shrink-0 p-1.5"
+        class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group cursor-pointer flex-shrink-0 p-1.5"
         @click="triggerLogoSelect"
       >
         <img
@@ -92,7 +92,9 @@
     <div>
       <AppSelect
         :modelValue="sector"
-        @update:modelValue="(val: string) => $emit('update:sector', val)"
+        @update:modelValue="
+          (val: string | number) => $emit('update:sector', String(val))
+        "
         label="Sector Económico Principal"
         :options="[
           {

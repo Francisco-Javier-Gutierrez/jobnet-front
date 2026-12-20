@@ -4,7 +4,7 @@
     class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
   >
     <div
-      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in my-auto"
+      class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-lift animate-fade-in my-auto"
     >
       <div
         class="px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0"
@@ -13,7 +13,7 @@
           <span class="material-symbols-outlined text-amber-500">gavel</span>
           <h3 class="text-md font-bold text-slate-900 dark:text-slate-100">
             Sanciones Administrativas:
-            {{ selectedOrg?.nombre || (selectedOrg as any)?.name }}
+            {{ selectedOrgName }}
           </h3>
         </div>
         <button
@@ -92,7 +92,7 @@
             <NuxtLink
               to="/mod/support"
               @click="close"
-              class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-xl text-xs font-bold transition shadow-sm"
+              class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-primary border border-indigo-200 dark:border-primary/20 rounded-xl text-xs font-bold transition shadow-soft"
             >
               <span class="material-symbols-outlined text-sm">forum</span>
               <span>Ver Canal de Apelación en Chat WS</span>
@@ -136,7 +136,7 @@
                   v-model="internalReason"
                   type="text"
                   placeholder="Ej. Publicación de ofertas engañosas o infracción de términos"
-                  class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-xs outline-none text-slate-800 dark:text-slate-200"
+                  class="w-full bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-xs outline-none text-slate-800 dark:text-slate-200"
                 />
               </div>
               <div>
@@ -149,7 +149,7 @@
                   type="number"
                   min="1"
                   max="15"
-                  class="w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs outline-none text-slate-800 dark:text-slate-200"
+                  class="w-24 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs outline-none text-slate-800 dark:text-slate-200"
                 />
               </div>
             </div>
@@ -222,7 +222,7 @@
       >
         <button
           @click="close"
-          class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition shadow-sm"
+          class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition shadow-soft"
         >
           Cerrar Ventana
         </button>
@@ -235,12 +235,8 @@
 import type { AdminOrganization, CompanyProfile } from "~/types";
 
 export interface SanctionStep {
-  title: string;
-  desc: string;
-  icon: string;
-  actionText: string;
-  btnVariant: string;
-  actionType: "INITIATE" | "CANCEL" | "CONFIRM";
+  number: number;
+  label: string;
 }
 
 const props = defineProps<{
@@ -249,7 +245,7 @@ const props = defineProps<{
   sanctionSteps: SanctionStep[];
   suspensionReasonInput: string;
   graceDaysInput: number;
-  getOrgStatusKey: (org: AdminOrganization | CompanyProfile) => string;
+  getOrgStatusKey: (org: (AdminOrganization | CompanyProfile) | null) => string;
   isSubmitting?: boolean;
 }>();
 
@@ -261,6 +257,12 @@ const emit = defineEmits<{
 }>();
 
 const close = () => emit("update:modelValue", false);
+
+const selectedOrgName = computed(() => {
+  const org = props.selectedOrg;
+  if (!org) return "";
+  return org.nombre || String((org as Record<string, unknown>).name ?? "");
+});
 
 const internalReason = computed({
   get: () => props.suspensionReasonInput,

@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 definePageMeta({
   layout: "auth",
 });
@@ -173,19 +174,25 @@ const handleSubmit = async () => {
         });
       }, 1500);
     }
-  } catch (error: any) {
+  } catch (error) {
+    const apiError = error as {
+      data?: {
+        data?: { isFederated?: boolean };
+        statusMessage?: string;
+        message?: string;
+      };
+    };
     if (
-      error.data?.data?.isFederated ||
-      error.data?.statusMessage?.includes("Google Sign-In") ||
-      error.data?.message?.includes("Google Sign-In")
+      apiError.data?.data?.isFederated ||
+      apiError.data?.statusMessage?.includes("Google Sign-In") ||
+      apiError.data?.message?.includes("Google Sign-In")
     ) {
       isFederatedAccount.value = true;
     }
-    errorMessage.value =
-      error.data?.statusMessage ||
-      error.data?.message ||
-      error.message ||
-      "Error al enviar código";
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al enviar código",
+    );
   } finally {
     loading.value = false;
   }

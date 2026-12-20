@@ -4,7 +4,17 @@
   >
     <div class="mb-8 flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-on-background mb-2">
+        <span
+          class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
+        >
+          <span class="material-symbols-outlined text-[15px]"
+            >manage_accounts</span
+          >
+          Cuenta de candidato
+        </span>
+        <h1
+          class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-background mb-2"
+        >
           Configuración de Perfil de Candidato
         </h1>
         <p class="text-on-surface-variant dark:text-slate-300 text-sm">
@@ -22,7 +32,7 @@
         icon="save"
         loading-text="Guardando..."
         label="Guardar Cambios"
-        class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md active:scale-95"
+        class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-6 py-3 rounded-xl shadow-glow active:scale-95"
       />
     </div>
 
@@ -120,6 +130,7 @@
             v-model:skills="formData.skills"
             :catalogSkills="catalogStore.skills"
           />
+          <SettingsLanguagesSection v-model:idiomas="formData.idiomas" />
         </section>
 
         <section
@@ -144,15 +155,22 @@
         <section v-show="activeTab === 'seguridad'" class="flex flex-col gap-6">
           <SettingsLinkedAccountsCard
             :is-federated="isFederatedUser"
-            :user-email="(session?.user as any)?.email || formData.email"
+            :user-email="session?.user?.email || formData.email"
           />
           <MfaSettingsCard
-            :user-id="(session?.user as any)?.id || ''"
+            :user-id="session?.user?.id || ''"
             :initial-mfa-state="formData.mfaEnabled"
             :is-federated="isFederatedUser"
             @mfa-updated="(state) => (formData.mfaEnabled = state)"
           />
-          <SettingsPasswordCard :is-federated="isFederatedUser" />
+          <SettingsPasswordCard
+            :is-federated="isFederatedUser"
+            :is-linked-account="isLinkedAccountProfile"
+          />
+          <SettingsDeleteAccountCard
+            :is-federated="isFederatedUser"
+            :is-linked-account="isLinkedAccountProfile"
+          />
         </section>
       </div>
 
@@ -180,14 +198,77 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import { useCatalogStore } from "~/stores/catalog";
+import type { AdditionalDoc } from "~/types";
+import type { ExperienciaItem } from "~/components/settings/SettingsExperienceList.vue";
+import type { EducacionItem } from "~/components/settings/SettingsEducationList.vue";
+import type { WebLinkItem } from "~/components/settings/SettingsWebLinks.vue";
+
+interface ProfileFormData {
+  name: string;
+  email: string;
+  tituloProfesional: string;
+  location: string;
+  bio: string;
+  fotoPerfil: string;
+  experiencia: ExperienciaItem[];
+  educacion: EducacionItem[];
+  skills: string[];
+  idiomas: string[];
+  sectores: string[];
+  cvUrl: string;
+  cvName: string;
+  documentosAdicionales: AdditionalDoc[];
+  links: WebLinkItem[];
+  lat: number;
+  lng: number;
+  mfaEnabled: boolean;
+  [key: string]: unknown;
+}
+
+interface ProfileApiRecord {
+  nombre?: string;
+  name?: string;
+  tituloProfesional?: string;
+  titularProfesional?: string;
+  titular?: string;
+  puestoDeseado?: string;
+  location?: string;
+  ubicacionTexto?: string;
+  bio?: string;
+  biografia?: string;
+  fotoPerfil?: string;
+  avatarUrl?: string;
+  experiencia?: ExperienciaItem[];
+  educacion?: EducacionItem[];
+  habilidades?: string[];
+  skills?: string[];
+  idiomas?: Array<string | { idioma?: string; nivel?: string }>;
+  sectores?: string[];
+  sectoresLaborales?: string[];
+  cvUrl?: string;
+  cvPdfUrl?: string;
+  cvName?: string;
+  documentosAdicionales?: AdditionalDoc[];
+  documentosProfesionales?: AdditionalDoc[];
+  mfaEnabled?: boolean;
+  mfaConfigured?: boolean;
+  isFederated?: boolean;
+  origenRegistro?: string;
+  linkedGoogleSub?: string;
+  links?: WebLinkItem[];
+  enlacesWeb?: Record<string, string | { url: string }>;
+  lat?: number;
+  lng?: number;
+}
 
 definePageMeta({
   middleware: "auth",
 });
 
-const { status, data: session } = useAuth();
+const { data: session } = useAuth();
 const isSaving = ref(false);
 
 const { showFeedback, showError } = useAppFeedback();
@@ -203,28 +284,31 @@ const tabItems = [
   { id: "seguridad", label: "Seguridad y MFA", icon: "shield_lock" },
 ];
 
-const formData = ref({
+const formData = ref<ProfileFormData>({
   name: "",
+  email: "",
   tituloProfesional: "",
   location: "",
   bio: "",
   fotoPerfil: "",
-  experiencia: [] as any[],
-  educacion: [] as any[],
+  experiencia: [] as ExperienciaItem[],
+  educacion: [] as EducacionItem[],
   skills: [] as string[],
+  idiomas: [] as string[],
   sectores: [] as string[],
   cvUrl: "",
   cvName: "",
-  documentosAdicionales: [] as any[],
-  links: [] as any[],
+  documentosAdicionales: [] as AdditionalDoc[],
+  links: [] as WebLinkItem[],
   lat: 19.4326,
   lng: -99.1332,
   mfaEnabled: false,
 });
 
 const isFederatedProfile = ref(false);
+const isLinkedAccountProfile = ref(false);
 const isFederatedUser = computed(() => {
-  const user = session.value?.user as any;
+  const user = session.value?.user;
   return Boolean(
     user?.isFederated ||
     user?.provider === "cognito" ||
@@ -246,7 +330,7 @@ onMounted(async () => {
     catalogStore.fetchCatalog();
     if (session.value?.user?.id) {
       try {
-        const profile = await apiFetch<any>(
+        const profile = await apiFetch<ProfileApiRecord>(
           `/profile/${session.value.user.id}`,
         );
         if (profile) {
@@ -266,6 +350,11 @@ onMounted(async () => {
           formData.value.experiencia = profile.experiencia || [];
           formData.value.educacion = profile.educacion || [];
           formData.value.skills = profile.habilidades || profile.skills || [];
+          formData.value.idiomas = Array.isArray(profile.idiomas)
+            ? profile.idiomas.map((item) =>
+                typeof item === "string" ? item : item.idioma || "",
+              )
+            : [];
           formData.value.sectores =
             profile.sectores || profile.sectoresLaborales || [];
           formData.value.cvUrl = profile.cvUrl || profile.cvPdfUrl || "";
@@ -283,6 +372,12 @@ onMounted(async () => {
           ) {
             isFederatedProfile.value = true;
           }
+          if (
+            profile.origenRegistro === "LINKED_GOOGLE" ||
+            Boolean(profile.linkedGoogleSub)
+          ) {
+            isLinkedAccountProfile.value = true;
+          }
           if (Array.isArray(profile.links)) {
             formData.value.links = profile.links;
           } else if (
@@ -290,7 +385,10 @@ onMounted(async () => {
             typeof profile.enlacesWeb === "object"
           ) {
             formData.value.links = Object.entries(profile.enlacesWeb).map(
-              ([label, url]) => ({ label, url: url as string }),
+              ([label, url]) => ({
+                label,
+                url: typeof url === "string" ? url : url.url,
+              }),
             );
           } else {
             formData.value.links = [];
@@ -325,6 +423,7 @@ async function saveProfile() {
       experiencia: formData.value.experiencia,
       educacion: formData.value.educacion,
       habilidades: formData.value.skills,
+      idiomas: formData.value.idiomas,
       sectores: formData.value.sectores,
       sectoresLaborales: formData.value.sectores,
       cvUrl: formData.value.cvUrl,
@@ -332,10 +431,13 @@ async function saveProfile() {
       documentosAdicionales: formData.value.documentosAdicionales,
       documentosProfesionales: formData.value.documentosAdicionales,
       links: formData.value.links,
-      enlacesWeb: formData.value.links.reduce((acc: any, item: any) => {
-        if (item.label && item.url) acc[item.label] = item.url;
-        return acc;
-      }, {}),
+      enlacesWeb: formData.value.links.reduce(
+        (acc: Record<string, string>, item: WebLinkItem) => {
+          if (item.label && item.url) acc[item.label] = item.url;
+          return acc;
+        },
+        {},
+      ),
       lat: formData.value.lat,
       lng: formData.value.lng,
     };
@@ -364,10 +466,10 @@ async function saveProfile() {
     clearNuxtData(); // Fallback to clear all payload caches if needed
 
     discardDraft();
-  } catch (err: any) {
+  } catch (err) {
     showError(
       "Error al Guardar Perfil",
-      err?.data?.error || err.message || "Error al actualizar perfil.",
+      extractApiErrorMessage(err, "Error al actualizar perfil."),
       null,
     );
   } finally {

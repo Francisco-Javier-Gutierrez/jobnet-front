@@ -17,7 +17,7 @@
         class="flex items-center gap-4 mt-4 p-4 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl shadow-sm"
       >
         <div
-          class="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group flex-shrink-0 p-1.5"
+          class="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group flex-shrink-0 p-1.5"
         >
           <img
             alt="Logotipo Corporativo"
@@ -164,6 +164,7 @@
         />
 
         <SettingsPasswordCard />
+        <SettingsDeleteAccountCard :requires-password="true" />
       </section>
 
       <!-- Standardized Corporate Document Viewer -->
@@ -189,6 +190,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 
 // Component imports
@@ -220,7 +222,31 @@ useHead({
 const router = useRouter();
 const config = useRuntimeConfig();
 const { data: sessionData, status } = useAuth();
-const { showFeedback, showError, showWarning } = useAppFeedback();
+const { showFeedback, showSuccess, showError, showWarning } = useAppFeedback();
+
+interface CompanyApiRecord {
+  nombre?: string;
+  nombreComercial?: string;
+  sector?: string;
+  biografia?: string;
+  descripcion?: string;
+  mision?: string;
+  vision?: string;
+  beneficios?: string;
+  culturaLaboral?: string;
+  fotoPerfil?: string;
+  website?: string;
+  linkedin?: string;
+  enlacesWeb?: Record<string, string>;
+  taxId?: string;
+  documentoVerificacion?: string;
+  estatusVerificacion?: string;
+  organizacionVerificada?: boolean;
+  mfaConfigured?: boolean;
+  mfaEnabled?: boolean;
+  documentosCorporativos?: DocumentoCorporativo[];
+  ubicacion?: { lat?: number; lng?: number; name?: string };
+}
 
 const activeTab = ref("identidad");
 const mfaEnabled = ref(false);
@@ -372,7 +398,7 @@ const fetchCompanyProfile = async () => {
   companyId.value = sessionData.value.user.id;
   loading.value = true;
   try {
-    const profile = await $fetch<any>(
+    const profile = await $fetch<CompanyApiRecord>(
       `${config.public.apiUrl}/profile/${companyId.value}`,
     );
     if (profile) {
@@ -461,7 +487,7 @@ const handleSave = async () => {
         },
       });
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error saving company configuration:", error);
     showError(
       "Error al Guardar Perfil Corporativo",
@@ -499,11 +525,14 @@ const handleVerificationRequest = async () => {
       "Tu solicitud de verificación fue enviada al equipo de moderación.",
       3500,
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error requesting verification:", error);
     showError(
       "Error en Solicitud",
-      error?.data?.error || "Ocurrió un error al solicitar la verificación.",
+      extractApiErrorMessage(
+        error,
+        "Ocurrió un error al solicitar la verificación.",
+      ),
       null,
     );
   } finally {

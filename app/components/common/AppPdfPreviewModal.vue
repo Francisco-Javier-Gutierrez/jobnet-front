@@ -7,7 +7,7 @@
     :subtitle="isImage ? 'Vista Previa de Imagen' : 'Visor de Documentos PDF'"
     :icon="isImage ? 'image' : 'picture_as_pdf'"
     icon-bg-class="bg-rose-500/10 text-rose-600 dark:text-rose-400"
-    custom-class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden h-[92vh] sm:h-[90vh]"
+    custom-class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:rounded-3xl shadow-lift overflow-hidden h-[92vh] sm:h-[90vh]"
   >
     <template #header>
       <div
@@ -45,7 +45,7 @@
             target="_blank"
             rel="noopener noreferrer"
             @click="handleOpenExternal"
-            class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition active:scale-95 shadow-sm"
+            class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 dark:bg-primary/15 text-indigo-700 dark:text-primary border border-indigo-200 dark:border-primary/20 hover:bg-indigo-100 transition active:scale-95 shadow-sm"
             title="Abrir en pantalla completa / nueva pestaña"
           >
             <span class="material-symbols-outlined text-sm">open_in_new</span>
@@ -92,7 +92,7 @@
       class="sm:hidden px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between gap-2 flex-shrink-0"
     >
       <div
-        class="flex items-center gap-1.5 text-[11px] text-indigo-700 dark:text-indigo-300 font-medium truncate"
+        class="flex items-center gap-1.5 text-[11px] text-indigo-700 dark:text-primary font-medium truncate"
       >
         <span class="material-symbols-outlined text-sm flex-shrink-0"
           >info</span
@@ -124,7 +124,7 @@
         <img
           :src="url"
           :alt="title || 'Vista previa de documento'"
-          class="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+          class="max-w-full max-h-full object-contain rounded-lg shadow-lift"
         />
       </div>
 

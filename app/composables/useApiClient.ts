@@ -1,4 +1,76 @@
+import type { FetchOptions } from "ofetch";
 import { useRuntimeConfig, useAuth } from "#imports";
+
+/**
+ * Options accepted by {@link apiFetch}. It mirrors ofetch's FetchOptions but
+ * narrows `headers` to a plain string dictionary so callers and the auth
+ * header merger share a single, predictable shape.
+ */
+export type ApiFetchOptions = Omit<FetchOptions, "headers"> & {
+  headers?: Record<string, string>;
+};
+
+type ApiRequestBody = FetchOptions["body"];
+
+export interface ApiClient {
+  get: <T = unknown>(endpoint: string, options?: ApiFetchOptions) => Promise<T>;
+  post: <T = unknown>(
+    endpoint: string,
+    body?: ApiRequestBody,
+    options?: ApiFetchOptions,
+  ) => Promise<T>;
+  put: <T = unknown>(
+    endpoint: string,
+    body?: ApiRequestBody,
+    options?: ApiFetchOptions,
+  ) => Promise<T>;
+  patch: <T = unknown>(
+    endpoint: string,
+    body?: ApiRequestBody,
+    options?: ApiFetchOptions,
+  ) => Promise<T>;
+  delete: <T = unknown>(
+    endpoint: string,
+    options?: ApiFetchOptions,
+  ) => Promise<T>;
+}
+
+interface AuthSessionShape {
+  idToken?: string;
+  accessToken?: string;
+  token?: string;
+  userId?: string;
+  id?: string;
+  tipoUsuario?: string;
+  role?: string;
+  email?: string;
+  user?: AuthSessionUserShape;
+}
+
+interface AuthSessionUserShape {
+  id?: string;
+  uuid?: string;
+  sub?: string;
+  tipoUsuario?: string;
+  role?: string;
+  email?: string;
+  idToken?: string;
+  accessToken?: string;
+  token?: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function pickString(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.length > 0) {
+      return value;
+    }
+  }
+  return "";
+}
 
 /**
  * Extracts authentication and identity headers from the active Nuxt session.
@@ -9,53 +81,55 @@ export function getAuthHeaders(
 ): Record<string, string> {
   const headers: Record<string, string> = {};
 
-  let auth: any = null;
+  let auth: unknown = null;
   try {
     auth = useAuth();
   } catch {
     // Graceful fallback when useAuth is not available (e.g. static tests or SSR edge cases)
   }
 
-  const session = (auth?.data?.value ?? auth?.data) as any;
+  const authRecord = isRecord(auth) ? auth : null;
+  const data = authRecord?.data;
+  const rawSession = isRecord(data) ? data.value : null;
+  const session = (isRecord(rawSession) ? rawSession : {}) as AuthSessionShape;
+  const user = (
+    isRecord(session.user) ? session.user : {}
+  ) as AuthSessionUserShape;
 
-  if (session) {
-    const token =
-      session.idToken ||
-      session.accessToken ||
-      session.token ||
-      session.user?.idToken ||
-      session.user?.accessToken ||
-      session.user?.token;
+  const token = pickString(
+    session.idToken,
+    session.accessToken,
+    session.token,
+    user.idToken,
+    user.accessToken,
+    user.token,
+  );
+  const userId = pickString(
+    user.id,
+    user.uuid,
+    user.sub,
+    session.userId,
+    session.id,
+  );
+  const role = pickString(
+    user.tipoUsuario,
+    user.role,
+    session.tipoUsuario,
+    session.role,
+  );
+  const email = pickString(user.email, session.email);
 
-    const userId =
-      session.user?.id ||
-      session.user?.uuid ||
-      session.user?.sub ||
-      session.userId ||
-      session.id ||
-      "";
-
-    const role =
-      session.user?.tipoUsuario ||
-      session.user?.role ||
-      session.tipoUsuario ||
-      session.role ||
-      "";
-
-    const email = session.user?.email || session.email || "";
-
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-    if (userId) {
-      headers["x-user-id"] = String(userId);
-    }
-    if (role) {
-      headers["x-user-role"] = String(role);
-    }
-    if (email) {
-      headers["x-user-email"] = String(email);
-    }
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  if (userId) {
+    headers["x-user-id"] = userId;
+  }
+  if (role) {
+    headers["x-user-role"] = role;
+  }
+  if (email) {
+    headers["x-user-email"] = email;
   }
 
   if (customHeaders) {
@@ -65,13 +139,30 @@ export function getAuthHeaders(
   return headers;
 }
 
+function resolveConfiguredApiBase(): string {
+  let config: unknown = null;
+  try {
+    config = useRuntimeConfig();
+  } catch {
+    config = null;
+  }
+  const publicConfig = isRecord(config) ? config.public : undefined;
+  if (!isRecord(publicConfig)) {
+    return "";
+  }
+  return pickString(publicConfig.apiUrl, publicConfig.apiBase);
+}
+
 /**
  * Resolves a target endpoint to a full API URL.
  * Preserves absolute URLs and internal Nitro routes (/api/...).
- * Prepends runtimeConfig.public.apiUrl for external backend paths (/profile, /jobs, etc.).
+ * Prepends runtimeConfig.public.apiUrl (or apiBase) for external backend paths
+ * (/profile, /jobs, etc.). Throws if no API base URL is configured.
  */
 export function resolveApiUrl(endpoint: string): string {
-  if (!endpoint) return "";
+  if (!endpoint) {
+    return "";
+  }
 
   // Absolute URLs (http:// or https://)
   if (/^https?:\/\//i.test(endpoint)) {
@@ -83,19 +174,11 @@ export function resolveApiUrl(endpoint: string): string {
     return endpoint;
   }
 
-  let baseUrl = "";
-  try {
-    const config = useRuntimeConfig();
-    baseUrl =
-      (config?.public?.apiUrl as string) ||
-      (config?.public?.apiBase as string) ||
-      "";
-  } catch {
-    baseUrl = "";
-  }
-
+  const baseUrl = resolveConfiguredApiBase();
   if (!baseUrl) {
-    baseUrl = "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com";
+    throw new Error(
+      "API base URL no configurada. Define NUXT_PUBLIC_API_URL o runtimeConfig.public.apiUrl.",
+    );
   }
 
   const cleanBase = baseUrl.replace(/\/+$/, "");
@@ -108,9 +191,9 @@ export function resolveApiUrl(endpoint: string): string {
  * Centralized API Fetch client.
  * Automatically injects authorization tokens and headers on every request.
  */
-export async function apiFetch<T = any>(
+export async function apiFetch<T = unknown>(
   endpoint: string,
-  options: any = {},
+  options: ApiFetchOptions = {},
 ): Promise<T> {
   const url = resolveApiUrl(endpoint);
   const authHeaders = getAuthHeaders();
@@ -131,7 +214,12 @@ export async function apiFetch<T = any>(
     mergedHeaders["Content-Type"] = "application/json";
   }
 
-  return $fetch<T>(url, {
+  const request = $fetch as unknown as <R>(
+    request: string,
+    fetchOptions?: Record<string, unknown>,
+  ) => Promise<R>;
+
+  return request<T>(url, {
     ...options,
     headers: mergedHeaders,
   });
@@ -140,20 +228,29 @@ export async function apiFetch<T = any>(
 /**
  * Convenience methods for common HTTP verbs with automatic auth.
  */
-export const apiClient = {
-  get: <T = any>(endpoint: string, options?: any) =>
+export const apiClient: ApiClient = {
+  get: <T = unknown>(endpoint: string, options?: ApiFetchOptions) =>
     apiFetch<T>(endpoint, { ...options, method: "GET" }),
 
-  post: <T = any>(endpoint: string, body?: any, options?: any) =>
-    apiFetch<T>(endpoint, { ...options, method: "POST", body }),
+  post: <T = unknown>(
+    endpoint: string,
+    body?: ApiRequestBody,
+    options?: ApiFetchOptions,
+  ) => apiFetch<T>(endpoint, { ...options, method: "POST", body }),
 
-  put: <T = any>(endpoint: string, body?: any, options?: any) =>
-    apiFetch<T>(endpoint, { ...options, method: "PUT", body }),
+  put: <T = unknown>(
+    endpoint: string,
+    body?: ApiRequestBody,
+    options?: ApiFetchOptions,
+  ) => apiFetch<T>(endpoint, { ...options, method: "PUT", body }),
 
-  patch: <T = any>(endpoint: string, body?: any, options?: any) =>
-    apiFetch<T>(endpoint, { ...options, method: "PATCH", body }),
+  patch: <T = unknown>(
+    endpoint: string,
+    body?: ApiRequestBody,
+    options?: ApiFetchOptions,
+  ) => apiFetch<T>(endpoint, { ...options, method: "PATCH", body }),
 
-  delete: <T = any>(endpoint: string, options?: any) =>
+  delete: <T = unknown>(endpoint: string, options?: ApiFetchOptions) =>
     apiFetch<T>(endpoint, { ...options, method: "DELETE" }),
 };
 
@@ -161,10 +258,7 @@ export const apiClient = {
  * Composable wrapper exposing the centralized API client.
  */
 export function useApiClient() {
-  const config = useRuntimeConfig();
-  const apiUrl = (config.public?.apiUrl ||
-    config.public?.apiBase ||
-    "") as string;
+  const apiUrl = resolveConfiguredApiBase();
 
   return {
     apiFetch,

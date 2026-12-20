@@ -19,45 +19,56 @@
       >
         <!-- Modal Card Container -->
         <div
-          class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl w-full max-w-7xl h-[94vh] max-h-[94vh] flex flex-col shadow-2xl overflow-hidden"
+          class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl w-full max-w-7xl h-[94vh] max-h-[94vh] flex flex-col shadow-lift overflow-hidden"
           @click.stop
         >
           <!-- Modal Header -->
           <div
-            class="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-outline-variant/50 dark:border-slate-800 flex items-center justify-between bg-surface-container-low/70 dark:bg-slate-950/70 shrink-0"
+            class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-outline-variant/50 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-surface-container-low/70 dark:bg-slate-950/70 shrink-0"
           >
-            <div class="flex items-center gap-3 min-w-0">
-              <div
-                class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20"
+            <div class="flex items-center justify-between gap-3 min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20"
+                >
+                  <span class="material-symbols-outlined text-lg sm:text-xl"
+                    >picture_as_pdf</span
+                  >
+                </div>
+                <div class="min-w-0 text-left">
+                  <h2
+                    class="font-extrabold text-on-surface dark:text-slate-100 text-sm sm:text-base truncate"
+                  >
+                    Generador de CV (Formato Carta)
+                  </h2>
+                  <p
+                    class="text-[11px] text-on-surface-variant dark:text-slate-400 truncate"
+                  >
+                    6 diseños ATS · 215.9 × 279.4 mm
+                  </p>
+                </div>
+              </div>
+
+              <!-- Close button on mobile top-right -->
+              <button
+                type="button"
+                @click="closeModal"
+                class="sm:hidden w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition cursor-pointer shrink-0"
+                title="Cerrar ventana"
               >
-                <span class="material-symbols-outlined text-xl"
-                  >picture_as_pdf</span
-                >
-              </div>
-              <div class="min-w-0 text-left">
-                <h2
-                  class="font-extrabold text-on-surface dark:text-slate-100 text-sm sm:text-base truncate"
-                >
-                  Generador de Currículum Vitae (Formato Carta)
-                </h2>
-                <p
-                  class="text-[11px] text-on-surface-variant dark:text-slate-400 truncate"
-                >
-                  6 diseños profesionales optimizados para filtros ATS · Tamaño
-                  215.9 × 279.4 mm
-                </p>
-              </div>
+                <span class="material-symbols-outlined text-lg">close</span>
+              </button>
             </div>
 
             <!-- Action Controls in Header -->
-            <div class="flex items-center gap-2 shrink-0">
-              <!-- Download PDF Button (Option B Native Vector Print) -->
+            <div class="flex items-center justify-end gap-2.5 shrink-0">
+              <!-- Download PDF Button (Direct Carta PDF) -->
               <button
                 type="button"
                 @click="handleDownload"
                 :disabled="isGenerating || isSavingToProfile"
-                class="px-3.5 py-2 rounded-xl bg-surface border border-outline-variant/60 hover:border-primary/50 text-on-surface font-bold text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
-                title="Imprimir o guardar como PDF vectorial 1:1 en tamaño Carta"
+                class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-surface border border-outline-variant/60 hover:border-primary/50 text-on-surface font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                title="Descargar PDF en tamaño Carta"
               >
                 <span
                   v-if="isGenerating"
@@ -66,7 +77,7 @@
                 <span v-else class="material-symbols-outlined text-base"
                   >download</span
                 >
-                <span class="hidden sm:inline">Descargar PDF</span>
+                <span>Descargar PDF</span>
               </button>
 
               <!-- Save to Profile Button -->
@@ -74,7 +85,7 @@
                 type="button"
                 @click="handleSaveToProfile"
                 :disabled="isGenerating || isSavingToProfile"
-                class="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-on-primary font-bold text-xs transition flex items-center gap-1.5 shadow-md cursor-pointer disabled:opacity-50 active:scale-95 duration-100"
+                class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-on-primary font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-lift cursor-pointer disabled:opacity-50 active:scale-95 duration-100"
                 title="Guardar como tu CV principal y sincronizar datos con tu perfil"
               >
                 <span
@@ -89,11 +100,11 @@
                 }}</span>
               </button>
 
-              <!-- Close Modal Button -->
+              <!-- Close Modal Button (Desktop) -->
               <button
                 type="button"
                 @click="closeModal"
-                class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition cursor-pointer ml-1"
+                class="hidden sm:flex w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface items-center justify-center transition cursor-pointer ml-1"
                 title="Cerrar ventana"
               >
                 <span class="material-symbols-outlined text-lg">close</span>
@@ -103,16 +114,16 @@
 
           <!-- Modal Body: Two Columns (Editor vs Live Carta Preview) -->
           <div
-            class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden"
+            class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden"
           >
             <!-- Mobile View Switcher -->
             <div
-              class="lg:hidden col-span-1 border-b border-outline-variant/50 p-2 flex items-center gap-2 bg-surface-container-low"
+              class="lg:hidden shrink-0 border-b border-outline-variant/50 p-2.5 flex items-center gap-2.5 bg-surface-container-low"
             >
               <button
                 type="button"
                 @click="activeMobileTab = 'editor'"
-                class="flex-1 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
+                class="flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
                 :class="
                   activeMobileTab === 'editor'
                     ? 'bg-primary text-white shadow-xs'
@@ -125,7 +136,7 @@
               <button
                 type="button"
                 @click="activeMobileTab = 'preview'"
-                class="flex-1 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5"
+                class="flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
                 :class="
                   activeMobileTab === 'preview'
                     ? 'bg-primary text-white shadow-xs'
@@ -139,17 +150,17 @@
 
             <!-- LEFT COLUMN: Editor & Settings (5 of 12 cols) -->
             <div
-              class="lg:col-span-5 border-r border-outline-variant/60 dark:border-slate-800 flex flex-col min-h-0 bg-surface-container-lowest dark:bg-slate-900"
+              class="flex-1 lg:flex-initial lg:col-span-5 lg:border-r border-outline-variant/60 dark:border-slate-800 flex flex-col min-h-0 bg-surface-container-lowest dark:bg-slate-900"
               :class="{ 'hidden lg:flex': activeMobileTab === 'preview' }"
             >
               <!-- Editor Top Tabs -->
               <div
-                class="flex items-center border-b border-outline-variant/50 dark:border-slate-800 px-4 pt-2 shrink-0 bg-surface-container-low/40"
+                class="flex items-center gap-1 border-b border-outline-variant/50 dark:border-slate-800 px-3 sm:px-4 pt-2.5 shrink-0 bg-surface-container-low/40 overflow-x-auto max-w-full"
               >
                 <button
                   type="button"
                   @click="activeTab = 'template'"
-                  class="pb-2.5 px-3 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer"
+                  class="pb-2.5 px-3 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer whitespace-nowrap shrink-0"
                   :class="
                     activeTab === 'template'
                       ? 'border-primary text-primary'
@@ -165,7 +176,7 @@
                 <button
                   type="button"
                   @click="activeTab = 'content'"
-                  class="pb-2.5 px-3 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer"
+                  class="pb-2.5 px-3 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer whitespace-nowrap shrink-0"
                   :class="
                     activeTab === 'content'
                       ? 'border-primary text-primary'
@@ -181,7 +192,7 @@
                 <button
                   type="button"
                   @click="activeTab = 'settings'"
-                  class="pb-2.5 px-3 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer"
+                  class="pb-2.5 px-3 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer whitespace-nowrap shrink-0"
                   :class="
                     activeTab === 'settings'
                       ? 'border-primary text-primary'
@@ -229,7 +240,7 @@
                     class="p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2.5 cursor-pointer relative"
                     :class="
                       options.templateId === tmpl.id
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm'
+                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-soft'
                         : 'border-outline-variant/60 hover:border-outline hover:bg-surface-container-low'
                     "
                   >
@@ -450,58 +461,90 @@
                         >
                       </button>
 
-                      <div class="grid grid-cols-2 gap-2 pr-6">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-7">
                         <div>
                           <label
                             class="text-[10px] font-semibold text-on-surface-variant"
-                            >Puesto / Cargo</label
+                            >Puesto / Cargo *</label
                           >
                           <input
                             v-model="exp.puesto"
                             type="text"
-                            placeholder="Ej. Líder Técnico"
-                            class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                            placeholder="Ej. Desarrollador Frontend Senior"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
                           />
                         </div>
                         <div>
                           <label
                             class="text-[10px] font-semibold text-on-surface-variant"
-                            >Empresa</label
+                            >Organización *</label
                           >
                           <input
                             v-model="exp.empresa"
                             type="text"
-                            placeholder="Ej. Grupo Empresarial"
-                            class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                            placeholder="Ej. Tech Solutions Inc."
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
                           />
                         </div>
                       </div>
 
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label
                             class="text-[10px] font-semibold text-on-surface-variant"
-                            >Periodo</label
+                            >Fecha de Inicio</label
                           >
                           <input
-                            v-model="exp.periodo"
-                            type="text"
-                            placeholder="Ej. 2022 - Presente"
-                            class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                            v-model="exp.fechaInicio"
+                            @input="syncExperiencePeriodo(exp)"
+                            type="month"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
                           />
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <label
+                              class="text-[10px] font-semibold text-on-surface-variant"
+                              >Fecha de Fin</label
+                            >
+                            <label
+                              class="text-[10px] font-medium text-on-surface-variant flex items-center gap-1 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                v-model="exp.actualmente"
+                                @change="syncExperiencePeriodo(exp)"
+                                class="rounded border-slate-300 text-primary focus:ring-primary"
+                              />
+                              Actualmente laboro aquí
+                            </label>
+                          </div>
+                          <input
+                            v-if="!exp.actualmente"
+                            v-model="exp.fechaFin"
+                            @input="syncExperiencePeriodo(exp)"
+                            type="month"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                          />
+                          <span
+                            v-else
+                            class="w-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold px-3 py-2 text-xs rounded-lg border border-emerald-200 dark:border-emerald-800 text-center"
+                          >
+                            Empleo actual
+                          </span>
                         </div>
                       </div>
 
                       <div>
                         <label
                           class="text-[10px] font-semibold text-on-surface-variant"
-                          >Logros y Responsabilidades</label
+                          >Descripción de Funciones y Logros</label
                         >
                         <textarea
                           v-model="exp.descripcion"
                           rows="3"
-                          placeholder="• Lideré la optimización de procesos reduciendo tiempos en un 25%..."
-                          class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none leading-relaxed resize-y"
+                          placeholder="Describe tus responsabilidades, proyectos clave y tecnologías utilizadas..."
+                          class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none leading-relaxed resize-y"
                         ></textarea>
                       </div>
                     </div>
@@ -567,44 +610,84 @@
                         >
                       </button>
 
-                      <div class="grid grid-cols-2 gap-2 pr-6">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-7">
                         <div>
                           <label
                             class="text-[10px] font-semibold text-on-surface-variant"
-                            >Título / Grado</label
+                            >Grado Obtenido / Titulación *</label
                           >
                           <input
                             v-model="edu.titulo"
                             type="text"
-                            placeholder="Ej. Licenciatura / Ingeniería"
-                            class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                            placeholder="Ej. Licenciatura en Ciencias de la Computación"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
                           />
                         </div>
                         <div>
                           <label
                             class="text-[10px] font-semibold text-on-surface-variant"
-                            >Institución</label
+                            >Institución Educativa *</label
                           >
                           <input
                             v-model="edu.institucion"
                             type="text"
-                            placeholder="Ej. Universidad Autónoma"
-                            class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                            placeholder="Ej. Universidad Nacional Autónoma"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
                           />
                         </div>
                       </div>
 
-                      <div>
-                        <label
-                          class="text-[10px] font-semibold text-on-surface-variant"
-                          >Periodo</label
-                        >
-                        <input
-                          v-model="edu.periodo"
-                          type="text"
-                          placeholder="Ej. 2018 - 2022"
-                          class="w-full sm:w-1/2 px-2.5 py-1.5 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
-                        />
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label
+                            class="text-[10px] font-semibold text-on-surface-variant"
+                            >Año de Inicio</label
+                          >
+                          <input
+                            v-model="edu.anioInicio"
+                            @input="syncEducationPeriodo(edu)"
+                            type="number"
+                            min="1950"
+                            max="2030"
+                            placeholder="Ej. 2018"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                          />
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <label
+                              class="text-[10px] font-semibold text-on-surface-variant"
+                              >Año de Graduación</label
+                            >
+                            <label
+                              class="text-[10px] font-medium text-on-surface-variant flex items-center gap-1 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                v-model="edu.enCurso"
+                                @change="syncEducationPeriodo(edu)"
+                                class="rounded border-slate-300 text-primary focus:ring-primary"
+                              />
+                              En curso
+                            </label>
+                          </div>
+                          <input
+                            v-if="!edu.enCurso"
+                            v-model="edu.anioGraduacion"
+                            @input="syncEducationPeriodo(edu)"
+                            type="number"
+                            min="1950"
+                            max="2030"
+                            placeholder="Ej. 2022"
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-surface-container dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                          />
+                          <span
+                            v-else
+                            class="w-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-inverse-primary font-bold px-3 py-2 text-xs rounded-lg border border-primary/20 dark:border-primary/40 text-center"
+                          >
+                            Estudios en curso
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -687,20 +770,30 @@
                     <span>Idiomas</span>
                   </h3>
 
-                  <div class="flex items-center gap-2">
+                  <div
+                    class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                  >
                     <input
                       v-model="newLanguageInput"
                       @keydown.enter.prevent="
                         handleAddLanguage(newLanguageInput)
                       "
                       type="text"
-                      placeholder="Ej. Español (Nativo), Inglés (Intermedio B2)..."
-                      class="flex-1 px-3 py-1.5 text-xs rounded-xl bg-surface dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
+                      placeholder="Ej. Español, Inglés..."
+                      class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl bg-surface dark:bg-slate-800 border border-outline-variant/60 focus:border-primary outline-none"
                     />
+                    <div class="sm:w-44 shrink-0">
+                      <AppSelect
+                        v-model="selectedLanguageLevel"
+                        :options="[...LANGUAGE_LEVELS]"
+                        aria-label="Nivel de idioma"
+                        placeholder="Nivel"
+                      />
+                    </div>
                     <button
                       type="button"
                       @click="handleAddLanguage(newLanguageInput)"
-                      class="px-3 py-1.5 rounded-xl bg-primary text-white font-bold text-xs cursor-pointer"
+                      class="px-3.5 py-2 rounded-xl bg-primary text-white font-bold text-xs cursor-pointer shrink-0"
                     >
                       Agregar
                     </button>
@@ -966,12 +1059,12 @@
 
             <!-- RIGHT COLUMN: Live Carta Preview (7 of 12 cols) -->
             <div
-              class="lg:col-span-7 bg-slate-200 dark:bg-slate-950 flex flex-col min-h-0 relative overflow-hidden"
+              class="flex-1 lg:flex-initial lg:col-span-7 bg-slate-200 dark:bg-slate-950 flex flex-col min-h-0 relative overflow-hidden"
               :class="{ 'hidden lg:flex': activeMobileTab === 'editor' }"
             >
               <!-- Preview Bar with Zoom and Carta Indicator -->
               <div
-                class="px-4 py-2 border-b border-slate-300 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs flex items-center justify-between text-xs shrink-0"
+                class="px-4 py-2.5 border-b border-slate-300 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs flex flex-wrap items-center justify-between gap-2 text-xs shrink-0"
               >
                 <div
                   class="flex items-center gap-2 text-slate-700 dark:text-slate-300"
@@ -979,22 +1072,22 @@
                   <span class="material-symbols-outlined text-sm text-primary"
                     >description</span
                   >
-                  <span class="font-bold">Formato Carta Estándar</span>
-                  <span class="text-[10px] text-slate-500"
+                  <span class="font-bold">Formato Carta</span>
+                  <span class="hidden sm:inline text-[10px] text-slate-500"
                     >(215.9 × 279.4 mm)</span
                   >
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
-                    @click="zoom = Math.max(0.5, zoom - 0.1)"
+                    @click="zoom = Math.max(0.35, zoom - 0.1)"
                     class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer"
                     title="Reducir zoom"
                   >
                     -
                   </button>
-                  <span class="text-[11px] font-semibold w-12 text-center"
+                  <span class="text-[11px] font-semibold w-11 text-center"
                     >{{ Math.round(zoom * 100) }}%</span
                   >
                   <button
@@ -1018,24 +1111,34 @@
 
               <!-- Scrollable Document Area -->
               <div
-                class="flex-1 overflow-auto p-4 sm:p-8 flex items-start justify-center"
+                class="flex-1 overflow-auto p-4 sm:p-8 flex items-start justify-start sm:justify-center"
               >
                 <div
                   :style="{
-                    transform: `scale(${zoom})`,
-                    transformOrigin: 'top center',
-                    transition: 'transform 0.15s ease-out',
+                    width: `calc(215.9mm * ${zoom})`,
+                    height:
+                      previewDocHeight > 0
+                        ? `${previewDocHeight * zoom}px`
+                        : `calc(279.4mm * ${zoom})`,
                   }"
-                  class="shrink-0 shadow-2xl rounded-sm"
+                  class="shrink-0 relative overflow-hidden shadow-lift rounded-sm"
                 >
-                  <!-- Print Reference Container for html2pdf.js -->
-                  <div ref="cvPrintRef">
-                    <component
-                      :is="activeTemplateComponent"
-                      :cv="editableCv"
-                      :options="options"
-                      :primary-color="selectedColorTheme.primary"
-                    />
+                  <div
+                    :style="{
+                      transform: `scale(${zoom})`,
+                      transition: 'transform 0.15s ease-out',
+                    }"
+                    class="w-[215.9mm] origin-top-left absolute top-0 left-0"
+                  >
+                    <!-- Print Reference Container for html2pdf.js -->
+                    <div ref="cvPrintRef">
+                      <component
+                        :is="activeTemplateComponent"
+                        :cv="editableCv"
+                        :options="options"
+                        :primary-color="selectedColorTheme.primary"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1048,8 +1151,13 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { ref, reactive, computed, watch } from "vue";
-import type { CandidateProfile } from "~/types/candidate";
+import type {
+  CandidateProfile,
+  EducacionItem,
+  ExperienciaItem,
+} from "~/types/candidate";
 import type { CvData, CvOptions, CvColorTheme, CvTemplateId } from "~/types/cv";
 import { onBeforeUnmount } from "vue";
 import {
@@ -1093,6 +1201,33 @@ const { data: session } = useAuth();
 const config = useRuntimeConfig();
 
 const cvPrintRef = ref<HTMLElement | null>(null);
+const previewDocHeight = ref(0);
+let previewResizeObserver: ResizeObserver | null = null;
+
+watch(
+  cvPrintRef,
+  (el) => {
+    if (previewResizeObserver) {
+      previewResizeObserver.disconnect();
+      previewResizeObserver = null;
+    }
+    if (!el || typeof ResizeObserver === "undefined") {
+      previewDocHeight.value = 0;
+      return;
+    }
+    previewDocHeight.value = el.offsetHeight;
+    previewResizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        previewDocHeight.value =
+          (entry.target as HTMLElement).offsetHeight ||
+          entry.contentRect.height;
+      }
+    });
+    previewResizeObserver.observe(el);
+  },
+  { flush: "post" },
+);
 const zoom = ref(0.75);
 const activeMobileTab = ref<"editor" | "preview">("editor");
 const activeTab = ref<"template" | "content" | "settings">("template");
@@ -1147,7 +1282,7 @@ const FONT_SIZES = [
   { id: "lg" as const, label: "Amplio" },
 ];
 
-const selectedColorTheme = ref<CvColorTheme>(CV_COLOR_THEMES[0]);
+const selectedColorTheme = ref<CvColorTheme>(CV_COLOR_THEMES[0]!);
 
 const options = reactive<CvOptions>({
   templateId: "minimal-tech",
@@ -1328,27 +1463,58 @@ const handleAddSkill = (skill: string) => {
   newSkillInput.value = "";
 };
 
+const LANGUAGE_LEVELS = [
+  "Nativo",
+  "Básico (A1–A2)",
+  "Intermedio (B1–B2)",
+  "Avanzado (C1–C2)",
+  "Fluido / Profesional",
+] as const;
+
+const selectedLanguageLevel = ref<string>("Intermedio (B1–B2)");
+
 const handleAddLanguage = (lang: string) => {
   const clean = lang.trim();
   if (!clean) return;
+  const formatted = clean.includes("(")
+    ? clean
+    : `${clean} (${selectedLanguageLevel.value})`;
   if (!editableCv.value.languages) {
     editableCv.value.languages = [];
   }
   if (
     !editableCv.value.languages.some(
-      (l) => l.toLowerCase() === clean.toLowerCase(),
+      (l) => l.toLowerCase() === formatted.toLowerCase(),
     )
   ) {
-    editableCv.value.languages.push(clean);
+    editableCv.value.languages.push(formatted);
   }
   newLanguageInput.value = "";
+};
+
+const syncExperiencePeriodo = (exp: ExperienciaItem) => {
+  const start = (exp.fechaInicio || "").trim();
+  const end = exp.actualmente ? "Presente" : (exp.fechaFin || "").trim();
+  exp.periodo = start ? `${start} - ${end || "Presente"}` : end || "";
+};
+
+const syncEducationPeriodo = (edu: EducacionItem) => {
+  const start = String(edu.anioInicio ?? "").trim();
+  const end = edu.enCurso
+    ? "En curso"
+    : String(edu.anioGraduacion ?? "").trim();
+  edu.periodo = start ? `${start} - ${end || "Graduado"}` : end || "";
 };
 
 const handleAddExperience = () => {
   editableCv.value.experience.push({
     puesto: "Nuevo Cargo / Puesto",
     empresa: "Empresa / Organización",
-    periodo: "Año Inicio - Presente",
+    organización: "Empresa / Organización",
+    fechaInicio: "",
+    fechaFin: "",
+    actualmente: true,
+    periodo: "Presente",
     descripcion: "• Responsabilidades principales y metas cumplidas.",
   });
 };
@@ -1356,8 +1522,12 @@ const handleAddExperience = () => {
 const handleAddEducation = () => {
   editableCv.value.education.push({
     titulo: "Licenciatura / Ingeniería / Especialidad",
+    grado: "Licenciatura / Ingeniería / Especialidad",
     institucion: "Institución Educativa / Universidad",
-    periodo: "Año Inicio - Año Fin",
+    anioInicio: "",
+    anioGraduacion: "",
+    enCurso: false,
+    periodo: "",
     descripcion: "",
   });
 };
@@ -1376,6 +1546,10 @@ const closeModal = () => {
 };
 
 onBeforeUnmount(() => {
+  if (previewResizeObserver) {
+    previewResizeObserver.disconnect();
+    previewResizeObserver = null;
+  }
   cleanupNativePrintRoot();
 });
 
@@ -1388,10 +1562,10 @@ const handleDownload = async () => {
       editableCv.value.name,
       options.anonymousMode,
     );
-  } catch (err: any) {
+  } catch (err) {
     showError(
       "Error al Descargar",
-      err?.message || "Ocurrió un error al generar el PDF.",
+      extractApiErrorMessage(err, "Ocurrió un error al generar el PDF."),
     );
   }
 };
@@ -1411,7 +1585,7 @@ const handleSaveToProfile = async () => {
     if (result.success && result.url) {
       // Sincronizar todos los campos editados al perfil en DynamoDB
       try {
-        const idToken = (session.value as any)?.idToken;
+        const idToken = session.value?.idToken;
         await $fetch(`${config.public.apiUrl}/profile/${userId}`, {
           method: "POST",
           headers: {
@@ -1426,8 +1600,20 @@ const handleSaveToProfile = async () => {
             biografia: editableCv.value.bio,
             habilidades: editableCv.value.skills,
             idiomas: editableCv.value.languages,
-            experiencia: editableCv.value.experience,
-            educacion: editableCv.value.education,
+            experiencia: editableCv.value.experience.map((exp) => ({
+              ...exp,
+              organización: exp.empresa,
+              fechaInicio: exp.fechaInicio || "",
+              fechaFin: exp.actualmente ? "" : exp.fechaFin || "",
+              actualmente: Boolean(exp.actualmente),
+            })),
+            educacion: editableCv.value.education.map((edu) => ({
+              ...edu,
+              grado: edu.titulo,
+              anioInicio: edu.anioInicio ?? "",
+              anioGraduacion: edu.enCurso ? "" : (edu.anioGraduacion ?? ""),
+              enCurso: Boolean(edu.enCurso),
+            })),
             curriculumVitae: result.url,
             cvUrl: result.url,
             cvName: `CV_${editableCv.value.name.replace(/\s+/g, "_")}.pdf`,
@@ -1450,10 +1636,13 @@ const handleSaveToProfile = async () => {
         result.error || "No se pudo subir el archivo PDF a tu perfil.",
       );
     }
-  } catch (err: any) {
+  } catch (err) {
     showError(
       "Error al Guardar CV",
-      err?.message || "Ocurrió un error inesperado al procesar el CV.",
+      extractApiErrorMessage(
+        err,
+        "Ocurrió un error inesperado al procesar el CV.",
+      ),
     );
   }
 };

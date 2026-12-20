@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <h2
       class="text-base font-bold text-on-background mb-2 flex items-center gap-2"
@@ -14,7 +14,7 @@
       class="flex items-center gap-4 p-3 bg-surface-container-low/40 rounded-xl border border-outline-variant/40"
     >
       <div
-        class="w-20 h-20 rounded-full overflow-hidden bg-gradient-to-tr from-primary to-secondary-container flex items-center justify-center text-white text-2xl font-bold relative group cursor-pointer border-2 border-white shadow-md flex-shrink-0"
+        class="w-20 h-20 rounded-full overflow-hidden bg-gradient-to-tr from-primary to-secondary-container flex items-center justify-center text-white text-2xl font-bold relative group cursor-pointer border-2 border-white shadow-lift flex-shrink-0"
         @click="triggerPhotoSelect"
         title="Cambiar foto de perfil"
       >
@@ -145,7 +145,7 @@
 <script setup lang="ts">
 import { useS3Upload } from "~/composables/useS3Upload";
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     name: string;
     tituloProfesional?: string;
@@ -176,8 +176,8 @@ function triggerPhotoSelect() {
 
 async function handlePhotoUpload(e: Event) {
   const target = e.target as HTMLInputElement;
-  if (!target.files || target.files.length === 0) return;
-  const file = target.files[0];
+  const file = target.files?.[0];
+  if (!file) return;
   photoError.value = "";
 
   if (file.size > 5 * 1024 * 1024) {

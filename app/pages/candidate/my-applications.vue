@@ -389,18 +389,42 @@ useSeoMeta({
     "Registro histórico de postulaciones con estatus y retroalimentación transparente",
 });
 
+interface ApplicationItem {
+  jobId: string;
+  jobTitle: string;
+  companyName: string;
+  status: string;
+  appliedAt: string;
+  motivoRechazo?: string | null;
+  coverLetter?: string;
+}
+
+interface RawApplication {
+  jobId?: string;
+  status?: string;
+  appliedAt?: string;
+  motivoRechazo?: string | null;
+  coverLetter?: string;
+}
+
+interface JobSummary {
+  title?: string;
+  titulo?: string;
+  company?: string;
+}
+
 const { data: session, status } = useAuth();
 const config = useRuntimeConfig();
 const router = useRouter();
 
 const loading = ref(true);
-const applications = ref<any[]>([]);
+const applications = ref<ApplicationItem[]>([]);
 const searchQuery = ref("");
 const selectedStatusFilter = ref("ALL");
 
 // Modal de detalle
 const isDetailModalOpen = ref(false);
-const selectedApp = ref<any>(null);
+const selectedApp = ref<ApplicationItem | null>(null);
 
 const statusFilters = [
   { label: "Todas", value: "ALL" },
@@ -416,8 +440,8 @@ const fetchApplications = async () => {
   }
 
   const userRole = (
-    (session.value?.user as any)?.tipoUsuario ||
-    (session.value?.user as any)?.role ||
+    session.value?.user?.tipoUsuario ||
+    session.value?.user?.role ||
     ""
   ).toUpperCase();
 
@@ -430,7 +454,7 @@ const fetchApplications = async () => {
   try {
     const candidateId = session.value?.user?.id || "";
 
-    const apps = await $fetch<any[]>(
+    const apps = await $fetch<RawApplication[]>(
       `${config.public.apiUrl}/applications?candidateId=${candidateId}`,
       { headers: getAuthHeaders() },
     ).catch(() => []);
@@ -438,19 +462,28 @@ const fetchApplications = async () => {
     if (apps && apps.length > 0) {
       // Enrich with job info
       const enrichedApps = await Promise.all(
-        apps.map(async (a) => {
+        apps.map(async (a): Promise<ApplicationItem> => {
+          const jobId = a.jobId || "";
           let jobTitle = "Vacante no disponible";
           let companyName = "Empresa no disponible";
           try {
-            const jobDetail = await $fetch<any>(
-              `${config.public.apiUrl}/jobs/${a.jobId}`,
+            const jobDetail = await $fetch<JobSummary>(
+              `${config.public.apiUrl}/jobs/${jobId}`,
             );
             if (jobDetail) {
-              jobTitle = jobDetail.title || jobDetail.titulo;
-              companyName = jobDetail.company;
+              jobTitle = jobDetail.title || jobDetail.titulo || jobTitle;
+              companyName = jobDetail.company || companyName;
             }
           } catch (e) {}
-          return { ...a, jobTitle, companyName };
+          return {
+            ...a,
+            jobId,
+            jobTitle,
+            companyName,
+            status: a.status || "",
+            appliedAt: a.appliedAt || "",
+            motivoRechazo: a.motivoRechazo ?? null,
+          };
         }),
       );
 
@@ -525,7 +558,7 @@ function formatDate(dateStr: string) {
   }
 }
 
-function openDetailModal(app: any) {
+function openDetailModal(app: ApplicationItem) {
   selectedApp.value = app;
   isDetailModalOpen.value = true;
 }
@@ -563,7 +596,7 @@ const getStatusClass = (status: string) => {
     case "PENDIENTE":
       return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
     case "EN_CONTACTO":
-      return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800";
+      return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-primary dark:border-primary/20";
     case "SELECCIONADO":
       return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800";
     case "RECHAZADO":
@@ -596,7 +629,7 @@ function getActiveStageFeedback(status: string) {
  * - Experiencia requerida
  * - Pretensión salarial
  */
-function getStandardReasonCategory(reason?: string): string {
+function getStandardReasonCategory(reason?: string | null): string {
   if (!reason) return "Perfil cubierto";
   const lower = reason.toLowerCase();
   if (lower.includes("perfil cubierto") || lower.includes("vacante cubierta")) {
@@ -620,7 +653,7 @@ function getStandardReasonCategory(reason?: string): string {
   return "Retroalimentación técnica";
 }
 
-function getStandardReasonIcon(reason?: string): string {
+function getStandardReasonIcon(reason?: string | null): string {
   const cat = getStandardReasonCategory(reason);
   switch (cat) {
     case "Perfil cubierto":
@@ -634,7 +667,7 @@ function getStandardReasonIcon(reason?: string): string {
   }
 }
 
-function getStandardReasonBadgeClass(reason?: string): string {
+function getStandardReasonBadgeClass(reason?: string | null): string {
   const cat = getStandardReasonCategory(reason);
   switch (cat) {
     case "Perfil cubierto":

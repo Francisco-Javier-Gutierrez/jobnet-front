@@ -149,14 +149,12 @@
               Ingrese su contraseña
             </label>
           </div>
-          <input
+          <AppPasswordInput
             id="password"
             v-model="password"
-            type="password"
             required
             aria-required="true"
             :aria-invalid="!!errorMessage"
-            class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
         </div>
 
@@ -283,6 +281,8 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
 definePageMeta({
   layout: "auth",
 });
@@ -291,8 +291,6 @@ useSeoMeta({
   title: "Iniciar Sesión - JobNet",
   description: "Inicia sesión en la plataforma JobNet",
 });
-
-const config = useRuntimeConfig();
 
 const email = ref("");
 const password = ref("");
@@ -308,6 +306,12 @@ const router = useRouter();
 const { signIn, data: session } = useAuth();
 
 onMounted(() => {
+  if (route.query.deleted === "1") {
+    successMessage.value =
+      route.query.email_warning === "1"
+        ? "Tu cuenta ha sido eliminada permanentemente (no se pudo entregar el correo de despedida)."
+        : "Tu cuenta ha sido eliminada permanentemente.";
+  }
   if (route.query.unlinked === "true") {
     infoMessage.value =
       "No se realizó la vinculación de cuentas. Puedes continuar iniciando sesión con tu correo y contraseña habitual.";
@@ -345,7 +349,7 @@ const handleGoogleSignIn = async () => {
     await signIn("cognito", {
       callbackUrl: "/?google_login=1",
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error during Google OAuth sign-in:", err);
     errorMessage.value =
       "Error al conectar con Google Sign-In. Intente nuevamente.";
@@ -389,9 +393,10 @@ const handleLogin = async () => {
           });
         } else if (errorDetails.code === "FederatedUserLoginException") {
           isFederatedPrompt.value = true;
-          errorMessage.value =
-            errorDetails.message ||
-            "Esta cuenta fue creada mediante Google Sign-In. Por favor, inicia sesión con el botón 'Continuar con Google'.";
+          errorMessage.value = extractApiErrorMessage(
+            errorDetails,
+            "Esta cuenta fue creada mediante Google Sign-In. Por favor, inicia sesión con el botón 'Continuar con Google'.",
+          );
         } else {
           const errorMap: Record<string, string> = {
             NotAuthorizedException: "Credenciales inválidas",
@@ -425,7 +430,7 @@ const handleLogin = async () => {
     } else {
       // Success, route to dashboard or home based on role
       await new Promise((resolve) => setTimeout(resolve, 150));
-      const userRole = (session.value?.user as any)?.tipoUsuario;
+      const userRole = session.value?.user?.tipoUsuario;
       if (userRole?.toUpperCase() === "ORGANIZACION") {
         router.push("/applicants");
       } else if (userRole?.toUpperCase() === "ADMIN") {
@@ -439,8 +444,11 @@ const handleLogin = async () => {
         router.push("/");
       }
     }
-  } catch (error: any) {
-    errorMessage.value = error.message || "Ocurrió un error inesperado";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Ocurrió un error inesperado",
+    );
   } finally {
     loading.value = false;
   }

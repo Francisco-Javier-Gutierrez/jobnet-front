@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-modern-split text-slate-800 bg-white mx-auto flex flex-row font-sans"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -76,7 +77,7 @@
             <span
               v-for="(skill, idx) in cv.skills"
               :key="idx"
-              class="px-2 py-0.5 bg-white text-slate-800 rounded text-[10px] font-semibold border border-slate-200 shadow-2xs"
+              class="px-2 py-0.5 bg-white text-slate-800 rounded text-[10px] font-semibold border border-slate-200 shadow-2xs whitespace-nowrap"
             >
               {{ skill }}
             </span>
@@ -197,11 +198,13 @@
               :key="idx"
               class="space-y-1"
             >
-              <div class="flex justify-between items-baseline">
-                <span class="text-xs font-bold text-slate-900">
+              <div class="flex justify-between items-baseline gap-4">
+                <span class="text-xs font-bold text-slate-900 min-w-0">
                   {{ exp.puesto || exp.role || exp.title }}
                 </span>
-                <span class="text-[10px] text-slate-400 font-medium">
+                <span
+                  class="text-[10px] text-slate-400 font-medium shrink-0 whitespace-nowrap"
+                >
                   {{ exp.periodo || exp.fecha || exp.dates }}
                 </span>
               </div>
@@ -232,6 +235,7 @@
 <script setup lang="ts">
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;

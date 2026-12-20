@@ -4,8 +4,8 @@
     :class="[
       'select-none transition-colors duration-200',
       isDetail
-        ? 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm space-y-4'
-        : 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm cursor-pointer',
+        ? 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft space-y-4'
+        : 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft hover:shadow-lift transition-shadow cursor-pointer',
     ]"
   >
     <!-- HEADER: User/Company info -->
@@ -32,7 +32,7 @@
           <!-- Author text with profile redirect click -->
           <h3
             @click.stop="navigateToAuthor"
-            class="text-sm font-bold text-on-background dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-primary dark:hover:text-indigo-400 transition select-text"
+            class="font-display text-sm font-bold text-on-background dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-primary dark:hover:text-primary transition select-text"
             title="Ver perfil del autor"
           >
             {{ post.author || "Usuario JobNet" }}
@@ -58,7 +58,7 @@
         <div
           v-if="showMenu"
           @click.stop
-          class="absolute right-0 top-8 z-30 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-1 text-xs animate-fade-in"
+          class="absolute right-0 top-8 z-30 w-44 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-1 text-xs animate-fade-in"
         >
           <button
             @click.stop="openReportModal"
@@ -126,7 +126,7 @@
           <button
             @click.stop="showPdfModal = true"
             type="button"
-            class="bg-primary/10 dark:bg-indigo-500/20 hover:bg-primary/20 text-primary dark:text-indigo-400 font-bold text-xs px-3.5 py-1.5 rounded-lg transition flex items-center gap-1 active:scale-95 whitespace-nowrap shrink-0"
+            class="bg-primary/10 dark:bg-primary/15 hover:bg-primary/20 text-primary dark:text-primary font-bold text-xs px-3.5 py-1.5 rounded-lg transition flex items-center gap-1 active:scale-95 whitespace-nowrap shrink-0"
           >
             <span class="material-symbols-outlined text-xs">visibility</span>
             Vista Previa
@@ -134,7 +134,7 @@
           <a
             :href="post.pdfUrl"
             target="_blank"
-            class="bg-white dark:bg-slate-800 border border-outline-variant dark:border-slate-700 hover:border-primary text-primary dark:text-indigo-400 font-bold text-xs px-3.5 py-1.5 rounded-lg transition active:scale-95 whitespace-nowrap shrink-0 inline-flex items-center"
+            class="bg-white dark:bg-slate-800 border border-outline-variant dark:border-slate-700 hover:border-primary text-primary dark:text-primary font-bold text-xs px-3.5 py-1.5 rounded-lg transition active:scale-95 whitespace-nowrap shrink-0 inline-flex items-center"
             @click.stop
           >
             Ver Documento
@@ -224,7 +224,7 @@
     <!-- Standardized Document Viewer -->
     <AppDocumentViewer
       v-model="showPdfModal"
-      :url="post.pdfUrl"
+      :url="post.pdfUrl || ''"
       :title="post.pdfName || 'Documento PDF'"
     />
 
@@ -260,7 +260,7 @@
     <ReportModal
       :is-open="showReportModal"
       target-type="POST"
-      :target-id="post.uniqueId || post.id"
+      :target-id="post.uniqueId || post.id || ''"
       :target-title="
         post.content
           ? post.content.substring(0, 40) + '...'
@@ -317,12 +317,21 @@ const displayRole = computed(() => {
   const rawRole = (props.post?.role || props.post?.tipoUsuario || "")
     .toString()
     .trim();
-  const upperRole = rawRole.toUpperCase();
+  const normalizedRole = rawRole
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
 
-  if (upperRole === "ORGANIZACION" || props.post?.isCompany) {
+  if (
+    normalizedRole === "ORGANIZACION" ||
+    normalizedRole === "COMPANY" ||
+    normalizedRole === "EMPRESA" ||
+    props.post?.isCompany
+  ) {
     return "Organización";
   }
 
+  // Admins, moderadores y candidatos se muestran como "Candidato"
   return "Candidato";
 });
 
@@ -381,7 +390,7 @@ const navigateToAuthor = () => {
     props.post?.userId ||
     props.post?.author;
   if (!id) return;
-  if (props.post?.role === "Organización" || props.post?.isCompany) {
+  if (displayRole.value === "Organización") {
     navigateTo(`/company/${encodeURIComponent(id)}`);
   } else {
     navigateTo(`/candidate/${encodeURIComponent(id)}`);

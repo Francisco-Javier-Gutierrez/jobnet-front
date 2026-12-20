@@ -182,13 +182,25 @@ useSeoMeta({
     "Registro de auditoría inmutable de sanciones y bloqueos en JobNet",
 });
 
-const auditLogs = ref<any[]>([]);
+interface AuditLogRecord {
+  id: string;
+  fecha?: string;
+  hora?: string;
+  timestamp: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  reason?: string;
+  executorId: string;
+}
+
+const auditLogs = ref<AuditLogRecord[]>([]);
 const loading = ref(true);
 
 const fetchAuditLogs = async () => {
   loading.value = true;
   try {
-    const data = await apiFetch<any[]>("/moderator/audit-logs");
+    const data = await apiFetch<AuditLogRecord[]>("/moderator/audit-logs");
     auditLogs.value = data || [];
   } catch (e) {
     console.error("Error loading audit logs:", e);

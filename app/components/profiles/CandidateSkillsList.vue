@@ -13,7 +13,7 @@
       <span
         v-for="skill in skills"
         :key="skill"
-        class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-800 shadow-sm"
+        class="bg-indigo-50 dark:bg-primary/15 text-indigo-700 dark:text-primary font-bold text-xs px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-primary/20 shadow-soft"
       >
         {{ skill }}
       </span>

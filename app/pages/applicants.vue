@@ -7,12 +7,17 @@
       class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
     >
       <div>
-        <h1
-          class="text-2xl font-bold text-on-background flex items-center gap-2"
+        <span
+          class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
         >
-          <span class="material-symbols-outlined text-primary text-3xl"
+          <span class="material-symbols-outlined text-[15px]"
             >dashboard_customize</span
           >
+          Panel de empresa
+        </span>
+        <h1
+          class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-background flex items-center gap-2"
+        >
           Tablero ATS
         </h1>
         <p class="text-on-surface-variant dark:text-slate-300 text-sm">
@@ -49,17 +54,17 @@
 
     <!-- Realtime Chat Informative Banner (RF-47) -->
     <div
-      class="mb-6 bg-sky-500/10 border border-sky-500/20 p-4 rounded-2xl flex items-start gap-3 text-xs text-sky-900 dark:text-sky-200 shadow-sm"
+      class="mb-6 bg-secondary/10 border border-secondary/25 p-4 rounded-2xl flex items-start gap-3 text-xs text-on-surface dark:text-slate-200 shadow-soft"
     >
       <span
-        class="material-symbols-outlined text-sky-600 dark:text-sky-400 text-xl flex-shrink-0"
+        class="material-symbols-outlined text-secondary text-xl flex-shrink-0"
         >info</span
       >
       <div>
-        <p class="font-bold text-sky-950 dark:text-sky-100">
+        <p class="font-display font-bold text-on-surface">
           Mensajería Privada en Tiempo Real
         </p>
-        <p class="text-sky-800 dark:text-sky-300">
+        <p class="text-on-surface-variant dark:text-slate-300">
           El canal de chat directo se habilita automáticamente cuando avanzas a
           un aspirante a la etapa de
           <strong>"En Contacto"</strong> o superior.

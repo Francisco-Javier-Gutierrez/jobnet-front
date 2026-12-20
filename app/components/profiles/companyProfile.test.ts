@@ -3,10 +3,23 @@ import { mount } from "@vue/test-utils";
 import CompanyLists from "./CompanyLists.vue";
 import CompanyAboutSection from "./CompanyAboutSection.vue";
 import CompanyVerificationSection from "./CompanyVerificationSection.vue";
+import CompanyDocumentCard from "./CompanyDocumentCard.vue";
 import type { CompanyProfile, Post, Job } from "~/types";
 
 describe("Visualización Detallada de Perfil de Organización", () => {
-  const MOCK_COMPANY: CompanyProfile = {
+  type MockCompany = CompanyProfile & {
+    documents: Array<{
+      id: string;
+      nombre: string;
+      tipo: string;
+      url: string;
+    }>;
+    documentosVerificacion: NonNullable<
+      CompanyProfile["documentosVerificacion"]
+    >;
+  };
+
+  const MOCK_COMPANY: MockCompany = {
     id: "org-123",
     companyId: "org-123",
     name: "TechSolutions Inc.",
@@ -267,7 +280,7 @@ describe("Visualización Detallada de Perfil de Organización", () => {
       await previewButton.trigger("click");
 
       expect(wrapper.emitted("previewDoc")).toBeTruthy();
-      expect(wrapper.emitted("previewDoc")?.[0][0]).toEqual(
+      expect(wrapper.emitted("previewDoc")?.[0]?.[0]).toEqual(
         MOCK_COMPANY.documents[0],
       );
     });
@@ -299,8 +312,8 @@ describe("Visualización Detallada de Perfil de Organización", () => {
 
       const cards = wrapper.findAll(".job-card-mock");
       expect(cards).toHaveLength(2);
-      expect(cards[0].text()).toContain("Ingeniero Cloud AWS Senior");
-      expect(cards[1].text()).toContain("Desarrollador Full Stack Vue/Node");
+      expect(cards[0]?.text()).toContain("Ingeniero Cloud AWS Senior");
+      expect(cards[1]?.text()).toContain("Desarrollador Full Stack Vue/Node");
     });
 
     it("debe ocultar vacantes para visitantes públicos si la organización se encuentra suspendida", () => {
@@ -390,7 +403,7 @@ describe("Visualización Detallada de Perfil de Organización", () => {
 
       const posts = wrapper.findAll(".post-card-mock");
       expect(posts).toHaveLength(1);
-      expect(posts[0].text()).toContain(
+      expect(posts[0]?.text()).toContain(
         "Orgullosos de abrir 5 nuevas vacantes",
       );
     });
@@ -501,7 +514,7 @@ describe("Visualización Detallada de Perfil de Organización", () => {
       await previewBtn.trigger("click");
 
       expect(wrapper.emitted("previewDoc")).toBeTruthy();
-      expect(wrapper.emitted("previewDoc")?.[0][0]).toEqual(
+      expect(wrapper.emitted("previewDoc")?.[0]?.[0]).toEqual(
         MOCK_COMPANY.documentosVerificacion[0],
       );
     });
@@ -527,6 +540,105 @@ describe("Visualización Detallada de Perfil de Organización", () => {
       expect(wrapper.text()).toContain(
         "aún no ha completado el procedimiento probatorio",
       );
+    });
+  });
+
+  describe("6. Diseño Responsivo y Prevención de Desbordamiento en Perfil de Organización", () => {
+    it("debe renderizar etiquetas de Validación Fiscal y Acreditación Legal en contenedores inline-flex intactos", () => {
+      const multiDocCompany: CompanyProfile = {
+        ...MOCK_COMPANY,
+        website: "https://corporativo-super-largo-ejemplo.tecnologia.com.mx",
+        documentosVerificacion: [
+          {
+            nombre: "Constancia de Situación Fiscal (SAT).pdf",
+            tipo: "Validación Fiscal",
+            url: "https://example.com/docs/csf.pdf",
+          },
+          {
+            nombre: "Acta Constitutiva Notariada.pdf",
+            tipo: "Acreditación Legal",
+            url: "https://example.com/docs/acta.pdf",
+          },
+        ],
+      };
+
+      const wrapper = mount(CompanyVerificationSection, {
+        props: { company: multiDocCompany },
+      });
+
+      const docCards = wrapper.findAllComponents(CompanyDocumentCard);
+      expect(docCards).toHaveLength(2);
+
+      const badgeSpans = docCards.map((card) => card.find("span.inline-flex"));
+      expect(badgeSpans[0]?.text()).toBe("Validación Fiscal");
+      expect(badgeSpans[1]?.text()).toBe("Acreditación Legal");
+
+      for (const badge of badgeSpans) {
+        expect(badge.classes()).toContain("inline-flex");
+        expect(badge.classes()).toContain("max-w-full");
+      }
+
+      expect(wrapper.html()).toContain("break-all");
+    });
+
+    it("debe aplicar min-w-0 y ajuste de línea en la Ficha Institucional y Legal para textos largos", () => {
+      const longDataCompany: CompanyProfile = {
+        ...MOCK_COMPANY,
+        razonSocial:
+          "Corporación Internacional de Ingeniería y Servicios Digitales Especializados S.A.P.I. de C.V.",
+        email: "recursos.humanos.corporativo@empresa-muy-larga-ejemplo.com.mx",
+        website: "https://portal.empresa-muy-larga-ejemplo.com.mx/carreras",
+      };
+
+      const wrapper = mount(CompanyAboutSection, {
+        props: { company: longDataCompany, webLinks: MOCK_WEB_LINKS },
+      });
+
+      const gridCells = wrapper.findAll(".grid > div.min-w-0");
+      expect(gridCells.length).toBeGreaterThanOrEqual(6);
+      expect(wrapper.text()).toContain(longDataCompany.razonSocial as string);
+      expect(wrapper.html()).toContain("break-words");
+      expect(wrapper.html()).toContain("break-all");
+    });
+
+    it("debe permitir ajuste de línea flex-wrap en filtros de guardados dentro de CompanyLists", () => {
+      const wrapper = mount(CompanyLists, {
+        props: {
+          companyTab: "bookmarks",
+          company: MOCK_COMPANY,
+          companyPosts: MOCK_POSTS,
+          companyBookmarkedPosts: MOCK_BOOKMARKS,
+          loadingCompanyPosts: false,
+          currentUserId: "org-123",
+          isOwner: true,
+          webLinks: MOCK_WEB_LINKS,
+        },
+        global: {
+          stubs: {
+            JobCard: true,
+            PostCard: true,
+          },
+        },
+      });
+
+      const tabPanel = wrapper.find("#tabpanel-bookmarks");
+      expect(tabPanel.exists()).toBe(true);
+      expect(tabPanel.html()).toContain("flex-wrap items-center gap-2");
+    });
+
+    it("debe emitir preview desde CompanyDocumentCard tanto en variante emerald como indigo", async () => {
+      const doc = {
+        nombre: "Acta Constitutiva.pdf",
+        tipo: "Acreditación Legal",
+        url: "https://example.com/docs/acta.pdf",
+      };
+
+      const wrapper = mount(CompanyDocumentCard, {
+        props: { doc, variant: "emerald" },
+      });
+
+      await wrapper.find("button").trigger("click");
+      expect(wrapper.emitted("preview")?.[0]).toEqual([doc]);
     });
   });
 });

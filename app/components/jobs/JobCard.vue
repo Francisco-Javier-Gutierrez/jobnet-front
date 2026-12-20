@@ -4,8 +4,8 @@
     :class="[
       'select-none transition-colors duration-200',
       isDetail
-        ? 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm space-y-4'
-        : 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm cursor-pointer hover:shadow-md transition-shadow',
+        ? 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft space-y-4'
+        : 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft cursor-pointer hover:shadow-lift transition-shadow',
     ]"
   >
     <!-- HEADER: Company info & Vacancy status -->
@@ -13,7 +13,7 @@
       <!-- Company Avatar / Logo -->
       <div
         @click.stop="navigateToCompany"
-        class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-primary-container text-white flex items-center justify-center text-sm font-bold shadow-sm flex-shrink-0 cursor-pointer hover:opacity-85 transition active:scale-95 overflow-hidden"
+        class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-sm font-bold shadow-sm flex-shrink-0 cursor-pointer hover:opacity-85 transition active:scale-95 overflow-hidden"
         title="Ver organización"
       >
         <img
@@ -31,7 +31,7 @@
         <div class="flex items-center gap-2 flex-wrap">
           <h3
             @click.stop="handleClick"
-            class="text-sm font-extrabold text-on-background dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-primary dark:hover:text-indigo-400 transition select-text"
+            class="font-display text-sm font-bold text-on-background dark:text-slate-100 truncate cursor-pointer hover:underline hover:text-primary dark:hover:text-primary transition select-text"
             :title="job.title"
           >
             {{ job.title || "Vacante sin título" }}
@@ -49,7 +49,7 @@
         >
           <span
             @click.stop="navigateToCompany"
-            class="font-bold text-primary dark:text-indigo-400 hover:underline cursor-pointer select-text"
+            class="font-bold text-primary dark:text-primary hover:underline cursor-pointer select-text"
           >
             {{ companyName }}
           </span>
@@ -75,7 +75,7 @@
         <div
           v-if="showMenu"
           @click.stop
-          class="absolute right-0 top-8 z-30 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-1 text-xs animate-fade-in"
+          class="absolute right-0 top-8 z-30 w-48 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-1 text-xs animate-fade-in"
         >
           <button
             @click.stop="openReportModal"
@@ -92,7 +92,7 @@
     <div class="px-4 pb-2 flex flex-wrap gap-1.5 text-xs">
       <span
         v-if="job.modalidad || job.type"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-primary/10 text-primary dark:text-indigo-300 border border-primary/20"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-primary/10 text-primary dark:text-primary border border-primary/20"
       >
         <span class="material-symbols-outlined text-[14px]">laptop</span>
         {{ job.modalidad || job.type }}
@@ -157,7 +157,7 @@
     <ReportModal
       :is-open="showReportModal"
       target-type="VACANTE"
-      :target-id="job.id || job.uniqueId"
+      :target-id="job.id || job.uniqueId || ''"
       :target-title="job.title || 'Vacante'"
       @close="showReportModal = false"
     />

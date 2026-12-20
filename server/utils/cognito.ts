@@ -99,10 +99,24 @@ export function translateCognitoError(
   }
 }
 
+export interface CognitoAuthResponse {
+  AuthenticationResult?: {
+    AccessToken?: string;
+    IdToken?: string;
+    RefreshToken?: string;
+  };
+  ChallengeName?: string;
+  Session?: string;
+  UserSub?: string;
+  __type?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
 export async function callCognito(
   target: string,
-  body: Record<string, any>,
-): Promise<any> {
+  body: Record<string, unknown>,
+): Promise<CognitoAuthResponse> {
   const { region } = getCognitoConfig();
 
   const response = await fetch(`https://cognito-idp.${region}.amazonaws.com/`, {
@@ -114,12 +128,12 @@ export async function callCognito(
     body: JSON.stringify(body),
   });
 
-  const data = await response.json();
+  const data = (await response.json()) as CognitoAuthResponse;
 
   if (!response.ok) {
     let errorCode = "CognitoError";
     if (data.__type && data.__type.includes("#")) {
-      errorCode = data.__type.split("#")[1];
+      errorCode = data.__type.split("#")[1] || "CognitoError";
     }
     const translatedMsg = translateCognitoError(errorCode, data.message || "");
     throw createError({

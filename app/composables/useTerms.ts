@@ -1,5 +1,6 @@
 import { ref } from "vue";
 import { useRuntimeConfig, useAuth } from "#imports";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export interface TermsVersionData {
   version: string;
@@ -11,10 +12,24 @@ export interface TermsVersionData {
   changelog?: string[] | string;
 }
 
+interface TermsVersionResponse {
+  version?: string;
+  title?: string;
+  summary?: string;
+  effectiveDate?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+  changelog?: string[] | string;
+}
+
+interface TermsHistoryResponse {
+  history?: TermsVersionData[];
+}
+
 export function useTerms() {
   const config = useRuntimeConfig();
   const apiUrl = config.public.apiUrl;
-  let auth: any = null;
+  let auth: ReturnType<typeof useAuth> | null = null;
   try {
     auth = useAuth();
   } catch {
@@ -22,7 +37,7 @@ export function useTerms() {
   }
 
   const getAuthHeaders = (): Record<string, string> => {
-    const session = auth?.data?.value as any;
+    const session = auth?.data?.value;
     const token = session?.idToken || session?.accessToken;
     const role = session?.user?.tipoUsuario || session?.tipoUsuario || "ADMIN";
     const headers: Record<string, string> = {
@@ -51,9 +66,12 @@ export function useTerms() {
     loading.value = true;
     error.value = null;
     try {
-      const res: any = await $fetch(`${apiUrl}/terms/version`, {
-        method: "GET",
-      });
+      const res = await $fetch<TermsVersionResponse>(
+        `${apiUrl}/terms/version`,
+        {
+          method: "GET",
+        },
+      );
       if (res && res.version) {
         currentTerms.value = {
           version: res.version,
@@ -65,7 +83,7 @@ export function useTerms() {
           changelog: res.changelog,
         };
       }
-    } catch (err: any) {
+    } catch (err) {
       console.warn(
         "No se pudo cargar la versión de términos desde la API, usando versión base:",
         err,
@@ -80,17 +98,19 @@ export function useTerms() {
     loading.value = true;
     error.value = null;
     try {
-      const res: any = await $fetch(`${apiUrl}/admin/terms/history`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-      });
+      const res = await $fetch<TermsHistoryResponse>(
+        `${apiUrl}/admin/terms/history`,
+        {
+          method: "GET",
+          headers: getAuthHeaders(),
+        },
+      );
       if (res && Array.isArray(res.history)) {
         history.value = res.history;
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al consultar histórico de términos:", err);
-      error.value =
-        err?.data?.error || err?.message || "Error al obtener histórico";
+      error.value = extractApiErrorMessage(err, "Error al obtener histórico");
     } finally {
       loading.value = false;
     }
@@ -107,19 +127,21 @@ export function useTerms() {
     updating.value = true;
     error.value = null;
     try {
-      const res: any = await $fetch(`${apiUrl}/admin/terms/update`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: payload,
-      });
+      const res = await $fetch<Record<string, unknown>>(
+        `${apiUrl}/admin/terms/update`,
+        {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: payload,
+        },
+      );
 
       // Refrescar versión actual local
       await fetchCurrentTerms();
       return res;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al actualizar términos:", err);
-      const msg =
-        err?.data?.error || err?.message || "Error al actualizar términos";
+      const msg = extractApiErrorMessage(err, "Error al actualizar términos");
       error.value = msg;
       throw new Error(msg);
     } finally {

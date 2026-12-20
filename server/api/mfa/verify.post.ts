@@ -1,4 +1,5 @@
 import { callCognito } from "../../utils/cognito";
+import { throwBackendProxyError } from "../../utils/proxyError";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -39,12 +40,10 @@ export default defineEventHandler(async (event) => {
       success: true,
       status: verifyResult.Status,
     };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage:
-        error.statusMessage || "Error al verificar y activar MFA en Cognito",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(
+      error,
+      "Error al verificar y activar MFA en Cognito",
+    );
   }
 });

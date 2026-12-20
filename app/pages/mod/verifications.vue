@@ -14,7 +14,7 @@
 
     <!-- Verifications queue -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-sm"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-soft"
     >
       <div
         class="p-6 border-b border-outline-variant/60 flex items-center justify-between bg-surface-container-low/20"
@@ -102,7 +102,7 @@
               <!-- Google Drive / Docs Native Embedded PDF Viewer Iframe -->
               <div
                 v-if="req.docUrl"
-                class="mt-2 w-full max-w-2xl border border-outline-variant/60 rounded-xl overflow-hidden shadow-sm aspect-[4/3] bg-surface"
+                class="mt-2 w-full max-w-2xl border border-outline-variant/60 rounded-xl overflow-hidden shadow-soft aspect-[4/3] bg-surface"
               >
                 <iframe
                   :src="`https://docs.google.com/viewer?url=${encodeURIComponent(req.docUrl)}&embedded=true`"
@@ -128,7 +128,7 @@
               loading-text="Aprobando..."
               spinner-size="xs"
               @click="handleAction(req.companyId, true)"
-              class="bg-secondary hover:bg-[#005236] text-white font-bold text-xs px-4 py-2.5 rounded-lg active:scale-95 duration-100 shadow-sm cursor-pointer"
+              class="bg-secondary hover:bg-[#005236] text-white font-bold text-xs px-4 py-2.5 rounded-lg active:scale-95 duration-100 shadow-soft cursor-pointer"
             />
             <AppActionButton
               type="button"
@@ -160,7 +160,15 @@ useSeoMeta({
     "Bandeja de verificación de documentos tributarios corporativos para moderadores",
 });
 
-const requests = ref<any[]>([]);
+interface VerificationRequest {
+  companyId: string;
+  companyName?: string;
+  taxId?: string;
+  email?: string;
+  docUrl?: string;
+}
+
+const requests = ref<VerificationRequest[]>([]);
 const loading = ref(true);
 const {
   isPending: isVerificationPending,
@@ -170,7 +178,9 @@ const {
 const fetchRequests = async () => {
   loading.value = true;
   try {
-    const data = await apiFetch<any[]>("/moderator/verifications");
+    const data = await apiFetch<VerificationRequest[]>(
+      "/moderator/verifications",
+    );
     requests.value = Array.isArray(data) ? data : [];
   } catch (e) {
     console.error("Error loading verification requests:", e);

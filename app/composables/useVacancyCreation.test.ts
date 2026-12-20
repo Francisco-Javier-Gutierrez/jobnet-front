@@ -240,10 +240,10 @@ describe("Creación de Ofertas de Empleo (Especificación Organizaciones)", () =
 
       // Verify applications remain strictly intact and unchanged
       expect(existingApplications).toHaveLength(2);
-      expect(existingApplications[0].candidateId).toBe("cand-1");
-      expect(existingApplications[0].status).toBe("PENDIENTE");
-      expect(existingApplications[1].candidateId).toBe("cand-2");
-      expect(existingApplications[1].status).toBe("ACEPTADA");
+      expect(existingApplications[0]!.candidateId).toBe("cand-1");
+      expect(existingApplications[0]!.status).toBe("PENDIENTE");
+      expect(existingApplications[1]!.candidateId).toBe("cand-2");
+      expect(existingApplications[1]!.status).toBe("ACEPTADA");
     });
   });
 

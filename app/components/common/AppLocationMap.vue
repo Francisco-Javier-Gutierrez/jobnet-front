@@ -87,7 +87,7 @@
         </div>
       </div>
       <span
-        class="text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2.5 py-1 rounded-full border border-indigo-500/20 flex-shrink-0"
+        class="text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-primary px-2.5 py-1 rounded-full border border-indigo-500/20 flex-shrink-0"
       >
         EdoMex
       </span>
@@ -96,6 +96,8 @@
 </template>
 
 <script setup lang="ts">
+import type * as Leaflet from "leaflet";
+
 useHead({
   link: [
     {
@@ -170,10 +172,10 @@ const detectedLocationName = ref("");
 const geofenceWarning = ref("");
 const isLocating = ref(false);
 
-let map: any = null;
-let marker: any = null;
-let markersLayer: any = null;
-let leafletInstance: any = null;
+let map: Leaflet.Map | null = null;
+let marker: Leaflet.Marker | null = null;
+let markersLayer: Leaflet.LayerGroup | null = null;
+let leafletInstance: typeof import("leaflet") | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
 function renderExtraMarkers() {
@@ -184,7 +186,9 @@ function renderExtraMarkers() {
   }
   if (!props.markers || props.markers.length === 0) return;
 
-  markersLayer = leafletInstance.layerGroup();
+  const leaflet = leafletInstance;
+  const layer = leaflet.layerGroup();
+  markersLayer = layer;
   props.markers.forEach((m) => {
     if (
       typeof m.lat === "number" &&
@@ -192,7 +196,7 @@ function renderExtraMarkers() {
       !isNaN(m.lat) &&
       !isNaN(m.lng)
     ) {
-      const extraMarker = leafletInstance.marker([m.lat, m.lng], {
+      const extraMarker = leaflet.marker([m.lat, m.lng], {
         title: m.title || "",
       });
       if (m.title) {
@@ -207,17 +211,16 @@ function renderExtraMarkers() {
       extraMarker.on("click", () => {
         emit("selectMarker", m);
       });
-      extraMarker.addTo(markersLayer);
+      extraMarker.addTo(layer);
     }
   });
-  markersLayer.addTo(map);
+  layer.addTo(map);
 }
 
 import {
   getNativeLocationName,
   isInsideEdoMex,
   getNearestValidPoint,
-  EDO_MEX_FEATURES,
 } from "~/utils/edoMexGeoJSON";
 
 /**
@@ -283,7 +286,8 @@ onMounted(async () => {
   const L = await import("leaflet");
   leafletInstance = L;
 
-  delete (L.Icon.Default.prototype as any)._getIconUrl;
+  delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
+    ._getIconUrl;
   L.Icon.Default.mergeOptions({
     iconRetinaUrl:
       "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -317,17 +321,18 @@ onMounted(async () => {
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
-  marker = L.marker([currentLat.value, currentLng.value], {
+  const createdMarker = L.marker([currentLat.value, currentLng.value], {
     draggable: props.draggable,
   }).addTo(map);
+  marker = createdMarker;
 
   if (props.draggable) {
-    marker.on("dragend", () => {
-      const pos = marker.getLatLng();
+    createdMarker.on("dragend", () => {
+      const pos = createdMarker.getLatLng();
       updateCoordinates(Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6)));
     });
 
-    map.on("click", (e: any) => {
+    map.on("click", (e: Leaflet.LeafletMouseEvent) => {
       updateCoordinates(
         Number(e.latlng.lat.toFixed(6)),
         Number(e.latlng.lng.toFixed(6)),
@@ -363,7 +368,7 @@ onUnmounted(() => {
   }
   if (map) {
     map.remove();
-    map = null as any;
+    map = null;
   }
 });
 

@@ -45,7 +45,7 @@
 
     <!-- Chat Workspace Container -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-sm overflow-hidden flex flex-col lg:flex-row h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] w-full"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-soft overflow-hidden flex flex-col lg:flex-row h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] w-full"
     >
       <!-- Left Sidebar: Tickets Queue (360px) -->
       <div
@@ -205,7 +205,7 @@
                   :class="
                     ticket.userRole === 'CANDIDATO'
                       ? 'bg-tertiary/20 text-tertiary'
-                      : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                      : 'bg-indigo-100 text-indigo-700 dark:bg-primary/15 dark:text-primary'
                   "
                 >
                   {{ ticket.userRole }}
@@ -242,6 +242,15 @@
                 >
                   Sin Asignar
                 </span>
+                <span
+                  v-if="ticket.chatBlocked"
+                  class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 inline-flex items-center gap-0.5"
+                >
+                  <span class="material-symbols-outlined text-[10px]"
+                    >lock</span
+                  >
+                  Bloqueado
+                </span>
               </div>
 
               <p
@@ -262,7 +271,7 @@
         <template v-if="activeTicket">
           <!-- Chat Header -->
           <div
-            class="p-3 sm:p-4 border-b border-outline-variant/60 bg-surface-container-lowest dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shadow-sm flex-shrink-0"
+            class="p-3 sm:p-4 border-b border-outline-variant/60 bg-surface-container-lowest dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shadow-soft flex-shrink-0"
           >
             <!-- User Info -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -294,7 +303,7 @@
                     :class="
                       activeTicket.userRole === 'CANDIDATO'
                         ? 'bg-tertiary/20 text-tertiary'
-                        : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        : 'bg-indigo-100 text-indigo-700 dark:bg-primary/15 dark:text-primary'
                     "
                   >
                     {{ activeTicket.userRole }}
@@ -320,25 +329,22 @@
             </div>
 
             <!-- Moderator Actions Bar -->
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <!-- If unassigned: Claim Button -->
               <AppActionButton
-                v-if="
-                  !activeTicket.assignedModeratorId &&
-                  activeTicket.status !== 'RESUELTO'
-                "
+                v-if="!activeTicket.assignedModeratorId && !isTicketClosed"
                 @click="handleClaim('CLAIM')"
                 :loading="isProcessingAction"
                 icon="touch_app"
                 icon-class="text-[16px]"
                 spinner-size="xs"
                 label="Tomar Caso"
-                class="px-3 py-1.5 bg-primary hover:bg-primary-container text-white text-xs font-bold rounded-xl shadow-sm"
+                class="px-3 py-1.5 bg-primary hover:bg-primary-container text-white text-xs font-bold rounded-xl shadow-soft"
               />
 
               <!-- If assigned to ME: Release Button -->
               <AppActionButton
-                v-if="isAssignedToMe && activeTicket.status !== 'RESUELTO'"
+                v-if="isAssignedToMe && !isTicketClosed"
                 @click="handleClaim('RELEASE')"
                 :loading="isProcessingAction"
                 icon="undo"
@@ -349,15 +355,48 @@
                 title="Liberar a la cola de otros moderadores"
               />
 
+              <!-- Block / Unblock Chat Button -->
+              <button
+                v-if="
+                  !isTicketClosed &&
+                  !activeTicket.chatBlocked &&
+                  (isAssignedToMe || !activeTicket.assignedModeratorId)
+                "
+                type="button"
+                @click="openBlockModal"
+                :disabled="isProcessingAction"
+                class="px-3 py-1.5 border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-soft disabled:opacity-50"
+                title="Bloquear el envío de mensajes en este chat (solo lectura)"
+              >
+                <span class="material-symbols-outlined text-[16px]">block</span>
+                Bloquear Chat
+              </button>
+
+              <AppActionButton
+                v-else-if="
+                  !isTicketClosed &&
+                  activeTicket.chatBlocked &&
+                  (isAssignedToMe || !activeTicket.assignedModeratorId)
+                "
+                @click="confirmUnblockChat"
+                :loading="isProcessingAction"
+                icon="lock_open"
+                icon-class="text-[16px]"
+                spinner-size="xs"
+                label="Desbloquear Chat"
+                class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-soft"
+                title="Habilitar nuevamente las respuestas en este ticket"
+              />
+
               <!-- Resolve Button -->
               <button
                 v-if="
-                  activeTicket.status !== 'RESUELTO' &&
+                  !isTicketClosed &&
                   (isAssignedToMe || !activeTicket.assignedModeratorId)
                 "
                 @click="showResolvePrompt = true"
                 :disabled="isProcessingAction"
-                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-soft disabled:opacity-50"
               >
                 <span class="material-symbols-outlined text-[16px]"
                   >check_circle</span
@@ -367,13 +406,17 @@
 
               <!-- Resolved Badge if closed -->
               <span
-                v-if="activeTicket.status === 'RESUELTO'"
+                v-if="isTicketClosed"
                 class="px-3 py-1 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold rounded-xl border border-emerald-500/20 flex items-center gap-1"
               >
                 <span class="material-symbols-outlined text-[16px]"
                   >done_all</span
                 >
-                Caso Resuelto
+                {{
+                  activeTicket.status === "RESUELTO"
+                    ? "Caso Resuelto"
+                    : "Caso Cerrado"
+                }}
               </span>
             </div>
           </div>
@@ -381,13 +424,14 @@
           <!-- Concurrency Alert Banner -->
           <div
             v-if="isAssignedToOther"
-            class="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between"
+            class="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2"
           >
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-amber-600 text-lg"
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                class="material-symbols-outlined text-amber-600 text-lg shrink-0"
                 >lock</span
               >
-              <span>
+              <span class="min-w-0 break-words">
                 <strong>Caso bloqueado:</strong> Este ticket está siendo
                 atendido en exclusiva por
                 <strong>{{ activeTicket.assignedModeratorName }}</strong
@@ -395,25 +439,48 @@
               </span>
             </div>
             <span
-              class="text-[10px] uppercase font-bold tracking-wider text-amber-700 dark:text-amber-400"
+              class="text-[10px] uppercase font-bold tracking-wider text-amber-700 dark:text-amber-400 shrink-0"
             >
               Solo lectura
             </span>
           </div>
 
           <div
-            v-else-if="
-              !activeTicket.assignedModeratorId &&
-              activeTicket.status !== 'RESUELTO'
-            "
+            v-else-if="!activeTicket.assignedModeratorId && !isTicketClosed"
             class="bg-sky-500/10 border-b border-sky-500/20 px-4 py-2 text-xs text-sky-800 dark:text-sky-300 flex items-center gap-2"
           >
-            <span class="material-symbols-outlined text-sky-600 text-base"
+            <span
+              class="material-symbols-outlined text-sky-600 text-base shrink-0"
               >info</span
             >
             <span>
               Ticket sin asignar. Al enviar una respuesta o pulsar
               <strong>"Tomar Caso"</strong>, se te auto-asignará en exclusiva.
+            </span>
+          </div>
+
+          <!-- Explicit Chat Block Banner -->
+          <div
+            v-if="isChatBlockedByMod"
+            class="bg-rose-500/10 border-b border-rose-500/30 px-4 py-2.5 text-xs text-rose-800 dark:text-rose-300 flex items-center justify-between gap-2"
+          >
+            <div class="flex items-start sm:items-center gap-2 min-w-0">
+              <span
+                class="material-symbols-outlined text-rose-600 text-lg shrink-0"
+                >block</span
+              >
+              <span class="min-w-0 break-words">
+                <strong>Chat bloqueado por moderación:</strong> El envío de
+                mensajes está suspendido para ambas partes.
+                <template v-if="activeTicket.blockedReason">
+                  Motivo: {{ activeTicket.blockedReason }}
+                </template>
+              </span>
+            </div>
+            <span
+              class="text-[10px] uppercase font-bold tracking-wider text-rose-700 dark:text-rose-400 shrink-0"
+            >
+              Solo lectura
             </span>
           </div>
 
@@ -424,7 +491,7 @@
           >
             <!-- Original Report Context Box -->
             <div
-              class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-xl p-4 max-w-xl mx-auto shadow-sm"
+              class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-xl p-4 max-w-xl mx-auto shadow-soft"
             >
               <div
                 class="flex items-center gap-2 mb-1.5 text-primary font-bold text-xs"
@@ -531,7 +598,7 @@
                 </div>
 
                 <div
-                  class="max-w-[75%] rounded-2xl px-4 py-2.5 text-xs shadow-sm whitespace-pre-wrap"
+                  class="max-w-[75%] rounded-2xl px-4 py-2.5 text-xs shadow-soft whitespace-pre-wrap"
                   :class="
                     isModeratorMessage(msg)
                       ? 'bg-primary text-white rounded-tr-none'
@@ -592,8 +659,30 @@
             </template>
           </div>
 
+          <!-- Read-only lock banner when ticket is closed or blocked -->
+          <div
+            v-if="isChatLocked"
+            class="p-4 border-t border-outline-variant/60 bg-surface-container-lowest dark:bg-slate-900 flex items-center justify-center text-center flex-shrink-0"
+          >
+            <p
+              class="text-xs text-on-surface-variant dark:text-slate-300 font-medium flex items-center gap-2"
+            >
+              <span class="material-symbols-outlined text-sm text-amber-600"
+                >lock</span
+              >
+              <span>
+                {{
+                  activeTicket.chatBlocked
+                    ? "Conversación bloqueada (solo lectura). Usa «Desbloquear Chat» para reabrir las respuestas."
+                    : "Este chat es de solo lectura porque el ticket ha concluido."
+                }}
+              </span>
+            </p>
+          </div>
+
           <!-- Message Input Bar (Disabled if concurrency locked) -->
           <div
+            v-else
             class="bg-surface-container-lowest dark:bg-slate-900 border-t border-outline-variant/60 flex flex-col flex-shrink-0 sticky bottom-0 z-10"
           >
             <!-- Staged File Pre-send Preview Bar -->
@@ -713,7 +802,7 @@
                     isSending ||
                     isUploading
                   "
-                  class="bg-primary hover:bg-primary-container text-white disabled:opacity-50 font-bold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm flex-shrink-0 cursor-pointer"
+                  class="bg-primary hover:bg-primary-container text-white disabled:opacity-50 font-bold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95 shadow-soft flex-shrink-0 cursor-pointer"
                 >
                   <span
                     v-if="isSending || isUploading"
@@ -755,6 +844,54 @@
       </div>
     </div>
 
+    <!-- Block Chat Modal / Dialog -->
+    <AppModal
+      v-model="showBlockPrompt"
+      title="Bloquear Chat del Ticket"
+      icon="block"
+      icon-bg-class="bg-rose-500/10 text-rose-600"
+      max-width="md"
+    >
+      <div class="p-5 space-y-4 text-xs">
+        <p class="text-on-surface-variant dark:text-slate-300">
+          Al bloquear la conversación, ni el usuario ni moderación podrán enviar
+          nuevos mensajes hasta que un moderador la desbloquee (modo solo
+          lectura).
+        </p>
+        <textarea
+          v-model="blockReasonText"
+          rows="3"
+          placeholder="Motivo opcional del bloqueo (ej: Lenguaje inapropiado o caso en espera de auditoría interna)..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/60 bg-surface dark:bg-slate-800 text-on-background dark:text-slate-100 text-xs focus:outline-none focus:border-primary"
+        ></textarea>
+
+        <div
+          class="flex justify-end gap-3 pt-3 border-t border-outline-variant/40"
+        >
+          <button
+            type="button"
+            @click="showBlockPrompt = false"
+            class="px-4 py-2 rounded-xl border border-outline-variant text-xs font-semibold hover:bg-surface-container-low transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            @click="confirmBlockChat"
+            :disabled="isProcessingAction"
+            class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-soft disabled:opacity-50"
+          >
+            <span
+              v-if="isProcessingAction"
+              class="material-symbols-outlined text-sm animate-spin"
+              >progress_activity</span
+            >
+            Confirmar Bloqueo
+          </button>
+        </div>
+      </div>
+    </AppModal>
+
     <!-- Resolve Modal / Dialog -->
     <AppModal
       v-model="showResolvePrompt"
@@ -789,7 +926,7 @@
             type="button"
             @click="confirmResolve"
             :disabled="isProcessingAction"
-            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-soft disabled:opacity-50"
           >
             <span
               v-if="isProcessingAction"
@@ -833,6 +970,9 @@ const {
   userId,
   isAssignedToMe,
   isAssignedToOther,
+  isTicketClosed,
+  isChatLocked,
+  isChatBlockedByMod,
   wsConnected,
   connectWebSocket,
   closeWebSocket,
@@ -840,6 +980,7 @@ const {
   selectTicket,
   sendMessage,
   claimTicket,
+  toggleTicketBlock,
   resolveTicket,
 } = useSupportTickets();
 
@@ -862,6 +1003,7 @@ const triggerFileInput = () => {
 };
 
 const handleFileSelect = (e: Event) => {
+  if (isChatLocked.value) return;
   const target = e.target as HTMLInputElement;
   const file = target.files?.[0];
   if (!file) return;
@@ -894,7 +1036,7 @@ const removeStagedAttachment = () => {
   if (fileInputRef.value) fileInputRef.value.value = "";
 };
 
-const isImgAttachment = (att: any) => {
+const isImgAttachment = (att: TicketAttachment) => {
   if (!att?.url) return false;
   return (
     att.type === "image" ||
@@ -908,9 +1050,11 @@ const activeFilter = ref("ALL");
 const newMessageText = ref("");
 const showResolvePrompt = ref(false);
 const resolutionNotesText = ref("");
+const showBlockPrompt = ref(false);
+const blockReasonText = ref("");
 const chatContainer = ref<HTMLDivElement | null>(null);
 
-let pollInterval: any = null;
+let pollInterval: ReturnType<typeof setInterval> | null = null;
 
 const filterOptions = [
   { label: "Todos", value: "ALL" },
@@ -925,6 +1069,10 @@ const filteredTickets = computed(() => {
 
   if (activeFilter.value === "MINE") {
     list = list.filter((t) => t.assignedModeratorId === userId.value);
+  } else if (activeFilter.value === "EN_PROCESO") {
+    list = list.filter(
+      (t) => t.status === "EN_PROCESO" || t.status === "EN_ATENCION",
+    );
   } else if (activeFilter.value !== "ALL") {
     list = list.filter((t) => t.status === activeFilter.value);
   }
@@ -940,9 +1088,11 @@ const filteredTickets = computed(() => {
   );
 });
 
-const ticketAttachments = computed(() => {
+const ticketAttachments = computed<TicketAttachment[]>(() => {
   if (!activeTicket.value) return [];
-  const meta: any = activeTicket.value;
+  const meta = activeTicket.value as SupportTicket & {
+    attachments?: TicketAttachment[];
+  };
   return meta.attachments || [];
 });
 
@@ -962,6 +1112,7 @@ const handleSelectTicket = async (ticket: SupportTicket) => {
 const handleSendMessage = async () => {
   if (
     !activeTicket.value ||
+    isChatLocked.value ||
     (!newMessageText.value.trim() && !stagedAttachment.value) ||
     isSending.value ||
     isUploading.value
@@ -988,7 +1139,7 @@ const handleSendMessage = async () => {
           },
         ];
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al subir archivo adjunto de soporte:", err);
       showError("Error de subida", "No se pudo subir el archivo adjunto.");
       return;
@@ -1007,6 +1158,31 @@ const handleClaim = async (action: "CLAIM" | "RELEASE") => {
   if (!activeTicket.value) return;
   const ticketId = activeTicket.value.id || activeTicket.value.ticketId;
   await claimTicket(ticketId, action);
+};
+
+const openBlockModal = () => {
+  blockReasonText.value = "";
+  showBlockPrompt.value = true;
+};
+
+const confirmBlockChat = async () => {
+  if (!activeTicket.value) return;
+  const ticketId = activeTicket.value.id || activeTicket.value.ticketId;
+  const success = await toggleTicketBlock(
+    ticketId,
+    true,
+    blockReasonText.value,
+  );
+  if (success) {
+    showBlockPrompt.value = false;
+    blockReasonText.value = "";
+  }
+};
+
+const confirmUnblockChat = async () => {
+  if (!activeTicket.value) return;
+  const ticketId = activeTicket.value.id || activeTicket.value.ticketId;
+  await toggleTicketBlock(ticketId, false);
 };
 
 const confirmResolve = async () => {
@@ -1092,7 +1268,6 @@ const isPolling = ref(false);
 const manualRefresh = async () => {
   await fetchAllTickets(undefined, false);
   if (activeTicket.value) {
-    const id = activeTicket.value.id || activeTicket.value.ticketId;
     await selectTicket(activeTicket.value, false);
   }
 };
@@ -1133,9 +1308,12 @@ watch(
 onMounted(async () => {
   connectWebSocket();
 
-  const loaded = await fetchAllTickets(undefined, false);
+  const loaded = (await fetchAllTickets(
+    undefined,
+    false,
+  )) as unknown as SupportTicket[];
   if (loaded && loaded.length > 0) {
-    await selectTicket(loaded[0], false);
+    await selectTicket(loaded[0]!, false);
     scrollToBottom();
   }
 

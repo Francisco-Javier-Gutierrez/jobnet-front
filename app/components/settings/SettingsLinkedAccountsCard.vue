@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-soft"
   >
     <div class="flex items-center gap-3 mb-4">
       <div
@@ -24,7 +24,7 @@
     >
       <div class="flex items-center gap-3">
         <div
-          class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-outline-variant/60 dark:border-slate-700 flex items-center justify-center flex-shrink-0 shadow-sm"
+          class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-outline-variant/60 dark:border-slate-700 flex items-center justify-center flex-shrink-0 shadow-soft"
         >
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -83,7 +83,7 @@
           type="button"
           @click="handleLinkGoogle"
           :disabled="linking"
-          class="px-4 py-2 bg-primary hover:bg-primary-container text-white font-medium text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-50"
+          class="px-4 py-2 bg-primary hover:bg-primary-container text-white font-medium text-xs rounded-xl transition flex items-center gap-1.5 shadow-soft active:scale-95 disabled:opacity-50"
         >
           <span
             v-if="linking"
@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   isFederated: boolean;
   userEmail?: string;
 }>();

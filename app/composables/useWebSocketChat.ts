@@ -2,7 +2,7 @@ import { WebSocketClient, type WebSocketStatus } from "~/utils/wsClient";
 
 export interface UseWebSocketChatOptions {
   url: string;
-  onMessageReceived: (payload: any) => void;
+  onMessageReceived: (payload: Record<string, unknown>) => void;
   onStatusChange?: (status: WebSocketStatus) => void;
   reconnect?: boolean;
 }
@@ -41,7 +41,7 @@ export const useWebSocketChat = () => {
     wsStatus.value = "disconnected";
   };
 
-  const sendWsMessage = (payload: any): boolean => {
+  const sendWsMessage = (payload: Record<string, unknown>): boolean => {
     if (wsClient.value && wsStatus.value === "connected") {
       return wsClient.value.send(payload);
     }

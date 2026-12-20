@@ -1,3 +1,4 @@
+import { throwBackendProxyError } from "../../utils/proxyError";
 import {
   getCognitoConfig,
   calculateSecretHash,
@@ -18,7 +19,7 @@ export default defineEventHandler(async (event) => {
 
   const { clientId, clientSecret } = getCognitoConfig();
 
-  const resetParams: Record<string, any> = {
+  const resetParams: Record<string, unknown> = {
     ClientId: clientId,
     Username: email,
     ConfirmationCode: code,
@@ -35,12 +36,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       message: "Contraseña restablecida con éxito",
     };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage:
-        error.statusMessage || "Error al restablecer la contraseña",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error al restablecer la contraseña");
   }
 });

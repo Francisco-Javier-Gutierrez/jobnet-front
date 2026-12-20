@@ -2,6 +2,7 @@ import { ref, computed } from "vue";
 import { useAuth, useRuntimeConfig } from "#imports";
 import { apiFetch } from "~/composables/useApiClient";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { extractApiErrorMessage, getApiErrorStatus } from "~/utils/apiError";
 import { WebSocketClient, type WebSocketStatus } from "~/utils/wsClient";
 import type {
   SupportTicket,
@@ -10,9 +11,47 @@ import type {
   TicketAttachment,
 } from "~/types/support";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function asNullableString(value: unknown): string | null | undefined {
+  if (value === null || value === undefined) return value;
+  return typeof value === "string" ? value : String(value);
+}
+
+export const CLOSED_SUPPORT_STATUSES = [
+  "RESUELTO",
+  "CERRADO",
+  "RECHAZADO",
+  "APROBADO",
+  "BLOQUEADO",
+] as const;
+
+export function isSupportTicketClosed(
+  ticket?: Partial<SupportTicket> | null,
+): boolean {
+  if (!ticket) return false;
+  const normalized = String(ticket.status || "")
+    .trim()
+    .toUpperCase();
+  return (CLOSED_SUPPORT_STATUSES as readonly string[]).includes(normalized);
+}
+
+export function isSupportTicketLocked(
+  ticket?: Partial<SupportTicket> | null,
+): boolean {
+  if (!ticket) return false;
+  return Boolean(ticket.chatBlocked || isSupportTicketClosed(ticket));
+}
+
 export function useSupportTickets() {
   const { data: session } = useAuth();
-  const { showSuccess, showError, showInfo } = useAppFeedback();
+  const { showSuccess, showError } = useAppFeedback();
   const config = useRuntimeConfig();
 
   const tickets = ref<SupportTicket[]>([]);
@@ -31,12 +70,12 @@ export function useSupportTickets() {
   let wsClient: WebSocketClient | null = null;
 
   const userId = computed(() => {
-    const s = session.value as any;
+    const s = session.value;
     return s?.user?.id || s?.user?.uuid || s?.user?.sub || "";
   });
 
   const userName = computed(() => {
-    const s = session.value as any;
+    const s = session.value;
     return (
       s?.user?.name ||
       s?.user?.nombre ||
@@ -46,7 +85,7 @@ export function useSupportTickets() {
   });
 
   const userRole = computed(() => {
-    const s = session.value as any;
+    const s = session.value;
     const r = (s?.user?.tipoUsuario || s?.user?.role || "").toUpperCase();
     return r === "MODERATOR" ? "MODERADOR" : r;
   });
@@ -71,19 +110,40 @@ export function useSupportTickets() {
     return activeTicket.value?.assignedModeratorName || null;
   });
 
+  const isTicketClosed = computed(() =>
+    isSupportTicketClosed(activeTicket.value),
+  );
+
+  const isChatLocked = computed(() =>
+    isSupportTicketLocked(activeTicket.value),
+  );
+
+  const isChatBlockedByMod = computed(() =>
+    Boolean(activeTicket.value?.chatBlocked && !isTicketClosed.value),
+  );
+
   /**
    * Fetch tickets created by the active user (Candidato / Organización)
    */
-  const fetchMyTickets = async (silent = false) => {
+  const fetchMyTickets = async (silent = false): Promise<SupportTicket[]> => {
     if (!silent) isLoadingTickets.value = true;
     try {
-      const res = await apiFetch<any>("/support/my-tickets");
-      const list = Array.isArray(res) ? res : res?.tickets || [];
+      const res = await apiFetch<
+        SupportTicket[] | { tickets?: SupportTicket[] }
+      >("/support/my-tickets");
+      const list: SupportTicket[] = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.tickets)
+          ? res.tickets
+          : [];
       tickets.value = list;
       return list;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al obtener tickets de soporte:", err);
-      showError(err?.data?.error || "Error al cargar tus reportes de soporte.");
+      showError(
+        "Error de soporte",
+        extractApiErrorMessage(err, "Error al cargar tus reportes de soporte."),
+      );
       return [];
     } finally {
       if (!silent) isLoadingTickets.value = false;
@@ -93,21 +153,34 @@ export function useSupportTickets() {
   /**
    * Fetch all tickets for moderators and admins
    */
-  const fetchAllTickets = async (statusFilter?: string, silent = false) => {
+  const fetchAllTickets = async (
+    statusFilter?: string,
+    silent = false,
+  ): Promise<SupportTicket[]> => {
     if (!silent) isLoadingTickets.value = true;
     try {
       const query =
         statusFilter && statusFilter !== "ALL" && statusFilter !== "MINE"
           ? `?status=${encodeURIComponent(statusFilter)}`
           : "";
-      const res = await apiFetch<any>(`/support/tickets${query}`);
-      const list = Array.isArray(res) ? res : res?.tickets || [];
+      const res = await apiFetch<
+        SupportTicket[] | { tickets?: SupportTicket[] }
+      >(`/support/tickets${query}`);
+      const list: SupportTicket[] = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.tickets)
+          ? res.tickets
+          : [];
       tickets.value = list;
       return list;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al obtener cola de tickets:", err);
       showError(
-        err?.data?.error || "Error al cargar la cola de moderación de tickets.",
+        "Error de soporte",
+        extractApiErrorMessage(
+          err,
+          "Error al cargar la cola de moderación de tickets.",
+        ),
       );
       return [];
     } finally {
@@ -121,29 +194,43 @@ export function useSupportTickets() {
   const fetchTicketMessages = async (ticketId: string, silent = false) => {
     if (!silent) isLoadingMessages.value = true;
     try {
-      const res = await apiFetch<any>(`/support/tickets/${ticketId}/messages`);
-      const rawMsgs = res?.messages || (Array.isArray(res) ? res : []);
-      const msgs = rawMsgs.map((m: any) => ({
-        ...m,
-        text: m.text || m.message || "",
-        message: m.message || m.text || "",
-      }));
+      const res = await apiFetch<
+        { messages?: unknown; ticket?: SupportTicket } | SupportTicketMessage[]
+      >(`/support/tickets/${ticketId}/messages`);
+      const rawMsgs: unknown = Array.isArray(res) ? res : res?.messages;
+      const rawList = Array.isArray(rawMsgs) ? rawMsgs : [];
+      const msgs: SupportTicketMessage[] = rawList.map((entry) => {
+        const m = isRecord(entry) ? entry : {};
+        return {
+          ...m,
+          text: asString(m.text) || extractApiErrorMessage(m, ""),
+          message: asString(m.message) || asString(m.text) || "",
+        } as unknown as SupportTicketMessage;
+      });
       messages.value = msgs;
-      if (res?.ticket) {
+      const latestTicket = !Array.isArray(res) ? res?.ticket : undefined;
+      if (latestTicket) {
         // Sync active ticket with latest metadata (assignment, status)
-        activeTicket.value = res.ticket;
+        activeTicket.value = latestTicket;
         const idx = tickets.value.findIndex(
           (t) => (t.id || t.ticketId) === ticketId,
         );
         if (idx !== -1) {
-          tickets.value[idx] = { ...tickets.value[idx], ...res.ticket };
+          const currentTicket = tickets.value[idx];
+          if (currentTicket) {
+            tickets.value[idx] = { ...currentTicket, ...latestTicket };
+          }
         }
       }
       return messages.value;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al cargar mensajes del ticket:", err);
       showError(
-        err?.data?.error || "No se pudieron cargar los mensajes del ticket.",
+        "Error al cargar",
+        extractApiErrorMessage(
+          err,
+          "No se pudieron cargar los mensajes del ticket.",
+        ),
       );
       return [];
     } finally {
@@ -185,18 +272,55 @@ export function useSupportTickets() {
         const ticketId = res.ticket.id || res.ticket.ticketId;
         await fetchTicketMessages(ticketId, true);
         showSuccess(
+          "Reporte Enviado",
           "Reporte de problema enviado. Un moderador atenderá tu caso pronto.",
         );
         return res.ticket;
       }
       return null;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al crear reporte de soporte:", err);
-      showError(err?.data?.error || "Error al enviar el reporte de problema.");
+      showError(
+        "Error al enviar",
+        extractApiErrorMessage(err, "Error al enviar el reporte de problema."),
+      );
       return null;
     } finally {
       isCreatingTicket.value = false;
     }
+  };
+
+  const appendMessageSafe = (rawMsg: Partial<SupportTicketMessage>) => {
+    const rawRecord = rawMsg as unknown as Record<string, unknown>;
+    const normalizedMsg: SupportTicketMessage = {
+      ...rawMsg,
+      text: rawMsg.text || asString(rawRecord.message) || "",
+      message: asString(rawRecord.message) || rawMsg.text || "",
+    } as unknown as SupportTicketMessage;
+
+    const isDuplicate = messages.value.some(
+      (m) =>
+        (m.messageId &&
+          normalizedMsg.messageId &&
+          m.messageId === normalizedMsg.messageId) ||
+        (m.createdAt &&
+          normalizedMsg.createdAt &&
+          m.createdAt === normalizedMsg.createdAt &&
+          m.senderId === normalizedMsg.senderId) ||
+        (m.senderId &&
+          normalizedMsg.senderId &&
+          m.senderId === normalizedMsg.senderId &&
+          (m.message || m.text) ===
+            (normalizedMsg.message || normalizedMsg.text) &&
+          Math.abs(
+            new Date(m.createdAt || 0).getTime() -
+              new Date(normalizedMsg.createdAt || 0).getTime(),
+          ) < 3000),
+    );
+    if (!isDuplicate) {
+      messages.value = [...messages.value, normalizedMsg];
+    }
+    return normalizedMsg;
   };
 
   /**
@@ -210,9 +334,18 @@ export function useSupportTickets() {
     if (!text.trim() && (!attachments || attachments.length === 0))
       return false;
 
+    if (isSupportTicketLocked(activeTicket.value)) {
+      const lockMsg = activeTicket.value?.chatBlocked
+        ? "Esta conversación ha sido bloqueada por moderación y es de solo lectura."
+        : "Este ticket ya fue resuelto/cerrado y es de solo lectura.";
+      showError("Chat en Solo Lectura", lockMsg);
+      return false;
+    }
+
     // Concurrency check for moderators
     if (isModerator.value && isAssignedToOther.value) {
       showError(
+        "Caso Bloqueado",
         `Este caso está asignado a ${assignedModeratorName.value || "otro moderador"}. No puedes responder concurrentemente.`,
       );
       return false;
@@ -235,38 +368,20 @@ export function useSupportTickets() {
         },
       });
 
-      const sentMsg =
-        res?.msg || (typeof res?.message === "object" ? res.message : null);
+      const resMessage = res?.message;
+      const sentMsg: SupportTicketMessage | null =
+        res?.msg ||
+        (typeof resMessage === "object" && resMessage !== null
+          ? (resMessage as SupportTicketMessage)
+          : null);
 
       if (sentMsg) {
-        const normalizedMsg: SupportTicketMessage = {
+        const sentRecord = sentMsg as unknown as Record<string, unknown>;
+        const normalizedMsg = appendMessageSafe({
           ...sentMsg,
-          text: sentMsg.text || (sentMsg as any).message || text.trim(),
-          message: (sentMsg as any).message || sentMsg.text || text.trim(),
-        } as SupportTicketMessage;
-
-        const isDuplicate = messages.value.some(
-          (m) =>
-            (m.messageId &&
-              normalizedMsg.messageId &&
-              m.messageId === normalizedMsg.messageId) ||
-            (m.createdAt &&
-              normalizedMsg.createdAt &&
-              m.createdAt === normalizedMsg.createdAt &&
-              m.senderId === normalizedMsg.senderId) ||
-            (m.senderId &&
-              normalizedMsg.senderId &&
-              m.senderId === normalizedMsg.senderId &&
-              (m.message || m.text) ===
-                (normalizedMsg.message || normalizedMsg.text) &&
-              Math.abs(
-                new Date(m.createdAt || 0).getTime() -
-                  new Date(normalizedMsg.createdAt || 0).getTime(),
-              ) < 3000),
-        );
-        if (!isDuplicate) {
-          messages.value = [...messages.value, normalizedMsg];
-        }
+          text: sentMsg.text || asString(sentRecord.message) || text.trim(),
+          message: asString(sentRecord.message) || sentMsg.text || text.trim(),
+        });
 
         // Update activeTicket auto-assignment if newly assigned
         if (activeTicket.value) {
@@ -286,16 +401,120 @@ export function useSupportTickets() {
           (t) => (t.id || t.ticketId) === ticketId,
         );
         if (idx !== -1 && activeTicket.value) {
-          tickets.value[idx] = { ...tickets.value[idx], ...activeTicket.value };
+          const currentTicket = tickets.value[idx];
+          if (currentTicket) {
+            tickets.value[idx] = {
+              ...currentTicket,
+              ...activeTicket.value,
+            };
+          }
         }
       }
       return true;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al enviar mensaje:", err);
-      showError(err?.data?.error || "No se pudo enviar el mensaje.");
+      const errMsg = extractApiErrorMessage(
+        err,
+        "No se pudo enviar el mensaje.",
+      );
+      if (getApiErrorStatus(err) === 403) {
+        await fetchTicketMessages(ticketId, true);
+      }
+      showError("No se pudo enviar", errMsg);
       return false;
     } finally {
       isSending.value = false;
+    }
+  };
+
+  /**
+   * Blocks or unblocks sending new messages in a support ticket conversation (read-only lock)
+   */
+  const toggleTicketBlock = async (
+    ticketId: string,
+    blocked: boolean,
+    reason?: string,
+  ): Promise<boolean> => {
+    if (isModerator.value && isAssignedToOther.value) {
+      showError(
+        "Caso Bloqueado",
+        `Solo ${assignedModeratorName.value || "el moderador asignado"} o un Administrador puede modificar el bloqueo de este chat.`,
+      );
+      return false;
+    }
+
+    isProcessingAction.value = true;
+    try {
+      const cleanReason = typeof reason === "string" ? reason.trim() : "";
+      const res = await apiFetch<{
+        ticketId: string;
+        chatBlocked: boolean;
+        blockedReason?: string | null;
+        systemMessage?: SupportTicketMessage;
+      }>(`/support/tickets/${ticketId}/block`, {
+        method: "POST",
+        body: {
+          blocked,
+          reason: cleanReason || undefined,
+          moderatorName: userName.value,
+        },
+      });
+
+      const nextBlocked =
+        res?.chatBlocked !== undefined ? Boolean(res.chatBlocked) : blocked;
+      const nextReason =
+        res?.blockedReason !== undefined
+          ? res.blockedReason
+          : nextBlocked
+            ? cleanReason || null
+            : null;
+
+      if (
+        activeTicket.value &&
+        (activeTicket.value.id === ticketId ||
+          activeTicket.value.ticketId === ticketId)
+      ) {
+        activeTicket.value.chatBlocked = nextBlocked;
+        activeTicket.value.blockedReason = nextReason;
+        if (res?.systemMessage) {
+          activeTicket.value.lastMessage =
+            res.systemMessage.text || res.systemMessage.message;
+        }
+      }
+
+      if (res?.systemMessage) {
+        appendMessageSafe(res.systemMessage);
+      }
+
+      const idx = tickets.value.findIndex(
+        (t) => (t.id || t.ticketId) === ticketId,
+      );
+      if (idx !== -1 && activeTicket.value) {
+        const currentTicket = tickets.value[idx];
+        if (currentTicket) {
+          tickets.value[idx] = { ...currentTicket, ...activeTicket.value };
+        }
+      }
+
+      showSuccess(
+        nextBlocked ? "Chat Bloqueado" : "Chat Desbloqueado",
+        nextBlocked
+          ? "El ticket quedó en modo de solo lectura para ambas partes."
+          : "Se rehabilitó el envío de mensajes en el ticket.",
+      );
+      return true;
+    } catch (err) {
+      console.error("Error al actualizar bloqueo del chat:", err);
+      showError(
+        "Error de bloqueo",
+        extractApiErrorMessage(
+          err,
+          "No se pudo actualizar el estado del chat.",
+        ),
+      );
+      return false;
+    } finally {
+      isProcessingAction.value = false;
     }
   };
 
@@ -325,26 +544,34 @@ export function useSupportTickets() {
       ) {
         activeTicket.value.assignedModeratorId = res.assignedModeratorId;
         activeTicket.value.assignedModeratorName = res.assignedModeratorName;
-        activeTicket.value.status = res.status as any;
+        activeTicket.value.status = res.status as SupportTicket["status"];
       }
 
       const idx = tickets.value.findIndex(
         (t) => (t.id || t.ticketId) === ticketId,
       );
       if (idx !== -1 && activeTicket.value) {
-        tickets.value[idx] = { ...tickets.value[idx], ...activeTicket.value };
+        const currentTicket = tickets.value[idx];
+        if (currentTicket) {
+          tickets.value[idx] = { ...currentTicket, ...activeTicket.value };
+        }
       }
 
       showSuccess(
+        action === "CLAIM" ? "Caso Tomado" : "Caso Liberado",
         action === "CLAIM"
           ? "Has tomado el caso. Ahora está asignado exclusivamente a ti."
           : "Caso liberado a la cola general de moderadores.",
       );
       return true;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al gestionar asignación del ticket:", err);
       showError(
-        err?.data?.error || "Error al modificar la asignación del ticket.",
+        "Error de asignación",
+        extractApiErrorMessage(
+          err,
+          "Error al modificar la asignación del ticket.",
+        ),
       );
       return false;
     } finally {
@@ -383,34 +610,37 @@ export function useSupportTickets() {
       }
 
       if (res?.resolutionMessage) {
-        messages.value = [
-          ...messages.value,
-          {
-            ...res.resolutionMessage,
-            text:
-              res.resolutionMessage.text ||
-              res.resolutionMessage.message ||
-              `[Caso Resuelto]: ${notes}`,
-            message:
-              res.resolutionMessage.message ||
-              res.resolutionMessage.text ||
-              `[Caso Resuelto]: ${notes}`,
-          },
-        ];
+        appendMessageSafe({
+          ...res.resolutionMessage,
+          text:
+            res.resolutionMessage.text ||
+            res.resolutionMessage.message ||
+            `[Caso Resuelto]: ${notes}`,
+          message:
+            res.resolutionMessage.message ||
+            res.resolutionMessage.text ||
+            `[Caso Resuelto]: ${notes}`,
+        });
       }
 
       const idx = tickets.value.findIndex(
         (t) => (t.id || t.ticketId) === ticketId,
       );
       if (idx !== -1 && activeTicket.value) {
-        tickets.value[idx] = { ...tickets.value[idx], ...activeTicket.value };
+        const currentTicket = tickets.value[idx];
+        if (currentTicket) {
+          tickets.value[idx] = { ...currentTicket, ...activeTicket.value };
+        }
       }
 
-      showSuccess("Ticket marcado como resuelto.");
+      showSuccess("Caso Resuelto", "Ticket marcado como resuelto.");
       return true;
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error al resolver ticket:", err);
-      showError(err?.data?.error || "Error al resolver el ticket.");
+      showError(
+        "Error al resolver",
+        extractApiErrorMessage(err, "Error al resolver el ticket."),
+      );
       return false;
     } finally {
       isProcessingAction.value = false;
@@ -420,7 +650,7 @@ export function useSupportTickets() {
   /**
    * Real-time WebSocket dispatch handler
    */
-  const handleWsMessage = (payload: any) => {
+  const handleWsMessage = (payload: Record<string, unknown>) => {
     if (!payload || typeof payload !== "object") return;
 
     const action = payload.action || payload.type;
@@ -430,20 +660,23 @@ export function useSupportTickets() {
       action === "receiveSupportMessage" ||
       action === "SUPPORT_TICKET_MESSAGE"
     ) {
-      const ticketId = payload.ticketId || payload.message?.ticketId;
-      const rawMsg = payload.message;
-      if (!ticketId || !rawMsg) return;
+      const rawMessage = isRecord(payload.message) ? payload.message : null;
+      const ticketId =
+        asString(payload.ticketId) || asString(rawMessage?.ticketId);
+      if (!ticketId || !rawMessage) return;
 
-      const incomingMsg: SupportTicketMessage = {
-        ...rawMsg,
-        text: rawMsg.text || rawMsg.message || "",
-        message: rawMsg.message || rawMsg.text || "",
-      };
+      const incomingMsg = {
+        ...rawMessage,
+        text:
+          asString(rawMessage.text) || extractApiErrorMessage(rawMessage, ""),
+        message:
+          asString(rawMessage.message) || asString(rawMessage.text) || "",
+      } as unknown as SupportTicketMessage;
 
       // If this ticket is currently active, push message if not duplicate
       const currentActiveId =
         activeTicket.value?.id || activeTicket.value?.ticketId;
-      if (currentActiveId === ticketId) {
+      if (activeTicket.value && currentActiveId === ticketId) {
         const isDuplicate = messages.value.some(
           (m) =>
             (m.messageId &&
@@ -472,12 +705,17 @@ export function useSupportTickets() {
         activeTicket.value.lastMessageAt =
           incomingMsg.createdAt || new Date().toISOString();
         if (payload.assignedModeratorId) {
-          activeTicket.value.assignedModeratorId = payload.assignedModeratorId;
-          activeTicket.value.assignedModeratorName =
-            payload.assignedModeratorName;
+          activeTicket.value.assignedModeratorId = asNullableString(
+            payload.assignedModeratorId,
+          );
+          activeTicket.value.assignedModeratorName = asNullableString(
+            payload.assignedModeratorName,
+          );
         }
         if (payload.status) {
-          activeTicket.value.status = payload.status;
+          activeTicket.value.status = asString(
+            payload.status,
+          ) as SupportTicket["status"];
         }
       }
 
@@ -486,17 +724,20 @@ export function useSupportTickets() {
         (t) => (t.id || t.ticketId) === ticketId,
       );
       if (idx !== -1) {
-        const updatedTicket = {
-          ...tickets.value[idx],
+        const currentTicket = tickets.value[idx];
+        if (!currentTicket) return;
+        const updatedTicket: SupportTicket = {
+          ...currentTicket,
           lastMessage: incomingMsg.text || "Archivo adjunto",
           lastMessageAt: incomingMsg.createdAt || new Date().toISOString(),
           assignedModeratorId:
-            payload.assignedModeratorId ||
-            tickets.value[idx].assignedModeratorId,
+            asNullableString(payload.assignedModeratorId) ||
+            currentTicket.assignedModeratorId,
           assignedModeratorName:
-            payload.assignedModeratorName ||
-            tickets.value[idx].assignedModeratorName,
-          status: payload.status || tickets.value[idx].status,
+            asNullableString(payload.assignedModeratorName) ||
+            currentTicket.assignedModeratorName,
+          status: (asString(payload.status) ||
+            currentTicket.status) as SupportTicket["status"],
         };
         tickets.value = [
           updatedTicket,
@@ -513,9 +754,11 @@ export function useSupportTickets() {
       action === "receiveSupportTicketCreated" ||
       action === "SUPPORT_TICKET_CREATED"
     ) {
-      const newTicket = payload.ticket;
-      if (!newTicket) return;
-      const tId = newTicket.id || newTicket.ticketId;
+      const newTicketRecord = isRecord(payload.ticket) ? payload.ticket : null;
+      if (!newTicketRecord) return;
+      const newTicket = newTicketRecord as unknown as SupportTicket;
+      const tId =
+        asString(newTicketRecord.id) || asString(newTicketRecord.ticketId);
       const exists = tickets.value.some((t) => (t.id || t.ticketId) === tId);
       if (!exists) {
         tickets.value = [newTicket, ...tickets.value];
@@ -527,16 +770,23 @@ export function useSupportTickets() {
       action === "receiveSupportTicketClaimed" ||
       action === "SUPPORT_TICKET_CLAIMED"
     ) {
-      const ticketId = payload.ticketId;
+      const ticketId = asString(payload.ticketId);
       if (!ticketId) return;
 
       const currentActiveId =
         activeTicket.value?.id || activeTicket.value?.ticketId;
       if (currentActiveId === ticketId && activeTicket.value) {
-        activeTicket.value.assignedModeratorId = payload.assignedModeratorId;
-        activeTicket.value.assignedModeratorName =
-          payload.assignedModeratorName;
-        activeTicket.value.status = payload.status;
+        activeTicket.value.assignedModeratorId = asNullableString(
+          payload.assignedModeratorId,
+        );
+        activeTicket.value.assignedModeratorName = asNullableString(
+          payload.assignedModeratorName,
+        );
+        if (payload.status) {
+          activeTicket.value.status = asString(
+            payload.status,
+          ) as SupportTicket["status"];
+        }
       }
 
       const idx = tickets.value.findIndex(
@@ -547,9 +797,14 @@ export function useSupportTickets() {
           (t.id || t.ticketId) === ticketId
             ? {
                 ...t,
-                assignedModeratorId: payload.assignedModeratorId,
-                assignedModeratorName: payload.assignedModeratorName,
-                status: payload.status,
+                assignedModeratorId: asNullableString(
+                  payload.assignedModeratorId,
+                ),
+                assignedModeratorName: asNullableString(
+                  payload.assignedModeratorName,
+                ),
+                status: (asString(payload.status) ||
+                  t.status) as SupportTicket["status"],
               }
             : t,
         );
@@ -561,26 +816,30 @@ export function useSupportTickets() {
       action === "receiveSupportTicketResolved" ||
       action === "SUPPORT_TICKET_RESOLVED"
     ) {
-      const ticketId = payload.ticketId;
+      const ticketId = asString(payload.ticketId);
       if (!ticketId) return;
+      const resolutionNotes = asNullableString(payload.resolutionNotes);
 
       const currentActiveId =
         activeTicket.value?.id || activeTicket.value?.ticketId;
       if (currentActiveId === ticketId && activeTicket.value) {
         activeTicket.value.status = "RESUELTO";
-        activeTicket.value.resolutionNotes = payload.resolutionNotes;
-        if (payload.resolutionMessage) {
+        activeTicket.value.resolutionNotes = resolutionNotes;
+        const resolutionMessage = isRecord(payload.resolutionMessage)
+          ? payload.resolutionMessage
+          : null;
+        if (resolutionMessage) {
           const resMsg = {
-            ...payload.resolutionMessage,
+            ...resolutionMessage,
             text:
-              payload.resolutionMessage.text ||
-              payload.resolutionMessage.message ||
-              `[Caso Resuelto]: ${payload.resolutionNotes}`,
+              asString(resolutionMessage.text) ||
+              asString(resolutionMessage.message) ||
+              `[Caso Resuelto]: ${resolutionNotes}`,
             message:
-              payload.resolutionMessage.message ||
-              payload.resolutionMessage.text ||
-              `[Caso Resuelto]: ${payload.resolutionNotes}`,
-          };
+              asString(resolutionMessage.message) ||
+              asString(resolutionMessage.text) ||
+              `[Caso Resuelto]: ${resolutionNotes}`,
+          } as unknown as SupportTicketMessage;
           const isDup = messages.value.some(
             (m) => m.messageId === resMsg.messageId,
           );
@@ -599,8 +858,56 @@ export function useSupportTickets() {
             ? {
                 ...t,
                 status: "RESUELTO",
-                resolutionNotes: payload.resolutionNotes,
-                lastMessage: `[Caso Resuelto]: ${payload.resolutionNotes || "Problema atendido."}`,
+                resolutionNotes,
+                lastMessage: `[Caso Resuelto]: ${asString(payload.resolutionNotes) || "Problema atendido."}`,
+              }
+            : t,
+        );
+      }
+    }
+
+    // 5. Ticket Chat Blocked / Unblocked
+    if (
+      action === "receiveSupportTicketBlockChanged" ||
+      action === "SUPPORT_TICKET_BLOCK_CHANGED"
+    ) {
+      const ticketId = asString(payload.ticketId);
+      if (!ticketId) return;
+
+      const nextBlocked = Boolean(payload.chatBlocked);
+      const nextReason = asNullableString(payload.blockedReason) ?? null;
+      const systemMessage = isRecord(payload.systemMessage)
+        ? payload.systemMessage
+        : null;
+
+      const currentActiveId =
+        activeTicket.value?.id || activeTicket.value?.ticketId;
+      if (currentActiveId === ticketId && activeTicket.value) {
+        activeTicket.value.chatBlocked = nextBlocked;
+        activeTicket.value.blockedReason = nextReason;
+        if (systemMessage) {
+          appendMessageSafe(
+            systemMessage as unknown as Partial<SupportTicketMessage>,
+          );
+          activeTicket.value.lastMessage =
+            asString(systemMessage.text) || asString(systemMessage.message);
+        }
+      }
+
+      const idx = tickets.value.findIndex(
+        (t) => (t.id || t.ticketId) === ticketId,
+      );
+      if (idx !== -1) {
+        tickets.value = tickets.value.map((t) =>
+          (t.id || t.ticketId) === ticketId
+            ? {
+                ...t,
+                chatBlocked: nextBlocked,
+                blockedReason: nextReason,
+                lastMessage:
+                  asString(systemMessage?.text) ||
+                  asString(systemMessage?.message) ||
+                  t.lastMessage,
               }
             : t,
         );
@@ -613,7 +920,7 @@ export function useSupportTickets() {
    */
   const connectWebSocket = () => {
     if (typeof window === "undefined") return;
-    const s = session.value as any;
+    const s = session.value;
     const token = s?.idToken || s?.accessToken || "";
     if (!token) {
       console.warn("No token available for support WebSocket connection.");
@@ -669,6 +976,9 @@ export function useSupportTickets() {
     isAssignedToMe,
     isAssignedToOther,
     assignedModeratorName,
+    isTicketClosed,
+    isChatLocked,
+    isChatBlockedByMod,
     wsStatus,
     wsConnected,
     connectWebSocket,
@@ -681,6 +991,7 @@ export function useSupportTickets() {
     createTicket,
     sendMessage,
     claimTicket,
+    toggleTicketBlock,
     resolveTicket,
   };
 }

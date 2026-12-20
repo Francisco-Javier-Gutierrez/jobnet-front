@@ -25,7 +25,7 @@
           :class="[
             maxWidthClass,
             customClass ||
-              'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden',
+              'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/70 dark:border-slate-800 rounded-2xl md:rounded-3xl shadow-lift overflow-hidden',
           ]"
           class="relative w-full transition-all duration-200 my-auto flex flex-col max-h-[92vh]"
           @click.stop
@@ -34,7 +34,7 @@
           <slot name="header">
             <div
               v-if="title || icon || showCloseButton"
-              class="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50 flex-shrink-0"
+              class="px-5 py-4 sm:px-6 sm:py-5 border-b border-outline-variant/60 dark:border-slate-800/80 flex items-center justify-between bg-surface-container-low/60 dark:bg-slate-900/50 flex-shrink-0"
             >
               <div class="flex items-center gap-3 min-w-0 mr-3">
                 <!-- Optional Icon -->
@@ -52,7 +52,7 @@
                 <div class="min-w-0 text-left">
                   <h3
                     v-if="title"
-                    class="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base truncate"
+                    class="font-display font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base truncate"
                   >
                     {{ title }}
                   </h3>
@@ -70,7 +70,7 @@
                 v-if="showCloseButton"
                 type="button"
                 @click="close"
-                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition flex-shrink-0 cursor-pointer"
+                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-container hover:bg-surface-container-high dark:bg-slate-800 dark:hover:bg-slate-700 text-on-surface-variant dark:text-slate-400 flex items-center justify-center transition flex-shrink-0 cursor-pointer"
                 title="Cerrar modal"
               >
                 <span class="material-symbols-outlined text-lg sm:text-xl"
@@ -88,7 +88,7 @@
           <!-- Modal Footer (Slot or Standard Action Buttons) -->
           <div
             v-if="$slots.footer"
-            class="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-900/80 flex items-center justify-end gap-2.5 flex-shrink-0"
+            class="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-outline-variant/60 dark:border-slate-800/80 bg-surface-container-low/60 dark:bg-slate-900/80 flex items-center justify-end gap-2.5 flex-shrink-0"
           >
             <slot name="footer" />
           </div>
@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, onUnmounted } from "vue";
+import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{

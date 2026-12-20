@@ -14,7 +14,7 @@
         class="flex items-center gap-1.5 text-[11px] text-on-surface-variant dark:text-slate-400"
       >
         <span
-          class="inline-flex items-center gap-1 font-semibold text-primary dark:text-indigo-400"
+          class="inline-flex items-center gap-1 font-semibold text-primary dark:text-primary"
         >
           <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
           {{ mappedJobs.length }} geolocalizadas
@@ -53,7 +53,7 @@
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <span
-                class="text-[9px] font-bold uppercase tracking-wider text-primary dark:text-indigo-400"
+                class="text-[9px] font-bold uppercase tracking-wider text-primary dark:text-primary"
               >
                 {{ activePreviewJob.modalidad || "Presencial" }}
               </span>
@@ -103,6 +103,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import type { Job } from "~/stores/jobs";
+import type * as Leaflet from "leaflet";
 
 useHead({
   link: [
@@ -134,9 +135,9 @@ const mapContainerId = `split-leaflet-map-${uniqueId}`;
 
 const activePreviewJob = ref<Job | null>(null);
 
-let LInstance: any = null;
-let mapInstance: any = null;
-let markersMap = new Map<string, any>();
+let LInstance: typeof import("leaflet") | null = null;
+let mapInstance: Leaflet.Map | null = null;
+let markersMap = new Map<string, Leaflet.Marker>();
 let resizeObserver: ResizeObserver | null = null;
 
 // Filter only jobs with valid latitude and longitude
@@ -194,25 +195,29 @@ const createPinIcon = (job: Job, isHighlighted: boolean) => {
 
 const updateMarkers = () => {
   if (!mapInstance || !LInstance) return;
+  const currentMap = mapInstance;
+  const leaflet = LInstance;
 
   // Clear existing markers
   markersMap.forEach((marker) => {
-    mapInstance.removeLayer(marker);
+    currentMap.removeLayer(marker);
   });
   markersMap.clear();
 
   if (mappedJobs.value.length === 0) return;
 
-  const latLngs: any[] = [];
+  const latLngs: Leaflet.LatLngExpression[] = [];
 
   mappedJobs.value.forEach((job) => {
     const isHighlighted = job.id === props.highlightedJobId;
     const pinIcon = createPinIcon(job, isHighlighted);
 
-    const marker = LInstance.marker([job.lat, job.lng], {
-      icon: pinIcon,
-      zIndexOffset: isHighlighted ? 1000 : 100,
-    }).addTo(mapInstance);
+    const marker = leaflet
+      .marker([job.lat, job.lng], {
+        icon: pinIcon ?? undefined,
+        zIndexOffset: isHighlighted ? 1000 : 100,
+      })
+      .addTo(currentMap);
 
     // Hover tooltip
     marker.bindTooltip(
@@ -235,7 +240,7 @@ const updateMarkers = () => {
     marker.on("click", () => {
       activePreviewJob.value = job;
       emit("select-job", job);
-      mapInstance.panTo([job.lat, job.lng], { animate: true });
+      currentMap.panTo([job.lat, job.lng], { animate: true });
     });
 
     markersMap.set(job.id, marker);
@@ -244,8 +249,8 @@ const updateMarkers = () => {
 
   // Fit bounds if markers exist
   if (latLngs.length > 0) {
-    const bounds = LInstance.latLngBounds(latLngs);
-    mapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    const bounds = leaflet.latLngBounds(latLngs);
+    currentMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
   }
 };
 
@@ -254,19 +259,21 @@ watch(
   () => props.highlightedJobId,
   (newId) => {
     if (!mapInstance || !LInstance) return;
+    const currentMap = mapInstance;
 
     markersMap.forEach((marker, jobId) => {
       const job = mappedJobs.value.find((j) => j.id === jobId);
       if (!job) return;
 
       const isHigh = jobId === newId;
-      marker.setIcon(createPinIcon(job, isHigh));
+      const icon = createPinIcon(job, isHigh);
+      if (icon) marker.setIcon(icon);
       marker.setZIndexOffset(isHigh ? 1000 : 100);
 
       if (isHigh) {
         activePreviewJob.value = job;
         marker.openTooltip();
-        mapInstance.panTo([job.lat, job.lng], { animate: true });
+        currentMap.panTo([job.lat, job.lng], { animate: true });
       }
     });
   },

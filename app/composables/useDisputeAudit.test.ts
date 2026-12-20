@@ -101,7 +101,7 @@ describe("useDisputeAudit Composable (Auditoría de Mensajería para Disputas)",
       const isReadOnly = true;
       expect(isReadOnly).toBe(true);
       expect(mockChat.length).toBe(2);
-      expect(mockChat[0].createdAt < mockChat[1].createdAt).toBe(true);
+      expect(mockChat[0]!.createdAt < mockChat[1]!.createdAt).toBe(true);
 
       const withAttachment = mockChat.find((m) => m.attachmentUrl);
       expect(withAttachment).toBeDefined();

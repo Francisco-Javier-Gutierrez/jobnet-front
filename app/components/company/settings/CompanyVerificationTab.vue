@@ -119,7 +119,7 @@
 
         <div v-else>
           <div
-            @click="$refs.docFileInput.click()"
+            @click="triggerDocFileSelect"
             class="border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-low/40 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition text-center"
           >
             <div v-if="uploadStore.uploading" class="w-full max-w-xs space-y-2">
@@ -197,6 +197,10 @@ const { showSuccess, showError } = useAppFeedback();
 
 const docError = ref("");
 const docFileInput = ref<HTMLInputElement | null>(null);
+
+const triggerDocFileSelect = () => {
+  docFileInput.value?.click();
+};
 
 const handleDocSelect = async (event: Event) => {
   const target = event.target as HTMLInputElement;

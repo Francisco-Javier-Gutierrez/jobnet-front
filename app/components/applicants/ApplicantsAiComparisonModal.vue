@@ -5,7 +5,7 @@
     :title="'Comparativa IA de Candidatos'"
     :subtitle="'Clasificación por compatibilidad, porcentaje de ajuste y justificación técnica'"
     icon="auto_awesome"
-    icon-bg-class="bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-md shadow-indigo-500/20"
+    icon-bg-class="bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-lift shadow-indigo-500/20"
     @close="closeRankingModal"
   >
     <!-- Modal Content -->
@@ -37,7 +37,7 @@
         <div class="flex items-center gap-2 flex-shrink-0 flex-wrap">
           <div
             v-if="isCooldownActive"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-primary border border-indigo-500/20"
             title="Límite de uso responsable: 1 evaluación con IA cada 24 horas por vacante"
           >
             <span class="material-symbols-outlined text-sm text-indigo-500"
@@ -54,7 +54,7 @@
             :class="[
               isCooldownActive
                 ? 'bg-slate-400 dark:bg-slate-700 opacity-60 cursor-not-allowed shadow-none'
-                : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed shadow-md shadow-indigo-500/20',
+                : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed shadow-lift shadow-indigo-500/20',
             ]"
             :title="
               isCooldownActive
@@ -118,7 +118,7 @@
           ></div>
           <div class="absolute inset-0 flex items-center justify-center">
             <span
-              class="material-symbols-outlined text-2xl text-indigo-600 dark:text-indigo-400"
+              class="material-symbols-outlined text-2xl text-indigo-600 dark:text-primary"
             >
               psychology
             </span>
@@ -146,7 +146,7 @@
         class="py-12 px-6 text-center space-y-4 border-2 border-dashed border-outline-variant/60 rounded-2xl"
       >
         <div
-          class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"
+          class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-primary flex items-center justify-center"
         >
           <span class="material-symbols-outlined text-3xl">psychology</span>
         </div>
@@ -168,7 +168,7 @@
           type="button"
           @click="generateRanking()"
           :disabled="!currentJobId"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-indigo-500/20 transition active:scale-95 cursor-pointer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-lift shadow-indigo-500/20 transition active:scale-95 cursor-pointer"
         >
           <span class="material-symbols-outlined text-sm">auto_awesome</span>
           <span>Evaluar con IA</span>
@@ -183,7 +183,7 @@
         >
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span
-              class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-primary uppercase tracking-wider"
             >
               <span class="material-symbols-outlined text-base">summarize</span>
               Resumen Ejecutivo de la IA
@@ -213,7 +213,7 @@
         <!-- Ranking Table -->
         <div
           v-else
-          class="border border-outline-variant/60 rounded-2xl overflow-hidden bg-surface-container-low dark:bg-slate-900/60 shadow-sm"
+          class="border border-outline-variant/60 rounded-2xl overflow-hidden bg-surface-container-low dark:bg-slate-900/60 shadow-soft"
         >
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -238,7 +238,7 @@
                   <!-- Rank Number -->
                   <td class="py-4 px-4 text-center font-extrabold">
                     <span
-                      class="inline-flex items-center justify-center w-7 h-7 rounded-xl text-xs font-black shadow-sm"
+                      class="inline-flex items-center justify-center w-7 h-7 rounded-xl text-xs font-black shadow-soft"
                       :class="getRankBadgeClass(index)"
                     >
                       #{{ index + 1 }}
@@ -249,7 +249,7 @@
                   <td class="py-4 px-4">
                     <div class="flex items-center gap-3">
                       <div
-                        class="w-9 h-9 rounded-xl font-black text-xs flex items-center justify-center flex-shrink-0 shadow-sm"
+                        class="w-9 h-9 rounded-xl font-black text-xs flex items-center justify-center flex-shrink-0 shadow-soft"
                         :class="getAvatarClass(index)"
                       >
                         {{ (item.name || "C").substring(0, 2).toUpperCase() }}
@@ -465,7 +465,7 @@ const getTierBadgeClass = (tier: string) => {
     case "TOP_MATCH":
       return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
     case "FUERTE_CANDIDATO":
-      return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20";
+      return "bg-indigo-500/10 text-indigo-600 dark:text-primary border-indigo-500/20";
     case "AJUSTE_MODERADO":
       return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
     default:

@@ -7,7 +7,7 @@ export function useModeratorAnomalies() {
   const { data: sessionData } = useAuth();
 
   const userRole = computed(() => {
-    return ((sessionData.value?.user as any)?.tipoUsuario || "").toUpperCase();
+    return (sessionData.value?.user?.tipoUsuario || "").toUpperCase();
   });
 
   const isModerator = computed(() => {
@@ -20,7 +20,7 @@ export function useModeratorAnomalies() {
     status,
     error: fetchError,
     refresh,
-  } = useFetch<any>("/api/moderator/concurrency-alerts", {
+  } = useFetch<Record<string, unknown>>("/api/moderator/concurrency-alerts", {
     headers: computed(() => ({
       "x-user-role": userRole.value || "MODERATOR",
     })),
@@ -31,8 +31,9 @@ export function useModeratorAnomalies() {
   const error = computed(() => fetchError.value?.message || null);
 
   const rawAnomalies = computed<AnomalyAlert[]>(() => {
-    if (apiResponse.value?.anomalies) {
-      return apiResponse.value.anomalies;
+    const anomalies = apiResponse.value?.anomalies;
+    if (Array.isArray(anomalies)) {
+      return anomalies as AnomalyAlert[];
     }
 
     // Baseline fallback if offline/mock

@@ -2,14 +2,16 @@
   <div class="space-y-6">
     <!-- Ficha de Identificación Legal y Corporativa -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl shadow-sm border border-outline-variant/50 space-y-5"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-soft border border-outline-variant/50 space-y-5"
     >
       <div class="border-b border-outline-variant/30 pb-3">
         <h2
-          class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2"
+          class="font-headline-sm text-lg sm:text-headline-sm text-on-surface flex items-center gap-2 leading-snug"
         >
-          <span class="material-symbols-outlined text-primary">domain</span>
-          Ficha Institucional y Legal
+          <span class="material-symbols-outlined text-primary shrink-0"
+            >domain</span
+          >
+          <span>Ficha Institucional y Legal</span>
         </h2>
         <p class="text-xs text-on-surface-variant dark:text-slate-400 mt-1">
           Identificación formal, registro fiscal y datos de contacto de la
@@ -17,21 +19,24 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"
+      >
         <!-- Razón Social -->
         <div
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-primary"
+            <span
+              class="material-symbols-outlined text-sm text-primary shrink-0"
               >apartment</span
             >
-            Razón Social
+            <span>Razón Social</span>
           </span>
           <p
-            class="text-xs font-bold text-on-surface truncate"
+            class="text-xs font-bold text-on-surface break-words leading-snug"
             :title="corporateRazonSocial"
           >
             {{ corporateRazonSocial }}
@@ -40,18 +45,19 @@
 
         <!-- Nombre Comercial -->
         <div
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-secondary"
+            <span
+              class="material-symbols-outlined text-sm text-secondary shrink-0"
               >store</span
             >
-            Nombre Comercial
+            <span>Nombre Comercial</span>
           </span>
           <p
-            class="text-xs font-bold text-on-surface truncate"
+            class="text-xs font-bold text-on-surface break-words leading-snug"
             :title="corporateNombreComercial"
           >
             {{ corporateNombreComercial }}
@@ -60,70 +66,78 @@
 
         <!-- RFC Fiscal -->
         <div
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-emerald-600"
+            <span
+              class="material-symbols-outlined text-sm text-emerald-600 shrink-0"
               >badge</span
             >
-            RFC (Identificador Fiscal)
+            <span>RFC (Identificador Fiscal)</span>
           </span>
-          <p class="text-xs font-mono font-bold text-on-surface">
+          <p class="text-xs font-mono font-bold text-on-surface break-all">
             {{ company.rfc || "No registrado" }}
           </p>
         </div>
 
         <!-- Sector Corporativo -->
         <div
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-indigo-600"
+            <span
+              class="material-symbols-outlined text-sm text-indigo-600 shrink-0"
               >category</span
             >
-            Sector / Industria
+            <span>Sector / Industria</span>
           </span>
-          <p class="text-xs font-medium text-on-surface truncate">
+          <p
+            class="text-xs font-medium text-on-surface break-words leading-snug"
+          >
             {{ company.sector || "Sector no especificado" }}
           </p>
         </div>
 
         <!-- Tamaño de la Empresa -->
         <div
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-amber-600"
+            <span
+              class="material-symbols-outlined text-sm text-amber-600 shrink-0"
               >groups</span
             >
-            Tamaño de Organización
+            <span>Tamaño de Organización</span>
           </span>
-          <p class="text-xs font-medium text-on-surface">
+          <p
+            class="text-xs font-medium text-on-surface break-words leading-snug"
+          >
             {{ company.tamanoEmpresa || "50 - 200 colaboradores" }}
           </p>
         </div>
 
         <!-- Sede Principal / Ubicación -->
         <div
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-rose-600"
+            <span
+              class="material-symbols-outlined text-sm text-rose-600 shrink-0"
               >location_on</span
             >
-            Sede Principal
+            <span>Sede Principal</span>
           </span>
           <p
-            class="text-xs font-medium text-on-surface truncate"
-            :title="company.location"
+            class="text-xs font-medium text-on-surface break-words leading-snug"
+            :title="companyLocation"
           >
             {{ company.location || "Ubicación no especificada" }}
           </p>
@@ -132,20 +146,21 @@
         <!-- Correo de Contacto -->
         <div
           v-if="company.email"
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-primary"
+            <span
+              class="material-symbols-outlined text-sm text-primary shrink-0"
               >mail</span
             >
-            Correo Institucional
+            <span>Correo Institucional</span>
           </span>
-          <p class="text-xs font-medium text-on-surface truncate">
+          <p class="text-xs font-medium text-on-surface break-all leading-snug">
             <a
               :href="`mailto:${company.email}`"
-              class="text-primary hover:underline"
+              class="text-primary hover:underline break-all"
             >
               {{ company.email }}
             </a>
@@ -155,17 +170,18 @@
         <!-- Teléfono de Contacto -->
         <div
           v-if="company.telefono"
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-emerald-600"
+            <span
+              class="material-symbols-outlined text-sm text-emerald-600 shrink-0"
               >call</span
             >
-            Teléfono de Contacto
+            <span>Teléfono de Contacto</span>
           </span>
-          <p class="text-xs font-medium text-on-surface">
+          <p class="text-xs font-medium text-on-surface break-words">
             {{ company.telefono }}
           </p>
         </div>
@@ -173,22 +189,23 @@
         <!-- Sitio Web Oficial -->
         <div
           v-if="company.website"
-          class="p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
+          class="min-w-0 p-3.5 sm:p-4 rounded-xl bg-surface-container-low/50 dark:bg-slate-800/40 border border-outline-variant/30 space-y-1"
         >
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1"
           >
-            <span class="material-symbols-outlined text-sm text-secondary"
+            <span
+              class="material-symbols-outlined text-sm text-secondary shrink-0"
               >language</span
             >
-            Portal Web Oficial
+            <span>Portal Web Oficial</span>
           </span>
-          <p class="text-xs font-medium text-on-surface truncate">
+          <p class="text-xs font-medium text-on-surface break-all leading-snug">
             <a
-              :href="company.website"
+              :href="companyWebsite"
               target="_blank"
               rel="noopener"
-              class="text-primary hover:underline"
+              class="text-primary hover:underline break-all"
             >
               {{ company.websiteDisplay || company.website }}
             </a>
@@ -199,17 +216,19 @@
 
     <!-- Acerca de nosotros / Biografía -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl shadow-sm border border-outline-variant/50 space-y-6"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-soft border border-outline-variant/50 space-y-6"
     >
       <div>
         <h3
-          class="font-headline-sm text-headline-sm text-on-surface mb-3 flex items-center gap-2 border-b border-outline-variant/30 pb-2"
+          class="font-headline-sm text-lg sm:text-headline-sm text-on-surface mb-3 flex items-center gap-2 border-b border-outline-variant/30 pb-2 leading-snug"
         >
-          <span class="material-symbols-outlined text-primary">info</span>
-          Acerca de Nosotros
+          <span class="material-symbols-outlined text-primary shrink-0"
+            >info</span
+          >
+          <span>Acerca de Nosotros</span>
         </h3>
         <p
-          class="font-body-md text-body-md text-on-surface-variant dark:text-slate-300 leading-relaxed"
+          class="font-body-md text-sm sm:text-body-md text-on-surface-variant dark:text-slate-300 leading-relaxed break-words"
         >
           {{ company.about }}
         </p>
@@ -218,22 +237,23 @@
       <!-- Misión y Visión Grid -->
       <div
         v-if="company.mision || company.vision"
-        class="grid grid-cols-1 md:grid-cols-2 gap-4"
+        class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
       >
         <div
           v-if="company.mision"
-          class="bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 p-4 rounded-xl space-y-2"
+          class="min-w-0 bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 p-4 rounded-xl space-y-2"
         >
           <h4
-            class="font-bold text-xs text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 uppercase tracking-wider"
+            class="font-bold text-xs text-indigo-700 dark:text-primary flex items-center gap-1.5 uppercase tracking-wider"
           >
-            <span class="material-symbols-outlined text-base text-indigo-600"
+            <span
+              class="material-symbols-outlined text-base text-indigo-600 shrink-0"
               >flag</span
             >
-            Misión Corporativa
+            <span>Misión Corporativa</span>
           </h4>
           <p
-            class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed"
+            class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed break-words"
           >
             {{ company.mision }}
           </p>
@@ -241,18 +261,19 @@
 
         <div
           v-if="company.vision"
-          class="bg-primary/10/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 p-4 rounded-xl space-y-2"
+          class="min-w-0 bg-primary/10/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 p-4 rounded-xl space-y-2"
         >
           <h4
             class="font-bold text-xs text-primary dark:text-inverse-primary flex items-center gap-1.5 uppercase tracking-wider"
           >
-            <span class="material-symbols-outlined text-base text-primary"
+            <span
+              class="material-symbols-outlined text-base text-primary shrink-0"
               >visibility</span
             >
-            Visión Corporativa
+            <span>Visión Corporativa</span>
           </h4>
           <p
-            class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed"
+            class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed break-words"
           >
             {{ company.vision }}
           </p>
@@ -267,13 +288,14 @@
         <h4
           class="font-bold text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 uppercase tracking-wider"
         >
-          <span class="material-symbols-outlined text-base text-emerald-600"
+          <span
+            class="material-symbols-outlined text-base text-emerald-600 shrink-0"
             >card_giftcard</span
           >
-          Beneficios y Cultura Laboral
+          <span>Beneficios y Cultura Laboral</span>
         </h4>
         <p
-          class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed whitespace-pre-line"
+          class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed whitespace-pre-line break-words"
         >
           {{ company.beneficios }}
         </p>
@@ -287,24 +309,26 @@
         <h4
           class="font-bold text-sm text-on-surface mb-3 flex items-center gap-1.5"
         >
-          <span class="material-symbols-outlined text-primary text-base"
+          <span
+            class="material-symbols-outlined text-primary text-base shrink-0"
             >public</span
           >
-          Presencia de Marca y Redes Oficiales
+          <span>Presencia de Marca y Redes Oficiales</span>
         </h4>
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-2.5 sm:gap-3">
           <a
             v-for="link in webLinks"
             :key="link.name"
             :href="link.url"
             target="_blank"
             rel="noopener"
-            class="flex items-center gap-2 px-4 py-2 bg-surface-container hover:bg-surface-container-high border border-outline-variant/50 rounded-lg transition-colors text-xs font-semibold text-on-surface"
+            class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-surface-container hover:bg-surface-container-high border border-outline-variant/50 rounded-lg transition-colors text-xs font-semibold text-on-surface max-w-full min-w-0"
           >
-            <span class="material-symbols-outlined text-primary text-base">{{
-              link.icon
-            }}</span>
-            {{ link.name }}
+            <span
+              class="material-symbols-outlined text-primary text-base shrink-0"
+              >{{ link.icon }}</span
+            >
+            <span class="truncate">{{ link.name }}</span>
           </a>
         </div>
       </div>
@@ -312,64 +336,27 @@
 
     <!-- Documentos Corporativos Relevantes (ISO, NOMs, Certificados) -->
     <div
-      v-if="company.documents && company.documents.length > 0"
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl shadow-sm border border-outline-variant/50 space-y-4"
+      v-if="companyDocuments.length > 0"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-soft border border-outline-variant/50 space-y-4"
     >
       <h3
-        class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-2"
+        class="font-headline-sm text-lg sm:text-headline-sm text-on-surface flex items-center gap-2 border-b border-outline-variant/30 pb-2 leading-snug"
       >
-        <span class="material-symbols-outlined text-rose-600 dark:text-rose-400"
+        <span
+          class="material-symbols-outlined text-rose-600 dark:text-rose-400 shrink-0"
           >verified</span
         >
-        Documentos Corporativos Relevantes
+        <span>Documentos Corporativos Relevantes</span>
       </h3>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div
-          v-for="doc in company.documents"
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
+        <CompanyDocumentCard
+          v-for="doc in companyDocuments"
           :key="doc.id || doc.url || doc.nombre"
-          class="bg-surface-container-low/40 dark:bg-slate-800/40 border border-outline-variant/50 dark:border-slate-800 p-4 rounded-xl flex items-center justify-between gap-3 shadow-sm"
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <div
-              class="w-10 h-10 rounded-xl bg-indigo-600/10 text-indigo-600 flex items-center justify-center flex-shrink-0"
-            >
-              <span class="material-symbols-outlined text-xl"
-                >workspace_premium</span
-              >
-            </div>
-            <div class="min-w-0">
-              <span
-                class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800"
-              >
-                {{ doc.tipo || "Certificación" }}
-              </span>
-              <p class="text-xs font-bold text-on-background truncate mt-1">
-                {{ doc.nombre || "Documento.pdf" }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              @click="$emit('previewDoc', doc)"
-              class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 font-bold text-xs rounded-lg transition flex items-center gap-1 shadow-sm active:scale-95"
-            >
-              <span class="material-symbols-outlined text-sm">visibility</span>
-              Ver
-            </button>
-            <a
-              v-if="doc.url"
-              :href="doc.url"
-              download
-              target="_blank"
-              class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold text-xs rounded-lg transition flex items-center gap-1 shadow-sm active:scale-95"
-            >
-              <span class="material-symbols-outlined text-sm">download</span>
-            </a>
-          </div>
-        </div>
+          :doc="doc"
+          variant="indigo"
+          @preview="$emit('previewDoc', $event)"
+        />
       </div>
     </div>
   </div>
@@ -378,6 +365,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { CompanyProfile, WebLinkItem } from "~/types";
+import CompanyDocumentCard from "~/components/profiles/CompanyDocumentCard.vue";
 
 const props = defineProps<{
   company: CompanyProfile;
@@ -385,8 +373,28 @@ const props = defineProps<{
 }>();
 
 defineEmits<{
-  (e: "previewDoc", doc: any): void;
+  (e: "previewDoc", doc: Record<string, unknown>): void;
 }>();
+
+interface CompanyDocument {
+  id?: string;
+  nombre?: string;
+  tipo?: string;
+  url?: string;
+  [key: string]: unknown;
+}
+
+const companyLocation = computed(
+  () => props.company.location as string | undefined,
+);
+const companyWebsite = computed(
+  () => props.company.website as string | undefined,
+);
+const companyDocuments = computed<CompanyDocument[]>(() =>
+  Array.isArray(props.company.documents)
+    ? (props.company.documents as CompanyDocument[])
+    : [],
+);
 
 const corporateRazonSocial = computed(() => {
   return (

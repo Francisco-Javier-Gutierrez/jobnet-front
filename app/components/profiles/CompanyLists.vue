@@ -1,10 +1,10 @@
 <template>
   <section
-    class="px-margin-mobile mb-8 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-6 rounded-2xl border border-outline-variant/60 shadow-sm space-y-6"
+    class="mb-8 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 p-3.5 sm:p-6 rounded-2xl border border-outline-variant/60 shadow-soft space-y-5 sm:space-y-6"
   >
     <!-- Navigation Tabs Bar -->
     <div
-      class="flex items-center gap-2 sm:gap-3 border-b border-outline-variant/30 pb-4 overflow-x-auto hide-scrollbar"
+      class="flex items-center gap-2 sm:gap-3 border-b border-outline-variant/30 pb-3.5 sm:pb-4 overflow-x-auto hide-scrollbar"
       role="tablist"
       aria-label="Pestañas de la organización"
     >
@@ -18,10 +18,10 @@
         @click="$emit('update:companyTab', 'ficha')"
         :class="[
           effectiveTab === 'ficha'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container-high',
         ]"
-        class="px-4 sm:px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0"
+        class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0 whitespace-nowrap"
       >
         <span class="material-symbols-outlined text-base">domain</span>
         <span>Ficha Corporativa</span>
@@ -36,10 +36,10 @@
         @click="$emit('update:companyTab', 'vacancies')"
         :class="[
           effectiveTab === 'vacancies'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container-high',
         ]"
-        class="px-4 sm:px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0"
+        class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0 whitespace-nowrap"
       >
         <span class="material-symbols-outlined text-base">work_history</span>
         <span>Vacantes vigentes ({{ visibleVacancies.length }})</span>
@@ -54,10 +54,10 @@
         @click="$emit('update:companyTab', 'posts')"
         :class="[
           effectiveTab === 'posts'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container-high',
         ]"
-        class="px-4 sm:px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0"
+        class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0 whitespace-nowrap"
       >
         <span class="material-symbols-outlined text-base">article</span>
         <span
@@ -77,10 +77,10 @@
         @click="$emit('update:companyTab', 'bookmarks')"
         :class="[
           effectiveTab === 'bookmarks'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container-high',
         ]"
-        class="px-4 sm:px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0"
+        class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0 whitespace-nowrap"
       >
         <span class="material-symbols-outlined text-base">bookmark</span>
         <span>Guardados ({{ totalBookmarked }})</span>
@@ -95,10 +95,10 @@
         @click="$emit('update:companyTab', 'verification')"
         :class="[
           effectiveTab === 'verification'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:text-primary hover:bg-surface-container-high',
         ]"
-        class="px-4 sm:px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0"
+        class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs transition flex items-center gap-2 active:scale-95 flex-shrink-0 whitespace-nowrap"
       >
         <span
           class="material-symbols-outlined text-base"
@@ -135,7 +135,7 @@
     >
       <div
         v-if="isSuspended && !isOwner"
-        class="py-8 text-center text-xs text-rose-600 dark:text-rose-400 font-medium bg-rose-50/50 dark:bg-rose-950/20 rounded-xl border border-rose-200/60 dark:border-rose-900/40 space-y-1"
+        class="py-8 px-4 text-center text-xs text-rose-600 dark:text-rose-400 font-medium bg-rose-50/50 dark:bg-rose-950/20 rounded-xl border border-rose-200/60 dark:border-rose-900/40 space-y-1"
       >
         <span class="material-symbols-outlined text-2xl mb-1 block"
           >visibility_off</span
@@ -148,7 +148,7 @@
       </div>
       <div
         v-else-if="visibleVacancies.length === 0"
-        class="py-12 text-center text-xs text-on-surface-variant dark:text-slate-300 italic bg-surface-container-low/30 rounded-xl border border-outline-variant/30 space-y-2"
+        class="py-12 px-4 text-center text-xs text-on-surface-variant dark:text-slate-300 italic bg-surface-container-low/30 rounded-xl border border-outline-variant/30 space-y-2"
       >
         <span class="material-symbols-outlined text-3xl text-slate-400 block"
           >work_off</span
@@ -164,7 +164,7 @@
           :job="job"
           :current-user-id="currentUserId"
           :is-liked="job.isLiked"
-          :is-bookmarked="job.isBookmarked"
+          :is-bookmarked="isJobBookmarked(job)"
           @like="$emit('likeJob', $event)"
           @bookmark="$emit('bookmarkJob', $event)"
           @share="$emit('shareJob', $event)"
@@ -190,7 +190,7 @@
       />
       <div
         v-else-if="companyPosts.length === 0"
-        class="py-12 text-center text-xs text-on-surface-variant dark:text-slate-300 italic bg-surface-container-low/30 rounded-xl border border-outline-variant/30 space-y-2"
+        class="py-12 px-4 text-center text-xs text-on-surface-variant dark:text-slate-300 italic bg-surface-container-low/30 rounded-xl border border-outline-variant/30 space-y-2"
       >
         <span class="material-symbols-outlined text-3xl text-slate-400 block"
           >article</span
@@ -200,10 +200,11 @@
       <div v-else class="max-w-xl mx-auto w-full space-y-4">
         <PostCard
           v-for="post in companyPosts"
-          :key="post.uniqueId"
+          :key="post.uniqueId || post.id"
           :post="post"
           :current-user-id="currentUserId"
           :is-liked="post.isLiked"
+          :is-bookmarked="isPostBookmarked(post)"
           @navigate="(id) => $router.push(`/posts/${id}`)"
           @like="$emit('likePost', $event)"
           @bookmark="$emit('bookmarkPost', $event)"
@@ -221,14 +222,14 @@
       class="space-y-5 animate-fade-in"
     >
       <div
-        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-xs text-indigo-900 dark:text-indigo-200"
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-primary/20/60 rounded-xl text-xs text-indigo-900 dark:text-indigo-200"
       >
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-start sm:items-center gap-2.5 min-w-0">
           <span
             class="material-symbols-outlined text-indigo-600 text-lg flex-shrink-0"
             >lock</span
           >
-          <span>
+          <span class="min-w-0 break-words">
             <strong>Privacidad de Guardados:</strong> Tus vacantes y
             publicaciones guardadas son estrictamente confidenciales. Solo tú
             puedes verlas.
@@ -236,7 +237,7 @@
         </div>
         <NuxtLink
           to="/saved"
-          class="inline-flex items-center gap-1 font-bold text-primary dark:text-indigo-400 hover:underline flex-shrink-0"
+          class="inline-flex items-center gap-1 font-bold text-primary dark:text-primary hover:underline flex-shrink-0 whitespace-nowrap"
         >
           <span>Página completa</span>
           <span class="material-symbols-outlined text-sm">open_in_new</span>
@@ -244,7 +245,7 @@
       </div>
 
       <!-- Filtro rápido de tipo de favorito -->
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           @click="bookmarkSubTab = 'ALL'"
@@ -253,7 +254,7 @@
               ? 'bg-primary text-white font-bold'
               : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-high',
           ]"
-          class="px-3.5 py-1.5 rounded-lg text-xs transition"
+          class="px-3.5 py-1.5 rounded-lg text-xs transition whitespace-nowrap"
         >
           Todos ({{ totalBookmarked }})
         </button>
@@ -265,7 +266,7 @@
               ? 'bg-primary text-white font-bold'
               : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-high',
           ]"
-          class="px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
+          class="px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 whitespace-nowrap"
         >
           <span class="material-symbols-outlined text-sm">work</span>
           <span
@@ -282,7 +283,7 @@
               ? 'bg-primary text-white font-bold'
               : 'bg-surface-container text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-high',
           ]"
-          class="px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
+          class="px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 whitespace-nowrap"
         >
           <span class="material-symbols-outlined text-sm">article</span>
           <span>Publicaciones ({{ companyBookmarkedPosts.length }})</span>
@@ -298,7 +299,7 @@
       />
       <div
         v-else-if="displayedBookmarksCount === 0"
-        class="py-12 text-center text-xs text-on-surface-variant dark:text-slate-300 italic bg-surface-container-low/30 rounded-xl border border-outline-variant/30 space-y-2"
+        class="py-12 px-4 text-center text-xs text-on-surface-variant dark:text-slate-300 italic bg-surface-container-low/30 rounded-xl border border-outline-variant/30 space-y-2"
       >
         <span class="material-symbols-outlined text-3xl text-slate-400 block"
           >bookmark_border</span
@@ -332,7 +333,7 @@
               :key="job.id || job.uniqueId"
               :job="job"
               :current-user-id="currentUserId"
-              :is-bookmarked="true"
+              :is-bookmarked="isSavedJobBookmarked(job)"
               :is-liked="job.isLiked"
               @navigate="(id) => $router.push(`/jobs/${id}`)"
               @like="$emit('likeJob', $event)"
@@ -365,11 +366,11 @@
           <div class="max-w-xl mx-auto w-full space-y-4">
             <PostCard
               v-for="post in companyBookmarkedPosts"
-              :key="post.uniqueId"
+              :key="post.uniqueId || post.id"
               :post="post"
               :current-user-id="currentUserId"
               :is-liked="post.isLiked"
-              :is-bookmarked="true"
+              :is-bookmarked="isSavedPostBookmarked(post)"
               @navigate="(id) => $router.push(`/posts/${id}`)"
               @like="$emit('likePost', $event)"
               @bookmark="$emit('bookmarkPost', $event)"
@@ -413,11 +414,13 @@ const props = withDefaults(
     currentUserId: string;
     isOwner?: boolean;
     webLinks?: WebLinkItem[];
+    isBookmarked?: (item: Record<string, unknown>) => boolean;
   }>(),
   {
     isOwner: false,
     webLinks: () => [],
     companyBookmarkedJobs: () => [],
+    isBookmarked: undefined,
   },
 );
 
@@ -433,7 +436,7 @@ const isSuspended = computed(() => {
   const statusStr = [
     props.company.estatus,
     props.company.estadoCuenta,
-    (props.company as any).suspensionStatus,
+    (props.company as Record<string, unknown>).suspensionStatus,
   ]
     .filter(Boolean)
     .join(" ")
@@ -453,12 +456,38 @@ const isVerified = computed(() => {
   );
 });
 
+const companyVacancies = computed<Job[]>(() =>
+  Array.isArray(props.company.vacancies)
+    ? (props.company.vacancies as Job[])
+    : [],
+);
+
 const visibleVacancies = computed(() => {
   if (isSuspended.value && !props.isOwner) {
     return [];
   }
-  return props.company.vacancies || [];
+  return companyVacancies.value;
 });
+
+const isJobBookmarked = (job: Job) =>
+  props.isBookmarked
+    ? props.isBookmarked(job as unknown as Record<string, unknown>)
+    : job.isBookmarked;
+
+const isSavedJobBookmarked = (job: Job) =>
+  props.isBookmarked
+    ? props.isBookmarked(job as unknown as Record<string, unknown>)
+    : Boolean(job.isBookmarked);
+
+const isPostBookmarked = (post: Post) =>
+  props.isBookmarked
+    ? props.isBookmarked(post as unknown as Record<string, unknown>)
+    : undefined;
+
+const isSavedPostBookmarked = (post: Post) =>
+  props.isBookmarked
+    ? props.isBookmarked(post as unknown as Record<string, unknown>)
+    : Boolean(post.isBookmarked);
 
 const totalBookmarked = computed(() => {
   return (
@@ -479,7 +508,7 @@ const displayedBookmarksCount = computed(() => {
 
 defineEmits<{
   (e: "update:companyTab", tab: string): void;
-  (e: "previewDoc", doc: any): void;
+  (e: "previewDoc", doc: Record<string, unknown>): void;
   (e: "likeJob", job: Job): void;
   (e: "bookmarkJob", job: Job): void;
   (e: "shareJob", job: Job): void;

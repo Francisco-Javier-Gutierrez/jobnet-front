@@ -17,9 +17,10 @@ const sampleCv: CvData = {
   phone: "+52 55 1234 5678",
   location: "Ciudad de México, MX",
   photoUrl: "https://jobnet.test/avatar.png",
-  sector: "Tecnología",
   skills: ["TypeScript", "Vue 3", "Nuxt", "Tailwind CSS"],
-  languages: [{ idioma: "Inglés", nivel: "Avanzado C1" }],
+  languages: [
+    { idioma: "Inglés", nivel: "Avanzado C1" },
+  ] as unknown as string[],
   experience: [
     {
       puesto: "Tech Lead Frontend",

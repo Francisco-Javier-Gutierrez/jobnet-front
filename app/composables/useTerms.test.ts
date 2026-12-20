@@ -71,7 +71,7 @@ describe("useTerms Composable", () => {
       expect.objectContaining({ method: "GET" }),
     );
     expect(history.value.length).toBe(2);
-    expect(history.value[0].version).toBe("1.1.0");
+    expect(history.value[0]!.version).toBe("1.1.0");
   });
 
   it("should update terms and trigger push / in-app notification broadcast", async () => {

@@ -32,6 +32,15 @@
               >
               Pausada Temporalmente
             </span>
+            <span
+              v-if="hasApplied"
+              class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1"
+            >
+              <span class="material-symbols-outlined text-xs"
+                >check_circle</span
+              >
+              Ya te postulaste
+            </span>
           </div>
 
           <p
@@ -88,7 +97,7 @@
             </span>
             <span
               v-else
-              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
+              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-700 dark:text-primary border border-indigo-500/20"
               title="Plaza única a contratar para esta vacante"
             >
               <span class="material-symbols-outlined text-sm">badge</span>
@@ -154,7 +163,7 @@
           <span v-else class="material-symbols-outlined text-base">send</span>
           <span>{{
             hasApplied
-              ? "Solicitud Enviada"
+              ? "Ya te postulaste"
               : job.estado === "EVALUACION"
                 ? "Vacante en Evaluación"
                 : job.estado === "PAUSADA"

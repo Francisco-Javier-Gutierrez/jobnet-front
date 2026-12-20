@@ -21,7 +21,7 @@
         @click="activeCategory = 'ALL'"
         :class="
           activeCategory === 'ALL'
-            ? 'bg-primary text-white font-bold shadow-sm'
+            ? 'bg-primary text-white font-bold shadow-soft'
             : 'text-on-surface-variant hover:text-on-background'
         "
         class="px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
@@ -35,7 +35,7 @@
         @click="activeCategory = 'Habilidad'"
         :class="
           activeCategory === 'Habilidad'
-            ? 'bg-primary text-white font-bold shadow-sm'
+            ? 'bg-primary text-white font-bold shadow-soft'
             : 'text-on-surface-variant hover:text-on-background'
         "
         class="px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
@@ -49,7 +49,7 @@
         @click="activeCategory = 'Sector'"
         :class="
           activeCategory === 'Sector'
-            ? 'bg-emerald-600 text-white font-bold shadow-sm'
+            ? 'bg-emerald-600 text-white font-bold shadow-soft'
             : 'text-on-surface-variant hover:text-on-background'
         "
         class="px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
@@ -61,7 +61,7 @@
 
     <!-- Suggestions Queue Card -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-sm"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-soft"
     >
       <div
         class="p-6 border-b border-outline-variant/60 flex items-center justify-between bg-surface-container-low/20"
@@ -138,7 +138,7 @@
                 :class="
                   sug.category === 'Sector'
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                    : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+                    : 'bg-indigo-500/10 text-indigo-600 dark:text-primary border-indigo-500/20'
                 "
                 class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase tracking-wider flex items-center gap-1"
               >
@@ -185,7 +185,7 @@
               loading-text="Aprobando..."
               spinner-size="xs"
               @click="approveItem(sug)"
-              class="bg-secondary hover:bg-[#005236] text-white font-semibold text-xs px-4 py-2 rounded-xl active:scale-95 duration-100 shadow-sm cursor-pointer"
+              class="bg-secondary hover:bg-[#005236] text-white font-semibold text-xs px-4 py-2 rounded-xl active:scale-95 duration-100 shadow-soft cursor-pointer"
             />
             <AppActionButton
               type="button"
@@ -243,7 +243,7 @@
             icon="check_circle"
             spinner-size="xs"
             @click="handleResolveChoice('KEEP_EXISTING')"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 px-4 rounded-xl gap-2 shadow-sm cursor-pointer"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 px-4 rounded-xl gap-2 shadow-soft cursor-pointer"
           >
             <span>
               {{
@@ -262,7 +262,7 @@
             icon="edit"
             spinner-size="xs"
             @click="handleResolveChoice('REPLACE_EXISTING')"
-            class="w-full bg-primary hover:bg-primary-container text-white font-bold text-xs py-3 px-4 rounded-xl gap-2 shadow-sm cursor-pointer"
+            class="w-full bg-primary hover:bg-primary-container text-white font-bold text-xs py-3 px-4 rounded-xl gap-2 shadow-soft cursor-pointer"
           >
             <span>
               {{
@@ -298,6 +298,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { apiFetch } from "~/composables/useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
 
@@ -307,15 +308,28 @@ useSeoMeta({
     "Bandeja de moderación para nuevas habilidades técnicas y sectores industriales sugeridos",
 });
 
-const config = useRuntimeConfig();
+interface SkillSuggestion {
+  id: string;
+  name: string;
+  category: string;
+  hasDuplicate?: boolean;
+  existingName?: string;
+  createdAt?: string;
+}
+
+interface ResolveSuggestionResponse {
+  duplicate?: boolean;
+  existingName?: string;
+}
+
 const { showSuccess, showInfo, showError } = useAppFeedback();
-const allSuggestions = ref<any[]>([]);
+const allSuggestions = ref<SkillSuggestion[]>([]);
 const activeCategory = ref<"ALL" | "Habilidad" | "Sector">("ALL");
 const loading = ref(true);
 
 // Modal state
 const showWarningModal = ref(false);
-const selectedSuggestion = ref<any | null>(null);
+const selectedSuggestion = ref<SkillSuggestion | null>(null);
 const existingItemName = ref("");
 const resolvingChoice = ref<
   "KEEP_EXISTING" | "REPLACE_EXISTING" | "ADD_ANYWAY" | null
@@ -341,7 +355,9 @@ const filteredSuggestions = computed(() => {
 const fetchSuggestions = async () => {
   loading.value = true;
   try {
-    const data = await apiFetch<any[]>("/moderator/skills/suggestions");
+    const data = await apiFetch<SkillSuggestion[]>(
+      "/moderator/skills/suggestions",
+    );
     allSuggestions.value = data || [];
   } catch (e) {
     console.error("Error loading catalog suggestions:", e);
@@ -354,7 +370,7 @@ onMounted(() => {
   fetchSuggestions();
 });
 
-const approveItem = async (sug: any) => {
+const approveItem = async (sug: SkillSuggestion) => {
   selectedSuggestion.value = sug;
 
   // If backend precomputed duplicate match on list fetch
@@ -363,13 +379,14 @@ const approveItem = async (sug: any) => {
     showWarningModal.value = true;
     showInfo(
       `Elemento similar detectado: "${sug.existingName}". Selecciona una acción.`,
+      "",
     );
     return;
   }
 
   await runSkillAction(`approve:${sug.id}`, async () => {
     try {
-      const res = await apiFetch<any>(
+      const res = await apiFetch<ResolveSuggestionResponse>(
         `/moderator/skills/suggestions/${sug.id}/resolve`,
         {
           method: "POST",
@@ -380,21 +397,29 @@ const approveItem = async (sug: any) => {
       );
 
       if (res.duplicate) {
-        existingItemName.value = res.existingName;
+        existingItemName.value = res.existingName || "";
         showWarningModal.value = true;
         showInfo(
           `Posible duplicado detectado: "${res.existingName}". ¿Deseas unificar o agregar de todas formas?`,
+          "",
         );
       } else {
         allSuggestions.value = allSuggestions.value.filter(
           (s) => s.id !== sug.id,
         );
-        showSuccess(`"${sug.name}" aprobado y añadido al catálogo oficial.`);
+        showSuccess(
+          `"${sug.name}" aprobado y añadido al catálogo oficial.`,
+          "",
+        );
       }
-    } catch (e: any) {
+    } catch (e) {
       console.error("Error approving catalog suggestion:", e);
       showError(
-        e?.data?.error || "Error al procesar la aprobación de la sugerencia.",
+        "Error al aprobar la sugerencia",
+        extractApiErrorMessage(
+          e,
+          "Error al procesar la aprobación de la sugerencia.",
+        ),
       );
     }
   });
@@ -404,11 +429,12 @@ const handleResolveChoice = async (
   mode: "KEEP_EXISTING" | "REPLACE_EXISTING" | "ADD_ANYWAY",
 ) => {
   if (!selectedSuggestion.value || resolvingChoice.value) return;
+  const currentSuggestion = selectedSuggestion.value;
 
-  const sugName = selectedSuggestion.value.name;
+  const sugName = currentSuggestion.name;
   const existName = existingItemName.value;
 
-  const payload: any = {
+  const payload: Record<string, unknown> = {
     approve: true,
   };
 
@@ -425,33 +451,41 @@ const handleResolveChoice = async (
   resolvingChoice.value = mode;
   try {
     await apiFetch(
-      `/moderator/skills/suggestions/${selectedSuggestion.value.id}/resolve`,
+      `/moderator/skills/suggestions/${currentSuggestion.id}/resolve`,
       {
         method: "POST",
         body: payload,
       },
     );
     allSuggestions.value = allSuggestions.value.filter(
-      (s) => s.id !== selectedSuggestion.value.id,
+      (s) => s.id !== currentSuggestion.id,
     );
 
     if (mode === "KEEP_EXISTING") {
       showSuccess(
         `Se conservó "${existName}" en el catálogo y se descartó la sugerencia.`,
+        "",
       );
     } else if (mode === "REPLACE_EXISTING") {
       showSuccess(
         `Se renombró "${existName}" a "${sugName}" en el catálogo oficial.`,
+        "",
       );
     } else if (mode === "ADD_ANYWAY") {
-      showSuccess(`"${sugName}" se añadió como nuevo elemento independiente.`);
+      showSuccess(
+        `"${sugName}" se añadió como nuevo elemento independiente.`,
+        "",
+      );
     }
 
     showWarningModal.value = false;
     selectedSuggestion.value = null;
-  } catch (e: any) {
+  } catch (e) {
     console.error("Error resolving catalog item choice:", e);
-    showError(e?.data?.error || "Error al resolver la unificación.");
+    showError(
+      "Error al resolver la unificación",
+      extractApiErrorMessage(e, "Error al resolver la unificación."),
+    );
   } finally {
     resolvingChoice.value = null;
   }
@@ -467,10 +501,13 @@ const rejectItem = async (id: string) => {
         },
       });
       allSuggestions.value = allSuggestions.value.filter((s) => s.id !== id);
-      showInfo("Sugerencia rechazada y retirada de la cola.");
-    } catch (e: any) {
+      showInfo("Sugerencia rechazada y retirada de la cola.", "");
+    } catch (e) {
       console.error("Error rejecting suggestion:", e);
-      showError(e?.data?.error || "Error al rechazar la sugerencia.");
+      showError(
+        "Error al rechazar la sugerencia",
+        extractApiErrorMessage(e, "Error al rechazar la sugerencia."),
+      );
     }
   });
 };

@@ -7,7 +7,7 @@
     @click="isMobileDetailModalOpen = false"
   >
     <div
-      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 max-w-2xl w-full h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+      class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 max-w-2xl w-full h-[90vh] flex flex-col shadow-lift overflow-hidden"
       @click.stop
     >
       <!-- Modal Top Bar -->
@@ -208,7 +208,7 @@
         loading-text="Enviando..."
         label="Confirmar y Contactar"
         spinner-size="xs"
-        class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer"
+        class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-bold shadow-soft cursor-pointer"
       />
     </template>
   </AppModal>
@@ -292,7 +292,7 @@
         loading-text="Descartando..."
         label="Confirmar Descarte"
         spinner-size="xs"
-        class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer"
+        class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-soft cursor-pointer"
       />
     </template>
   </AppModal>
@@ -302,13 +302,7 @@
 import { useApplicants } from "~/composables/useApplicants";
 import { useApplicantActions } from "~/composables/useApplicantActions";
 
-const {
-  selectedCandidate,
-  isMobileDetailModalOpen,
-  isPdfViewerOpen,
-  selectedPdfUrl,
-  selectedPdfCandidateName,
-} = useApplicants();
+const { selectedCandidate, isMobileDetailModalOpen } = useApplicants();
 const {
   isInterviewModalOpen,
   interviewDetails,

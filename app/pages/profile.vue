@@ -18,9 +18,9 @@ const handleRedirect = () => {
     }
 
     // Default to 'CANDIDATO' if tipoUsuario is not set (users without Cognito groups)
-    const role = (user as any).tipoUsuario || "CANDIDATO";
+    const role = user.tipoUsuario || "CANDIDATO";
     // Use Cognito sub as primary ID, fall back to email
-    const id = (user as any).id || user.email;
+    const id = user.id || user.email;
 
     if (!id) {
       // Cannot determine user identity at all
@@ -48,12 +48,11 @@ watch([status, data], () => {
 
 <template>
   <div class="flex items-center justify-center min-h-screen bg-background">
-    <div class="flex flex-col items-center gap-4">
-      <div
-        class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"
-      ></div>
+    <div class="flex flex-col items-center gap-3">
+      <BrandMark size="lg" />
+      <span class="meridian-spinner" aria-hidden="true"></span>
       <p
-        class="text-on-surface-variant dark:text-slate-300 font-medium text-sm"
+        class="font-display text-sm font-semibold text-on-surface-variant dark:text-slate-300"
       >
         Cargando tu perfil...
       </p>

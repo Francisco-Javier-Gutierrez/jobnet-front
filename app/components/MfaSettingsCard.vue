@@ -158,7 +158,7 @@
           <button
             type="button"
             @click="goToSetupMfa"
-            class="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary dark:text-indigo-400 font-bold text-xs rounded-xl transition flex items-center gap-1.5 active:scale-95"
+            class="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary dark:text-primary font-bold text-xs rounded-xl transition flex items-center gap-1.5 active:scale-95"
           >
             <span class="material-symbols-outlined text-sm">qr_code_2</span>
             Reconfigurar Dispositivo MFA
@@ -212,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 const props = defineProps<{
   userId: string;
   initialMfaState?: boolean;
@@ -223,7 +224,6 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
-const config = useRuntimeConfig();
 
 const mfaEnabled = ref(props.initialMfaState || false);
 const disabling = ref(false);
@@ -234,7 +234,7 @@ const { data: sessionData } = useAuth();
 
 const isFederatedUser = computed(() => {
   if (props.isFederated !== undefined) return props.isFederated;
-  const user = sessionData.value?.user as any;
+  const user = sessionData.value?.user;
   if (!user) return false;
   return Boolean(
     user.isFederated ||
@@ -260,9 +260,11 @@ const disableMfa = async () => {
   disabling.value = true;
   statusMsg.value = "";
 
-  const s = sessionData.value as Record<string, any> | null;
   const accessToken =
-    sessionData.value?.user?.idToken || s?.accessToken || s?.idToken;
+    (sessionData.value as unknown as { user?: { idToken?: string } } | null)
+      ?.user?.idToken ||
+    sessionData.value?.accessToken ||
+    sessionData.value?.idToken;
 
   try {
     // 1. Disable in Cognito if accessToken is present
@@ -291,9 +293,9 @@ const disableMfa = async () => {
     setTimeout(() => {
       statusMsg.value = "";
     }, 3000);
-  } catch (error: any) {
+  } catch (error) {
     statusSuccess.value = false;
-    statusMsg.value = error.message || "Error al desactivar MFA";
+    statusMsg.value = extractApiErrorMessage(error, "Error al desactivar MFA");
   } finally {
     disabling.value = false;
   }

@@ -1,16 +1,6 @@
-export interface JobComment {
-  id?: string;
-  uniqueId?: string;
-  commentId?: string;
-  author?: string;
-  authorId?: string;
-  authorUuid?: string;
-  authorAvatar?: string;
-  fotoPerfil?: string;
-  content: string;
-  createdAt?: string;
-  replies?: JobComment[];
-}
+import type { PostComment } from "./post";
+
+export type JobComment = PostComment;
 
 export interface Job {
   id?: string;
@@ -50,17 +40,29 @@ export interface Job {
   vacantesDisponibles?: number;
   pdfUrl?: string;
   pdfName?: string;
-  estado?: "ACTIVO" | "EVALUACION" | "CERRADA" | "PAUSADA" | string;
+  estado?:
+    "ACTIVO" | "EVALUACION" | "CERRADA" | "PAUSADA" | "SUSPENDIDA" | string;
   createdAt?: string;
+  liked?: boolean;
   likes?: number;
   likesCount?: number;
   likesList?: string[];
+  likedBy?: string[];
+  likes_list?: string[];
+  bookmarked?: boolean;
   savedBy?: string[];
+  bookmarks?: string[];
   bookmarksList?: string[];
+  bookmarkedBy?: string[];
   bookmarksCount?: number;
   comments?: JobComment[];
   commentsCount?: number;
   sharesCount?: number;
   isLiked?: boolean;
   isBookmarked?: boolean;
+  isVacancy?: boolean;
+  estatus?: string;
+  suspendida?: boolean;
+  maxPostulantes?: number;
+  [key: string]: unknown;
 }

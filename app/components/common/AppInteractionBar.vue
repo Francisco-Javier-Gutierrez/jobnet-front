@@ -130,9 +130,7 @@ const { openProtectedModal } = useProtectedAction();
 const isSharedLocally = ref(false);
 
 const effectiveUserId = computed(() => {
-  return (
-    props.currentUserId || (authSession.value?.user as any)?.id || "anonymous"
-  );
+  return props.currentUserId || authSession.value?.user?.id || "anonymous";
 });
 
 onMounted(() => {
