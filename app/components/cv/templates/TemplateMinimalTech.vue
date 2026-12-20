@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-tech text-slate-800 bg-white mx-auto flex flex-row font-sans"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -93,7 +94,7 @@
             <span
               v-for="(skill, idx) in cv.skills"
               :key="idx"
-              class="px-2 py-0.5 bg-white/15 text-white rounded text-[10px] font-medium"
+              class="px-2 py-0.5 bg-white/15 text-white rounded text-[10px] font-medium whitespace-nowrap"
             >
               {{ skill }}
             </span>
@@ -181,11 +182,13 @@
               :key="idx"
               class="space-y-1"
             >
-              <div class="flex justify-between items-baseline">
-                <span class="text-xs font-bold text-slate-900">
+              <div class="flex justify-between items-baseline gap-4">
+                <span class="text-xs font-bold text-slate-900 min-w-0">
                   {{ exp.puesto || exp.role || exp.title }}
                 </span>
-                <span class="text-[10px] text-slate-500 font-medium">
+                <span
+                  class="text-[10px] text-slate-500 font-medium shrink-0 whitespace-nowrap"
+                >
                   {{ exp.periodo || exp.fecha || exp.dates }}
                 </span>
               </div>
@@ -227,11 +230,13 @@
               :key="idx"
               class="space-y-0.5"
             >
-              <div class="flex justify-between items-baseline">
-                <span class="text-xs font-bold text-slate-900">
+              <div class="flex justify-between items-baseline gap-4">
+                <span class="text-xs font-bold text-slate-900 min-w-0">
                   {{ edu.titulo || edu.degree || edu.carrera }}
                 </span>
-                <span class="text-[10px] text-slate-500 font-medium">
+                <span
+                  class="text-[10px] text-slate-500 font-medium shrink-0 whitespace-nowrap"
+                >
                   {{ edu.periodo || edu.fecha || edu.dates }}
                 </span>
               </div>
@@ -249,6 +254,7 @@
 <script setup lang="ts">
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;

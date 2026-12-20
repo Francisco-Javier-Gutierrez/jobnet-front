@@ -1,7 +1,7 @@
 <template>
   <!-- LEFT COLUMN: Postulantes List (4 Cols) -->
   <div
-    class="lg:col-span-4 bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 flex flex-col min-h-[620px] max-h-[850px] shadow-sm"
+    class="lg:col-span-4 bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 flex flex-col min-h-[620px] max-h-[850px] shadow-soft"
   >
     <div
       class="flex items-center justify-between mb-3 pb-2 border-b border-outline-variant/60"
@@ -52,14 +52,14 @@
         class="w-full text-left p-3.5 rounded-xl border transition cursor-pointer relative group select-none block focus:outline-none"
         :class="[
           isSelectedCandidate(candidate)
-            ? 'bg-primary/15 border-primary ring-2 ring-primary/50 shadow-md dark:bg-primary/30'
+            ? 'bg-primary/15 border-primary ring-2 ring-primary/50 shadow-lift dark:bg-primary/30'
             : 'bg-surface-container-lowest dark:bg-slate-950 border-outline-variant/60 hover:border-primary/60 hover:bg-surface-container-low',
         ]"
       >
         <div class="flex items-start justify-between gap-2 mb-1.5">
           <div class="flex items-center gap-2">
             <div
-              class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm transition"
+              class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-soft transition"
               :class="
                 isSelectedCandidate(candidate)
                   ? 'bg-primary text-white'

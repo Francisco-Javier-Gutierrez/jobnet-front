@@ -266,7 +266,7 @@ export function smartAutoFillGaps(
 } {
   const pack =
     CV_STARTER_PACKS.find((p) => p.id === preferredCategory) ||
-    CV_STARTER_PACKS[0];
+    CV_STARTER_PACKS[0]!;
   const filledFields: string[] = [];
 
   const copy: CvData = {

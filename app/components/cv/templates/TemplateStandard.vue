@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-standard text-slate-800 bg-white mx-auto p-10 flex flex-col justify-between font-sans"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -121,9 +122,13 @@
             :key="idx"
             class="space-y-0.5"
           >
-            <div class="flex justify-between items-baseline font-bold text-xs">
-              <span class="text-slate-900">{{ exp.empresa }}</span>
-              <span class="text-[11px] font-medium text-slate-500">
+            <div
+              class="flex justify-between items-baseline gap-4 font-bold text-xs"
+            >
+              <span class="text-slate-900 min-w-0">{{ exp.empresa }}</span>
+              <span
+                class="text-[11px] font-medium text-slate-500 shrink-0 whitespace-nowrap"
+              >
                 {{ exp.periodo }}
               </span>
             </div>
@@ -157,9 +162,13 @@
             :key="idx"
             class="space-y-0.5"
           >
-            <div class="flex justify-between items-baseline text-xs font-bold">
-              <span class="text-slate-900">{{ edu.institucion }}</span>
-              <span class="text-[11px] font-medium text-slate-500">
+            <div
+              class="flex justify-between items-baseline gap-4 text-xs font-bold"
+            >
+              <span class="text-slate-900 min-w-0">{{ edu.institucion }}</span>
+              <span
+                class="text-[11px] font-medium text-slate-500 shrink-0 whitespace-nowrap"
+              >
                 {{ edu.periodo }}
               </span>
             </div>
@@ -199,7 +208,7 @@
             <span
               v-for="(skill, idx) in cv.skills"
               :key="idx"
-              class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200"
+              class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap"
             >
               {{ skill }}
             </span>
@@ -223,7 +232,7 @@
             <span
               v-for="(lang, idx) in cv.languages"
               :key="idx"
-              class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200"
+              class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap"
             >
               {{ lang }}
             </span>
@@ -245,6 +254,7 @@
 import { computed } from "vue";
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;

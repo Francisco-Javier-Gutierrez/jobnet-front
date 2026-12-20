@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-harvard text-black bg-white mx-auto p-10 flex flex-col justify-between font-serif"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -86,9 +87,13 @@
             :key="idx"
             class="space-y-0.5"
           >
-            <div class="flex justify-between items-baseline font-bold text-xs">
-              <span>{{ exp.empresa || exp.company }}</span>
-              <span class="text-[11px] font-normal italic">
+            <div
+              class="flex justify-between items-baseline gap-4 font-bold text-xs"
+            >
+              <span class="min-w-0">{{ exp.empresa || exp.company }}</span>
+              <span
+                class="text-[11px] font-normal italic shrink-0 whitespace-nowrap"
+              >
                 {{ exp.periodo || exp.fecha || exp.dates }}
               </span>
             </div>
@@ -121,11 +126,15 @@
             :key="idx"
             class="space-y-0.5"
           >
-            <div class="flex justify-between items-baseline text-xs font-bold">
-              <span>{{
+            <div
+              class="flex justify-between items-baseline gap-4 text-xs font-bold"
+            >
+              <span class="min-w-0">{{
                 edu.institucion || edu.institution || edu.escuela
               }}</span>
-              <span class="text-[11px] font-normal italic">
+              <span
+                class="text-[11px] font-normal italic shrink-0 whitespace-nowrap"
+              >
                 {{ edu.periodo || edu.fecha || edu.dates }}
               </span>
             </div>
@@ -162,6 +171,7 @@
 <script setup lang="ts">
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;

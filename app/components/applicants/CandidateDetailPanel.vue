@@ -1,6 +1,6 @@
 <template>
   <div
-    class="hidden lg:flex lg:col-span-8 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-3xl p-5 flex-col min-h-[650px] shadow-sm animate-fadeIn"
+    class="hidden lg:flex lg:col-span-8 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-3xl p-5 flex-col min-h-[650px] shadow-soft animate-fadeIn"
   >
     <template v-if="selectedCandidate">
       <!-- Top Bar -->
@@ -53,7 +53,7 @@
                   )
                 "
                 :to="`/messages?jobId=${selectedCandidate.jobId}&candidateId=${selectedCandidate.id}`"
-                class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm"
+                class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-1 transition shadow-soft"
                 title="Abrir chat en pantalla completa"
               >
                 <span class="material-symbols-outlined text-sm">forum</span>
@@ -72,7 +72,7 @@
                 icon="trending_up"
                 spinner-size="xs"
                 loading-text="Actualizando..."
-                class="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm"
+                class="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-soft"
               >
                 {{
                   selectedCandidate.status === "PENDIENTE"
@@ -134,7 +134,7 @@
             </div>
             <button
               @click="openPdfViewer(selectedCandidate)"
-              class="px-3 py-1.5 bg-primary hover:bg-primary-container text-white text-xs font-bold rounded-xl transition shadow-sm"
+              class="px-3 py-1.5 bg-primary hover:bg-primary-container text-white text-xs font-bold rounded-xl transition shadow-soft"
             >
               Abrir CV PDF
             </button>
@@ -213,9 +213,12 @@
               :isLoadingMessages="isLoadingMessages"
               :userId="userId"
               :isUploading="isUploading"
-              :pendingAttachment="pendingAttachment"
+              :stagedFile="stagedFile"
+              :previewModal="previewModal"
               :isImageUrl="isImageUrl"
               :openImagePreview="openImagePreview"
+              :openPdfViewer="openChatPdfViewer"
+              :closePreviewModal="closePreviewModal"
               :downloadAttachment="downloadAttachment"
               :isDownloadingAttachment="isDownloadingAttachment"
               :formatTime="formatTime"
@@ -279,12 +282,7 @@ import { useApplicants } from "~/composables/useApplicants";
 import { useApplicantActions } from "~/composables/useApplicantActions";
 import { useMessages } from "~/composables/useMessages";
 
-const {
-  selectedCandidate,
-  isPdfViewerOpen,
-  selectedPdfUrl,
-  selectedPdfCandidateName,
-} = useApplicants();
+const { selectedCandidate } = useApplicants();
 const {
   getStatusBadgeClass,
   getStatusLabel,
@@ -300,7 +298,8 @@ const {
   messages,
   isLoadingMessages,
   isUploading,
-  pendingAttachment,
+  stagedFile,
+  previewModal,
   messageContainer,
   fileInput,
   selectChat,
@@ -308,6 +307,8 @@ const {
   handleFileUpload,
   isImageUrl,
   openImagePreview,
+  openPdfViewer: openChatPdfViewer,
+  closePreviewModal,
   downloadAttachment,
   isDownloadingAttachment,
   formatTime,

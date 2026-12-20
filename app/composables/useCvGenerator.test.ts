@@ -11,6 +11,7 @@ import {
   resolveCvPrintTarget,
   cleanupNativePrintRoot,
   sanitizePdfCloneNode,
+  sanitizePdfCloneEachNode,
   buildLetterPdfFromCanvas,
   PRINT_ROOT_ID,
 } from "./useCvGenerator";
@@ -161,7 +162,92 @@ describe("useCvGenerator & RF-123 Anonymous Mode", () => {
       expect(result.photoUrl).toBe("https://jobnet.test/photo.jpg");
       expect(result.skills).toEqual(["Vue.js", "TypeScript", "Tailwind CSS"]);
       expect(result.links).toHaveLength(1);
-      expect(result.links[0].label).toBe("GitHub");
+      expect(result.links[0]!.label).toBe("GitHub");
+    });
+
+    it("should map profile settings education (grado, anioInicio, anioGraduacion, enCurso) and experience (organización, fechaInicio, fechaFin, actualmente)", () => {
+      const mockProfile: any = {
+        nombre: "Luis Pérez",
+        educacion: [
+          {
+            grado: "Ingeniería en Sistemas",
+            institucion: "IPN",
+            anioInicio: 2017,
+            anioGraduacion: 2021,
+            enCurso: false,
+          },
+          {
+            grado: "Maestría en IA",
+            institucion: "UNAM",
+            anioInicio: 2024,
+            enCurso: true,
+          },
+        ],
+        experiencia: [
+          {
+            puesto: "Frontend Dev",
+            organización: "Acme MX",
+            fechaInicio: "2021-06",
+            fechaFin: "2023-12",
+            actualmente: false,
+            descripcion: "Desarrollo en Vue 3",
+          },
+          {
+            puesto: "Tech Lead",
+            organizacion: "JobNet",
+            fechaInicio: "2024-01",
+            actualmente: true,
+          },
+        ],
+      };
+
+      const result = normalizeProfileToCvData(mockProfile);
+
+      expect(result.education).toEqual([
+        {
+          titulo: "Ingeniería en Sistemas",
+          grado: "Ingeniería en Sistemas",
+          institucion: "IPN",
+          anioInicio: 2017,
+          anioGraduacion: 2021,
+          enCurso: false,
+          periodo: "2017 - 2021",
+          descripcion: "",
+        },
+        {
+          titulo: "Maestría en IA",
+          grado: "Maestría en IA",
+          institucion: "UNAM",
+          anioInicio: 2024,
+          anioGraduacion: "",
+          enCurso: true,
+          periodo: "2024 - En curso",
+          descripcion: "",
+        },
+      ]);
+
+      expect(result.experience).toEqual([
+        {
+          puesto: "Frontend Dev",
+          empresa: "Acme MX",
+          organización: "Acme MX",
+          fechaInicio: "2021-06",
+          fechaFin: "2023-12",
+          actualmente: false,
+          periodo: "2021-06 - 2023-12",
+          descripcion: "Desarrollo en Vue 3",
+        },
+        {
+          puesto: "Tech Lead",
+          empresa: "JobNet",
+          organización: "JobNet",
+          fechaInicio: "2024-01",
+          fechaFin: "",
+          actualmente: true,
+          periodo: "2024-01 - Presente",
+          descripcion: "",
+        },
+      ]);
     });
 
     it("should handle location as an object and enlacesWeb as an object in standard mode", () => {
@@ -376,7 +462,7 @@ describe("useCvGenerator & RF-123 Anonymous Mode", () => {
     });
   });
 
-  describe("downloadPdf (Option B Native Vector Print)", () => {
+  describe("downloadPdf (Direct Carta PDF Download)", () => {
     const { downloadPdf } = useCvGenerator();
 
     it("should throw error when called on server without window", async () => {
@@ -390,71 +476,113 @@ describe("useCvGenerator & RF-123 Anonymous Mode", () => {
       (globalThis as any).window = originalWindow;
     });
 
-    it("should work with default arguments and clean up print root on afterprint", async () => {
-      document.title = "JobNet Profile";
+    it("should generate and trigger direct download with default filename without opening window.print", async () => {
+      const createObjectURLSpy = vi
+        .spyOn(URL, "createObjectURL")
+        .mockReturnValue("blob:mock-cv-url");
+      const revokeObjectURLSpy = vi
+        .spyOn(URL, "revokeObjectURL")
+        .mockImplementation(() => {});
+      const clickSpy = vi
+        .spyOn(HTMLAnchorElement.prototype, "click")
+        .mockImplementation(() => {});
+
       const dummyElement = document.createElement("div");
       dummyElement.className = "cv-letter-page";
-      dummyElement.style.margin = "12px";
 
       await downloadPdf(dummyElement);
 
-      expect(mockWindowPrint).toHaveBeenCalledTimes(1);
-      expect(document.body.classList.contains("cv-printing")).toBe(true);
-      expect(document.getElementById(PRINT_ROOT_ID)).not.toBeNull();
-      expect(document.title).toBe("CV_Candidato_Carta");
+      expect(mockWindowPrint).not.toHaveBeenCalled();
+      expect(mockDomToCanvas).toHaveBeenCalledTimes(1);
+      expect(createObjectURLSpy).toHaveBeenCalledTimes(1);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(revokeObjectURLSpy).toHaveBeenCalledWith("blob:mock-cv-url");
       expect(mockShowSuccess).toHaveBeenCalledWith(
         "CV Descargado",
         expect.stringContaining("tamaño Carta"),
         expect.any(Number),
       );
 
-      window.dispatchEvent(new Event("afterprint"));
-      expect(document.body.classList.contains("cv-printing")).toBe(false);
-      expect(document.getElementById(PRINT_ROOT_ID)).toBeNull();
-      expect(document.title).toBe("JobNet Profile");
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+      clickSpy.mockRestore();
     });
 
-    it("should print standard PDF with candidate name in document title", async () => {
+    it("should download standard PDF with candidate name in filename", async () => {
+      const createObjectURLSpy = vi
+        .spyOn(URL, "createObjectURL")
+        .mockReturnValue("blob:mock-cv-url");
+      const revokeObjectURLSpy = vi
+        .spyOn(URL, "revokeObjectURL")
+        .mockImplementation(() => {});
+      let downloadedName = "";
+      const clickSpy = vi
+        .spyOn(HTMLAnchorElement.prototype, "click")
+        .mockImplementation(function (this: HTMLAnchorElement) {
+          downloadedName = this.download;
+        });
+
       const dummyElement = document.createElement("div");
       await downloadPdf(dummyElement, "María López", false);
 
-      expect(mockWindowPrint).toHaveBeenCalledTimes(1);
-      expect(document.title).toBe("CV_María_López_Carta");
+      expect(mockWindowPrint).not.toHaveBeenCalled();
+      expect(downloadedName).toBe("CV_María_López_Carta.pdf");
       expect(mockShowSuccess).toHaveBeenCalledWith(
         "CV Descargado",
         expect.stringContaining("tamaño Carta"),
         expect.any(Number),
       );
+
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+      clickSpy.mockRestore();
     });
 
-    it("should print anonymous PDF with sanitized title and impartial feedback (RF-123)", async () => {
+    it("should download anonymous PDF with sanitized filename and impartial feedback (RF-123)", async () => {
+      const createObjectURLSpy = vi
+        .spyOn(URL, "createObjectURL")
+        .mockReturnValue("blob:mock-cv-url");
+      const revokeObjectURLSpy = vi
+        .spyOn(URL, "revokeObjectURL")
+        .mockImplementation(() => {});
+      let downloadedName = "";
+      const clickSpy = vi
+        .spyOn(HTMLAnchorElement.prototype, "click")
+        .mockImplementation(function (this: HTMLAnchorElement) {
+          downloadedName = this.download;
+        });
+
       const dummyElement = document.createElement("div");
       await downloadPdf(dummyElement, "María López", true);
 
-      expect(mockWindowPrint).toHaveBeenCalledTimes(1);
-      expect(document.title).toBe("CV_Anonimo_Carta");
+      expect(mockWindowPrint).not.toHaveBeenCalled();
+      expect(downloadedName).toBe("CV_Anonimo_Carta.pdf");
       expect(mockShowSuccess).toHaveBeenCalledWith(
         "CV Anónimo Descargado",
         expect.stringContaining("Modo Anónimo"),
         expect.any(Number),
       );
+
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+      clickSpy.mockRestore();
     });
 
-    it("handles errors during print setup gracefully without leaving dangling afterprint listeners", async () => {
-      const removeSpy = vi.spyOn(window, "removeEventListener");
+    it("handles errors during PDF generation gracefully without leaking object URLs", async () => {
+      const revokeObjectURLSpy = vi
+        .spyOn(URL, "revokeObjectURL")
+        .mockImplementation(() => {});
       const badEl = {
         querySelector: () => {
-          throw new Error("Print target failure");
+          throw new Error("Capture target failure");
         },
       } as unknown as HTMLElement;
 
       await expect(downloadPdf(badEl, "Ana", false)).rejects.toThrow(
-        "Print target failure",
+        "Capture target failure",
       );
-      expect(removeSpy).toHaveBeenCalledWith(
-        "afterprint",
-        expect.any(Function),
-      );
+      expect(revokeObjectURLSpy).not.toHaveBeenCalled();
+      revokeObjectURLSpy.mockRestore();
     });
   });
 
@@ -809,6 +937,73 @@ describe("useCvGenerator & RF-123 Anonymous Mode", () => {
       delete (globalThis as any).document;
       expect(() => cleanupNativePrintRoot()).not.toThrow();
       (globalThis as any).document = origDocument;
+    });
+
+    it("releases computed pixel dimensions on cloned text and layout nodes while preserving fixed elements", () => {
+      const chip = document.createElement("span");
+      chip.className = "px-2.5 py-0.5 whitespace-nowrap";
+      chip.style.width = "28.5px";
+      chip.style.inlineSize = "28.5px";
+      chip.style.height = "18px";
+      chip.style.blockSize = "18px";
+      chip.style.fontKerning = "normal";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "text-xs font-bold min-w-0";
+      titleSpan.style.width = "190px";
+      titleSpan.style.inlineSize = "190px";
+      titleSpan.style.height = "16px";
+      titleSpan.style.blockSize = "16px";
+
+      const flexRow = document.createElement("div");
+      flexRow.className = "flex justify-between items-baseline gap-4";
+      flexRow.style.width = "640px";
+      flexRow.style.height = "16px";
+      flexRow.style.blockSize = "16px";
+
+      const dot = document.createElement("span");
+      dot.className = "w-2 h-2 rounded-full";
+      dot.style.width = "8px";
+      dot.style.height = "8px";
+
+      const avatar = document.createElement("img");
+      avatar.style.width = "80px";
+      avatar.style.height = "80px";
+
+      const page = document.createElement("div");
+      page.className = "cv-letter-page";
+      page.style.width = "816px";
+      page.style.height = "1056px";
+
+      sanitizePdfCloneEachNode(chip);
+      sanitizePdfCloneEachNode(titleSpan);
+      sanitizePdfCloneEachNode(flexRow);
+      sanitizePdfCloneEachNode(dot);
+      sanitizePdfCloneEachNode(avatar);
+      sanitizePdfCloneEachNode(page);
+      sanitizePdfCloneEachNode(document.createTextNode("plain"));
+
+      expect(chip.style.width).toBe("");
+      expect(chip.style.inlineSize).toBe("");
+      expect(chip.style.height).toBe("");
+      expect(chip.style.blockSize).toBe("");
+      expect(chip.style.fontKerning).toBe("auto");
+
+      expect(titleSpan.style.width).toBe("");
+      expect(titleSpan.style.inlineSize).toBe("");
+      expect(titleSpan.style.height).toBe("");
+      expect(titleSpan.style.blockSize).toBe("");
+
+      expect(flexRow.style.height).toBe("");
+      expect(flexRow.style.blockSize).toBe("");
+      expect(flexRow.style.width).toBe("640px");
+
+      expect(dot.style.width).toBe("8px");
+      expect(dot.style.height).toBe("8px");
+      expect(avatar.style.width).toBe("80px");
+      expect(avatar.style.height).toBe("80px");
+      expect(page.style.width).toBe("816px");
+      expect(page.style.height).toBe("1056px");
     });
 
     it("slices single, tolerance-adjusted, and multi-page Carta PDFs cleanly via buildLetterPdfFromCanvas", () => {

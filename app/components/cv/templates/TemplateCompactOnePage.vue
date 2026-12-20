@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-compact text-slate-900 bg-white mx-auto p-6 flex flex-col justify-between font-sans leading-tight"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -69,14 +70,16 @@
             :key="idx"
             class="space-y-0.5"
           >
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs font-bold text-slate-900">
+            <div class="flex justify-between items-baseline gap-4">
+              <span class="text-xs font-bold text-slate-900 min-w-0">
                 {{ exp.puesto || exp.role || exp.title }} —
                 <span class="font-semibold text-slate-600">{{
                   exp.empresa || exp.company
                 }}</span>
               </span>
-              <span class="text-[10px] text-slate-500 font-medium">
+              <span
+                class="text-[10px] text-slate-500 font-medium shrink-0 whitespace-nowrap"
+              >
                 {{ exp.periodo || exp.fecha || exp.dates }}
               </span>
             </div>
@@ -114,11 +117,15 @@
               <div class="text-xs font-bold text-slate-900">
                 {{ edu.titulo || edu.degree || edu.carrera }}
               </div>
-              <div class="flex justify-between text-[10px] text-slate-500">
-                <span>{{
+              <div
+                class="flex justify-between items-baseline gap-3 text-[10px] text-slate-500"
+              >
+                <span class="min-w-0">{{
                   edu.institucion || edu.institution || edu.escuela
                 }}</span>
-                <span>{{ edu.periodo || edu.fecha || edu.dates }}</span>
+                <span class="shrink-0 whitespace-nowrap">{{
+                  edu.periodo || edu.fecha || edu.dates
+                }}</span>
               </div>
             </div>
           </div>
@@ -139,7 +146,7 @@
             <span
               v-for="(skill, idx) in cv.skills"
               :key="idx"
-              class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-800 rounded font-medium border border-slate-200"
+              class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-800 rounded font-medium border border-slate-200 whitespace-nowrap"
             >
               {{ skill }}
             </span>
@@ -189,6 +196,7 @@
 <script setup lang="ts">
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;

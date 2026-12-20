@@ -1,8 +1,10 @@
 import type { CandidateProfile } from "~/types/candidate";
-import type { CvData, CvOptions, CvTemplateId, CvColorTheme } from "~/types/cv";
+import type { CvData, CvOptions, CvColorTheme } from "~/types/cv";
 import { useUploadStore } from "~/stores/upload";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import { apiFetch } from "~/composables/useApiClient";
+import { extractApiErrorMessage } from "~/utils/apiError";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 export const QUICK_STAR_VERBS = [
   "Lideré",
@@ -82,8 +84,19 @@ export function appendActionVerb(
 export async function waitForElementAssets(root: HTMLElement): Promise<void> {
   const tasks: Promise<unknown>[] = [];
 
-  if (typeof document !== "undefined" && document.fonts?.ready) {
-    tasks.push(document.fonts.ready);
+  if (typeof document !== "undefined" && document.fonts) {
+    // Fuerza la carga explícita de la misma fuente que usa la página (Inter)
+    // antes de capturar el CV, para que el PDF no mida con una fuente fallback.
+    if (typeof document.fonts.load === "function") {
+      for (const weight of ["400", "500", "600", "700"]) {
+        tasks.push(
+          document.fonts.load(`${weight} 16px "Inter"`).catch(() => undefined),
+        );
+      }
+    }
+    if (document.fonts.ready) {
+      tasks.push(document.fonts.ready);
+    }
   }
 
   const images = Array.from(root.querySelectorAll?.("img") ?? []);
@@ -136,6 +149,50 @@ export function cleanupNativePrintRoot(previousTitle?: string): void {
   }
 }
 
+const TEXT_AUTO_SIZE_TAGS = new Set([
+  "SPAN",
+  "A",
+  "P",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "LI",
+  "LABEL",
+  "STRONG",
+  "EM",
+  "B",
+  "I",
+  "SMALL",
+]);
+
+const CONTAINER_AUTO_HEIGHT_TAGS = new Set([
+  "DIV",
+  "SECTION",
+  "HEADER",
+  "FOOTER",
+  "MAIN",
+  "ASIDE",
+  "ARTICLE",
+  "UL",
+  "OL",
+]);
+
+const MEDIA_OR_FIXED_TAGS = new Set([
+  "IMG",
+  "SVG",
+  "CANVAS",
+  "VIDEO",
+  "IFRAME",
+  "HR",
+]);
+const EXPLICIT_WIDTH_CLASS_RE =
+  /(?:^|\s)w-(?:px|\d+(?:\.\d+)?|\[[^\]]+\])(?=\s|$)/;
+const EXPLICIT_HEIGHT_CLASS_RE =
+  /(?:^|\s)h-(?:px|\d+(?:\.\d+)?|\[[^\]]+\])(?=\s|$)/;
+
 /**
  * Normalizes cloned DOM attributes before capture or print so zoom transforms
  * and modal shadows never alter layout inside the Carta output.
@@ -145,14 +202,73 @@ export function sanitizePdfCloneNode(cloned: Node): void {
     cloned.style.margin = "0";
     cloned.style.boxShadow = "none";
     cloned.style.transform = "none";
+    if (cloned.classList.contains("cv-letter-page")) {
+      // Fuente explícita idéntica a la página para que el clon del PDF mida igual.
+      cloned.style.fontFamily = CV_PAGE_FONT_FAMILY;
+    }
   }
+}
+
+/**
+ * Releases modern-screenshot's computed pixel dimensions on cloned text and
+ * flow containers so minor font-metric differences cannot force single-word
+ * badges to wrap or multi-line titles to overlap subsequent lines.
+ */
+export function sanitizePdfCloneEachNode(cloned: Node): void {
+  if (!(cloned instanceof HTMLElement)) {
+    return;
+  }
+
+  if (
+    cloned.classList.contains("cv-letter-page") ||
+    MEDIA_OR_FIXED_TAGS.has(cloned.tagName)
+  ) {
+    return;
+  }
+
+  const className =
+    typeof cloned.className === "string" ? cloned.className : "";
+  const hasExplicitWidth = EXPLICIT_WIDTH_CLASS_RE.test(className);
+  const hasExplicitHeight = EXPLICIT_HEIGHT_CLASS_RE.test(className);
+
+  cloned.style.fontKerning = "auto";
+
+  if (TEXT_AUTO_SIZE_TAGS.has(cloned.tagName)) {
+    if (!hasExplicitWidth) {
+      cloned.style.width = "";
+      cloned.style.inlineSize = "";
+    }
+    if (!hasExplicitHeight) {
+      cloned.style.height = "";
+      cloned.style.blockSize = "";
+    }
+    return;
+  }
+
+  if (CONTAINER_AUTO_HEIGHT_TAGS.has(cloned.tagName) && !hasExplicitHeight) {
+    cloned.style.height = "";
+    cloned.style.blockSize = "";
+  }
+}
+
+interface PdfDocumentLike {
+  setProperties: (properties: Record<string, string>) => void;
+  internal?: {
+    pageSize?: {
+      getWidth?: () => number;
+      getHeight?: () => number;
+    };
+  };
+  addPage: () => void;
+  addImage: (...args: unknown[]) => void;
+  output: (type: string) => Blob;
 }
 
 /**
  * Slices a rasterized high-DPI canvas cleanly onto US Letter jsPDF pages.
  */
 export function buildLetterPdfFromCanvas(
-  jsPDFCtor: new (options?: any) => any,
+  jsPDFCtor: new (options?: Record<string, unknown>) => unknown,
   canvas: HTMLCanvasElement,
   pdfMeta?: { title?: string; author?: string; subject?: string },
 ): Blob {
@@ -161,7 +277,7 @@ export function buildLetterPdfFromCanvas(
     format: "letter", // 215.9mm x 279.4mm (8.5in x 11in)
     orientation: "portrait",
     compress: true,
-  });
+  }) as unknown as PdfDocumentLike;
 
   if (pdfMeta && pdf && typeof pdf.setProperties === "function") {
     pdf.setProperties({
@@ -278,10 +394,23 @@ export const CV_COLOR_THEMES: CvColorTheme[] = [
   },
 ];
 
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function toPeriodValue(value: unknown): string | number {
+  return typeof value === "string" || typeof value === "number" ? value : "";
+}
+
 export function useCvGenerator() {
   const uploadStore = useUploadStore();
-  const { showSuccess, showError, showInfo } = useAppFeedback();
-  const config = useRuntimeConfig();
+  const { showSuccess, showError } = useAppFeedback();
 
   const isGenerating = ref(false);
   const isSavingToProfile = ref(false);
@@ -349,17 +478,17 @@ export function useCvGenerator() {
 
     // Name formatting
     let displayName =
-      profile.nombre ||
-      profile.nombreCompleto ||
-      profile.name ||
-      fallbackUser?.name ||
+      asString(profile.nombre) ||
+      asString(profile.nombreCompleto) ||
+      asString(profile.name) ||
+      asString(fallbackUser?.name) ||
       "Tu Nombre Completo";
 
     if (isAnonymous) {
       const rawId =
-        anonymousOptions?.anonymousId ||
-        profile.id ||
-        fallbackUser?.id ||
+        asString(anonymousOptions?.anonymousId) ||
+        asString(profile.id) ||
+        asString(fallbackUser?.id) ||
         "ANON";
       const shortId =
         rawId.length > 6 ? rawId.slice(-6).toUpperCase() : rawId.toUpperCase();
@@ -369,88 +498,148 @@ export function useCvGenerator() {
     return {
       name: displayName,
       title:
-        profile.tituloProfesional ||
-        profile.titularProfesional ||
-        profile.titular ||
-        profile.sector ||
-        profile.puestoDeseado ||
+        asString(profile.tituloProfesional) ||
+        asString(profile.titularProfesional) ||
+        asString(profile.titular) ||
+        asString(profile.sector) ||
+        asString(profile.puestoDeseado) ||
         "Profesional",
       email: isAnonymous
         ? ""
-        : profile.email ||
-          profile.correo ||
-          fallbackUser?.email ||
+        : asString(profile.email) ||
+          asString(profile.correo) ||
+          asString(fallbackUser?.email) ||
           "tu.correo@ejemplo.com",
       phone: isAnonymous
         ? ""
-        : profile.telefono || profile.telefonoContacto || "",
+        : asString(profile.telefono) ||
+          asString(profile.telefonoContacto) ||
+          "",
       location: locationStr || "México",
       bio:
-        profile.biografia ||
-        profile.bio ||
-        profile.descripcion ||
-        profile.resumenProfesional ||
+        asString(profile.biografia) ||
+        asString(profile.bio) ||
+        asString(profile.descripcion) ||
+        asString(profile.resumenProfesional) ||
         "",
       photoUrl: isAnonymous
         ? ""
-        : profile.fotoPerfil ||
-          profile.avatarUrl ||
-          profile.avatar ||
-          fallbackUser?.image ||
+        : asString(profile.fotoPerfil) ||
+          asString(profile.avatarUrl) ||
+          asString(profile.avatar) ||
+          asString(fallbackUser?.image) ||
           "",
       skills: Array.isArray(profile.habilidades)
         ? profile.habilidades
         : Array.isArray(profile.skills)
           ? profile.skills
           : [],
-      languages: Array.isArray(profile.idiomas) ? profile.idiomas : [],
+      languages: Array.isArray(profile.idiomas)
+        ? (profile.idiomas as unknown as string[])
+        : [],
       education: Array.isArray(profile.educacion)
-        ? profile.educacion.map((edu: any) => ({
-            titulo:
-              edu.titulo ||
-              edu.degree ||
-              edu.carrera ||
-              edu.nombre ||
-              "Título / Grado",
-            institucion:
-              edu.institucion ||
-              edu.institution ||
-              edu.universidad ||
-              edu.escuela ||
-              "Institución",
-            periodo:
-              edu.periodo ||
-              edu.dates ||
-              (edu.anoInicio
-                ? `${edu.anoInicio} - ${edu.actualmente ? "Presente" : edu.anoFin || "Graduado"}`
-                : ""),
-            descripcion:
-              edu.descripcion || edu.description || edu.campoEstudio || "",
-          }))
+        ? profile.educacion.map((entry) => {
+            const edu = asRecord(entry);
+            const rawPeriodo =
+              asString(edu.periodo) || asString(edu.dates) || "";
+            const periodoParts = rawPeriodo.split(/\s*[-—–]\s*/);
+            const rawStart =
+              edu.anioInicio ?? edu.anoInicio ?? periodoParts[0]?.trim() ?? "";
+            const rawEndPart = periodoParts[1]?.trim() ?? "";
+            const isOngoing = Boolean(
+              edu.enCurso ||
+              edu.actualmente ||
+              /^(en curso|presente|actual|actualmente)$/i.test(rawEndPart),
+            );
+            const rawEnd = isOngoing
+              ? ""
+              : (edu.anioGraduacion ?? edu.anoFin ?? rawEndPart);
+            const computedPeriodo =
+              asString(edu.periodo) ||
+              asString(edu.dates) ||
+              (rawStart
+                ? `${rawStart} - ${isOngoing ? "En curso" : rawEnd || "Graduado"}`
+                : "");
+            const titulo =
+              asString(edu.titulo) ||
+              asString(edu.grado) ||
+              asString(edu.degree) ||
+              asString(edu.carrera) ||
+              asString(edu.nombre) ||
+              "Título / Grado";
+
+            return {
+              titulo,
+              grado: titulo,
+              institucion:
+                asString(edu.institucion) ||
+                asString(edu.institution) ||
+                asString(edu.universidad) ||
+                asString(edu.escuela) ||
+                "Institución",
+              anioInicio: toPeriodValue(rawStart),
+              anioGraduacion: toPeriodValue(rawEnd),
+              enCurso: isOngoing,
+              periodo: computedPeriodo,
+              descripcion:
+                asString(edu.descripcion) ||
+                asString(edu.description) ||
+                asString(edu.campoEstudio) ||
+                "",
+            };
+          })
         : [],
       experience: Array.isArray(profile.experiencia)
-        ? profile.experiencia.map((exp: any) => ({
-            puesto:
-              exp.puesto ||
-              exp.cargo ||
-              exp.role ||
-              exp.title ||
-              exp.posicion ||
-              "Puesto / Cargo",
-            empresa: exp.empresa || exp.company || "Empresa",
-            periodo:
-              exp.periodo ||
-              exp.dates ||
-              (exp.anoInicio
-                ? `${exp.anoInicio} - ${exp.actualmente ? "Presente" : exp.anoFin || "Presente"}`
-                : ""),
-            descripcion:
-              exp.descripcion ||
-              exp.description ||
-              (Array.isArray(exp.logros) && exp.logros.length > 0
-                ? exp.logros.map((l: string) => `• ${l}`).join("\n")
-                : ""),
-          }))
+        ? profile.experiencia.map((entry) => {
+            const exp = asRecord(entry);
+            const rawPeriodo =
+              asString(exp.periodo) || asString(exp.dates) || "";
+            const periodoParts = rawPeriodo.split(/\s*[-—–]\s*/);
+            const rawStart =
+              exp.fechaInicio ?? exp.anoInicio ?? periodoParts[0]?.trim() ?? "";
+            const rawEndPart = periodoParts[1]?.trim() ?? "";
+            const isCurrent = Boolean(
+              exp.actualmente ||
+              /^(presente|actual|actualmente)$/i.test(rawEndPart),
+            );
+            const rawEnd = isCurrent
+              ? ""
+              : (exp.fechaFin ?? exp.anoFin ?? rawEndPart);
+            const computedPeriodo =
+              asString(exp.periodo) ||
+              asString(exp.dates) ||
+              (rawStart
+                ? `${rawStart} - ${isCurrent ? "Presente" : rawEnd || "Presente"}`
+                : "");
+            const empresa =
+              asString(exp.empresa) ||
+              asString(exp.organización) ||
+              asString(exp.organizacion) ||
+              asString(exp.company) ||
+              "Empresa";
+
+            return {
+              puesto:
+                asString(exp.puesto) ||
+                asString(exp.cargo) ||
+                asString(exp.role) ||
+                asString(exp.title) ||
+                asString(exp.posicion) ||
+                "Puesto / Cargo",
+              empresa,
+              organización: empresa,
+              fechaInicio: String(rawStart),
+              fechaFin: String(rawEnd),
+              actualmente: isCurrent,
+              periodo: computedPeriodo,
+              descripcion:
+                asString(exp.descripcion) ||
+                asString(exp.description) ||
+                (Array.isArray(exp.logros) && exp.logros.length > 0
+                  ? exp.logros.map((l) => `• ${String(l)}`).join("\n")
+                  : ""),
+            };
+          })
         : [],
       links: linksList,
     };
@@ -465,7 +654,10 @@ export function useCvGenerator() {
     _filename: string = "Curriculum_Vitae.pdf",
     pdfMeta?: { title?: string; author?: string; subject?: string },
   ): Promise<Blob> {
-    if (typeof window === "undefined" || (import.meta as any).server) {
+    if (
+      typeof window === "undefined" ||
+      (import.meta as unknown as { server?: boolean }).server
+    ) {
       throw new Error("PDF generation is only supported in browser client.");
     }
 
@@ -506,8 +698,10 @@ export function useCvGenerator() {
           margin: "0",
           boxShadow: "none",
           transform: "none",
+          fontFamily: CV_PAGE_FONT_FAMILY,
         },
         onCloneNode: sanitizePdfCloneNode,
+        onCloneEachNode: sanitizePdfCloneEachNode,
       });
 
       return buildLetterPdfFromCanvas(jsPDF, canvas, pdfMeta);
@@ -518,67 +712,49 @@ export function useCvGenerator() {
   }
 
   /**
-   * Direct vector Carta print / "Save as PDF" via native browser engine (Option B)
+   * Direct Carta PDF download without opening the browser print dialog.
    */
   async function downloadPdf(
     element: HTMLElement,
     candidateName: string = "Candidato",
     isAnonymous: boolean = false,
   ): Promise<void> {
-    if (typeof window === "undefined" || (import.meta as any).server) {
+    if (
+      typeof window === "undefined" ||
+      (import.meta as unknown as { server?: boolean }).server
+    ) {
       throw new Error("PDF generation is only supported in browser client.");
     }
 
     const cleanName = isAnonymous
       ? "Anonimo"
       : candidateName.replace(/\s+/g, "_");
-    const filename = `CV_${cleanName}_Carta`;
+    const filename = `CV_${cleanName}_Carta.pdf`;
 
-    isGenerating.value = true;
-    statusMessage.value = "Preparando vista de impresión Carta...";
+    const blob = await generatePdfBlob(element, filename, {
+      title: isAnonymous ? "CV Anónimo - JobNet" : `CV ${candidateName}`,
+      author: isAnonymous ? "JobNet Impartial Recruitment" : candidateName,
+      subject: isAnonymous ? "Postulación Imparcial" : "Perfil Profesional",
+    });
 
-    const previousTitle = document.title;
-    let printRootAttached = false;
-
-    const handleAfterPrint = () => {
-      cleanupNativePrintRoot(previousTitle);
-      window.removeEventListener("afterprint", handleAfterPrint);
-    };
-
+    const blobUrl = URL.createObjectURL(blob);
     try {
-      const printTarget = resolveCvPrintTarget(element);
-      await waitForElementAssets(printTarget);
-
-      cleanupNativePrintRoot();
-
-      const printRoot = document.createElement("div");
-      printRoot.id = PRINT_ROOT_ID;
-      printRoot.setAttribute("aria-hidden", "true");
-
-      const clonedPage = printTarget.cloneNode(true) as HTMLElement;
-      sanitizePdfCloneNode(clonedPage);
-      printRoot.appendChild(clonedPage);
-
-      document.body.appendChild(printRoot);
-      document.body.classList.add("cv-printing");
-      document.title = filename;
-      printRootAttached = true;
-
-      window.addEventListener("afterprint", handleAfterPrint, { once: true });
-      window.print();
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     } finally {
-      isGenerating.value = false;
-      statusMessage.value = "";
-      if (!printRootAttached) {
-        window.removeEventListener("afterprint", handleAfterPrint);
-      }
+      URL.revokeObjectURL(blobUrl);
     }
 
     showSuccess(
       isAnonymous ? "CV Anónimo Descargado" : "CV Descargado",
       isAnonymous
-        ? "Tu CV en Modo Anónimo está listo para guardar como PDF vectorial (tamaño Carta)."
-        : "Selecciona «Guardar como PDF» en la ventana de impresión para exportarlo 1:1 en tamaño Carta.",
+        ? "Tu CV en Modo Anónimo se descargó directamente en formato PDF (tamaño Carta)."
+        : "Tu CV se descargó directamente en formato PDF (tamaño Carta).",
       4000,
     );
   }
@@ -637,8 +813,11 @@ export function useCvGenerator() {
         showError("Error al Guardar CV", err);
         return { success: false, error: err };
       }
-    } catch (e: any) {
-      const err = e.message || "Error al actualizar CV en el perfil.";
+    } catch (e) {
+      const err = extractApiErrorMessage(
+        e,
+        "Error al actualizar CV en el perfil.",
+      );
       showError("Error", err);
       return { success: false, error: err };
     } finally {

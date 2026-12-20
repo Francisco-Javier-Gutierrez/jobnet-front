@@ -3,6 +3,18 @@ import { useAuth } from "#imports";
 import type { ApplicantCandidate, ApplicantStage } from "~/types";
 import { useCvInteraction } from "~/composables/useCvInteraction";
 
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function pickList<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
+function pickStringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((entry) => String(entry)) : [];
+}
+
 // Global shared state for the applicants dashboard
 const selectedJobId = ref("");
 const myJobs = ref<Array<{ id: string; title: string }>>([]);
@@ -88,7 +100,7 @@ export const useApplicants = () => {
             c.jobId === selectedCandidate.value?.jobId,
         );
         if (!exists) {
-          selectedCandidate.value = newVal[0];
+          selectedCandidate.value = newVal[0] ?? null;
         }
       } else {
         selectedCandidate.value = null;
@@ -105,16 +117,16 @@ export const useApplicants = () => {
     const companyId = session.value?.user?.id || "";
 
     try {
-      let allJobs = await $fetch<any[]>(`${config.public.apiUrl}/jobs`).catch(
-        () => [],
-      );
+      let allJobs = await $fetch<Record<string, unknown>[]>(
+        `${config.public.apiUrl}/jobs`,
+      ).catch(() => []);
       if (!allJobs || allJobs.length === 0) {
         allJobs = [];
       }
       allJobsList.value = allJobs.map((j) => ({
-        id: j.id,
-        title: j.title || j.titulo || "Vacante",
-        empresaUuid: j.empresaUuid,
+        id: asString(j.id) || asString(j.uniqueId),
+        title: asString(j.title) || asString(j.titulo) || "Vacante",
+        empresaUuid: asString(j.empresaUuid),
       }));
       const matchedJobs = allJobsList.value.filter(
         (j) => j.empresaUuid === companyId,
@@ -139,54 +151,70 @@ export const useApplicants = () => {
         );
         jobsToFetch = selectedJob ? [selectedJob] : myJobs.value;
       }
-      const aggregatedApplicants: any[] = [];
+      const aggregatedApplicants: Record<string, unknown>[] = [];
       for (const job of jobsToFetch) {
-        const apps = await $fetch<any[]>(
+        const apps = await $fetch<Record<string, unknown>[]>(
           `${config.public.apiUrl}/jobs/${job.id}/applicants`,
         ).catch(() => []);
         for (const app of apps) {
           aggregatedApplicants.push({ ...app, jobTitle: job.title });
         }
       }
-      let resolvedCandidates = await Promise.all(
+      const resolvedCandidates: ApplicantCandidate[] = await Promise.all(
         aggregatedApplicants.map(async (app) => {
-          const profile = await $fetch<any>(
+          const profile = await $fetch<Record<string, unknown>>(
             `${config.public.apiUrl}/profile/${app.candidateId}`,
-          ).catch(() => ({}));
+          ).catch((): Record<string, unknown> => ({}));
+          const candidateId = asString(app.candidateId);
+          const appliedAt = asString(app.appliedAt);
+          const skillsSource =
+            profile.habilidades ||
+            profile.skills ||
+            profile.habilidadesRequeridas ||
+            [];
           return {
-            id: app.candidateId,
+            id: candidateId,
             name:
-              profile.nombre ||
-              profile.name ||
-              profile.nombreComercial ||
-              app.candidateName ||
-              `Candidato (${app.candidateId.substring(0, 8)})`,
-            email: profile.email || app.candidateEmail || app.candidateId,
-            titularProfesional: profile.titularProfesional || "Sin titular",
+              asString(profile.nombre) ||
+              asString(profile.name) ||
+              asString(profile.nombreComercial) ||
+              asString(app.candidateName) ||
+              `Candidato (${candidateId.substring(0, 8)})`,
+            email:
+              asString(profile.email) ||
+              asString(app.candidateEmail) ||
+              candidateId,
+            titularProfesional:
+              asString(profile.titularProfesional) || "Sin titular",
             phone:
-              profile.telefono ||
-              profile.phone ||
-              profile.celular ||
+              asString(profile.telefono) ||
+              asString(profile.phone) ||
+              asString(profile.celular) ||
               "No especificado",
             bio:
-              profile.bio ||
-              profile.descripcion ||
-              profile.resumen ||
-              profile.biografia ||
+              asString(profile.bio) ||
+              asString(profile.descripcion) ||
+              asString(profile.resumen) ||
+              asString(profile.biografia) ||
               "Sin biografía ingresada.",
-            skills:
-              profile.habilidades ||
-              profile.skills ||
-              profile.habilidadesRequeridas ||
-              [],
-            experience: profile.experiencia || profile.experience || [],
-            education: profile.educacion || profile.education || [],
-            job: app.jobTitle || "Vacante",
-            jobId: app.jobId,
-            status: app.status || "PENDIENTE",
-            coverLetter: app.coverLetter || "Sin mensaje de presentación.",
-            time: new Date(app.appliedAt || Date.now()).toLocaleDateString(),
-            cvUrl: profile.cvUrl || profile.pdfUrl || app.cvUrl || null,
+            skills: pickStringList(skillsSource),
+            experience: pickList<ApplicantCandidate["experience"][number]>(
+              profile.experiencia || profile.experience,
+            ),
+            education: pickList<ApplicantCandidate["education"][number]>(
+              profile.educacion || profile.education,
+            ),
+            job: asString(app.jobTitle) || "Vacante",
+            jobId: asString(app.jobId),
+            status: asString(app.status) || "PENDIENTE",
+            coverLetter:
+              asString(app.coverLetter) || "Sin mensaje de presentación.",
+            time: new Date(appliedAt || Date.now()).toLocaleDateString(),
+            cvUrl:
+              asString(profile.cvUrl) ||
+              asString(profile.pdfUrl) ||
+              asString(app.cvUrl) ||
+              null,
           };
         }),
       );
@@ -198,7 +226,7 @@ export const useApplicants = () => {
             c.id === selectedCandidate.value?.id &&
             c.jobId === selectedCandidate.value?.jobId,
         );
-        selectedCandidate.value = stillExists || resolvedCandidates[0];
+        selectedCandidate.value = stillExists || resolvedCandidates[0] || null;
       } else {
         selectedCandidate.value = null;
       }
@@ -218,8 +246,12 @@ export const useApplicants = () => {
     if (!candidate) return;
     selectedPdfUrl.value = candidate.cvUrl || "";
     selectedPdfCandidateName.value = candidate.name || "";
+    const candidateRecord = candidate as unknown as Record<string, unknown>;
     const candidateId =
-      candidate.id || candidate.userId || (candidate as any).candidateId || "";
+      candidate.id ||
+      candidate.userId ||
+      asString(candidateRecord.candidateId) ||
+      "";
     selectedPdfCandidateId.value = candidateId;
     isPdfViewerOpen.value = true;
 

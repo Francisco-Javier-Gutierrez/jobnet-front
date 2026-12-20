@@ -2,6 +2,7 @@
   <div
     class="cv-letter-page cv-template-executive text-slate-800 bg-white mx-auto p-9 flex flex-col justify-between font-sans"
     :style="{
+      fontFamily: CV_PAGE_FONT_FAMILY,
       width: '215.9mm',
       minHeight: '278.5mm',
       fontSize: fontSizePx,
@@ -100,11 +101,13 @@
         </h2>
         <div class="space-y-3.5">
           <div v-for="(exp, idx) in cv.experience" :key="idx" class="space-y-1">
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs font-bold text-slate-900">
+            <div class="flex justify-between items-baseline gap-4">
+              <span class="text-xs font-bold text-slate-900 min-w-0">
                 {{ exp.puesto || exp.role || exp.title }}
               </span>
-              <span class="text-[10px] text-slate-500 font-medium italic">
+              <span
+                class="text-[10px] text-slate-500 font-medium italic shrink-0 whitespace-nowrap"
+              >
                 {{ exp.periodo || exp.fecha || exp.dates }}
               </span>
             </div>
@@ -138,11 +141,13 @@
             :key="idx"
             class="space-y-0.5"
           >
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs font-bold text-slate-900">
+            <div class="flex justify-between items-baseline gap-4">
+              <span class="text-xs font-bold text-slate-900 min-w-0">
                 {{ edu.titulo || edu.degree || edu.carrera }}
               </span>
-              <span class="text-[10px] text-slate-500 italic">
+              <span
+                class="text-[10px] text-slate-500 italic shrink-0 whitespace-nowrap"
+              >
                 {{ edu.periodo || edu.fecha || edu.dates }}
               </span>
             </div>
@@ -168,9 +173,31 @@
           <span
             v-for="(skill, idx) in cv.skills"
             :key="idx"
-            class="text-[11px] bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded font-medium border border-slate-200"
+            class="text-[11px] bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded font-medium border border-slate-200 whitespace-nowrap"
           >
             {{ skill }}
+          </span>
+        </div>
+      </section>
+
+      <!-- Languages -->
+      <section
+        v-if="options.showLanguages && cv.languages && cv.languages.length > 0"
+        class="space-y-1.5"
+      >
+        <h2
+          class="text-xs font-bold uppercase tracking-wider border-b border-slate-200 pb-0.5"
+          :style="{ color: primaryColor || '#1e3a8a' }"
+        >
+          Idiomas
+        </h2>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <span
+            v-for="(lang, idx) in cv.languages"
+            :key="idx"
+            class="text-[11px] bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded font-medium border border-slate-200 whitespace-nowrap"
+          >
+            {{ lang }}
           </span>
         </div>
       </section>
@@ -189,6 +216,7 @@
 <script setup lang="ts">
 import type { CvData, CvOptions } from "~/types/cv";
 import { getCvBaseFontSize } from "~/composables/useCvGenerator";
+import { CV_PAGE_FONT_FAMILY } from "~/utils/cvFont";
 
 const props = defineProps<{
   cv: CvData;
