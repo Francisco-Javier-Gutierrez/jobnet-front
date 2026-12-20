@@ -24,7 +24,7 @@
         <div class="mt-2 w-full text-left">
           <button
             @click="goBack"
-            class="font-semibold text-primary dark:text-indigo-400 hover:underline transition text-sm inline-flex items-center gap-1 bg-transparent border-none cursor-pointer"
+            class="font-semibold text-primary dark:text-primary hover:underline transition text-sm inline-flex items-center gap-1 bg-transparent border-none cursor-pointer"
           >
             <span class="material-symbols-outlined text-sm" aria-hidden="true"
               >arrow_back</span
@@ -97,7 +97,7 @@
             <!-- Step 1: Scan QR Code -->
             <div class="space-y-2">
               <h3
-                class="text-xs font-bold uppercase tracking-wider text-primary dark:text-indigo-400"
+                class="text-xs font-bold uppercase tracking-wider text-primary dark:text-primary"
               >
                 1. Escanea el código QR con tu aplicación TOTP
               </h3>
@@ -149,7 +149,7 @@
             <!-- Step 2: Verification Code -->
             <form @submit.prevent="handleSetupVerify" class="space-y-4">
               <h3
-                class="text-xs font-bold uppercase tracking-wider text-primary dark:text-indigo-400 mb-2"
+                class="text-xs font-bold uppercase tracking-wider text-primary dark:text-primary mb-2"
               >
                 2. Introduce el código de 6 dígitos del autenticador
               </h3>
@@ -225,6 +225,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 definePageMeta({
   layout: "auth",
 });
@@ -236,7 +237,6 @@ useSeoMeta({
 });
 
 const router = useRouter();
-const config = useRuntimeConfig();
 const { status, data: sessionData } = useAuth();
 
 const otp = ref(["", "", "", "", "", ""]);
@@ -253,15 +253,13 @@ const keyCopied = ref(false);
 
 const userRole = computed<string>(() => {
   if (status.value !== "authenticated") return "guest";
-  const tipo = (
-    (sessionData.value?.user as any)?.tipoUsuario || ""
-  ).toUpperCase();
+  const tipo = (sessionData.value?.user?.tipoUsuario || "").toUpperCase();
   if (tipo === "ORGANIZACION") return "organization";
   return "candidate";
 });
 
 const isFederatedUser = computed(() => {
-  const user = sessionData.value?.user as any;
+  const user = sessionData.value?.user;
   if (!user) return false;
   return Boolean(
     user.isFederated ||
@@ -295,8 +293,7 @@ const fetchAssociateToken = async () => {
   }
   loadingInit.value = true;
   const accessToken =
-    (sessionData.value as any)?.accessToken ||
-    (sessionData.value as any)?.idToken;
+    sessionData.value?.accessToken || sessionData.value?.idToken;
 
   if (!accessToken) {
     secretCode.value =
@@ -309,7 +306,7 @@ const fetchAssociateToken = async () => {
   }
 
   try {
-    const res = await $fetch<any>("/api/mfa/associate", {
+    const res = await $fetch<{ secretCode?: string }>("/api/mfa/associate", {
       method: "POST",
       body: { accessToken },
     });
@@ -324,7 +321,7 @@ const fetchAssociateToken = async () => {
         "TOTP";
       generateQrUrl(secretCode.value);
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error associating software token in Cognito:", error);
     secretCode.value =
       "JOBNET" +
@@ -373,8 +370,7 @@ const handleSetupVerify = async () => {
   successMessage.value = "";
 
   const accessToken =
-    (sessionData.value as any)?.accessToken ||
-    (sessionData.value as any)?.idToken;
+    sessionData.value?.accessToken || sessionData.value?.idToken;
 
   try {
     // 1. Verify with AWS Cognito if session token exists
@@ -393,8 +389,7 @@ const handleSetupVerify = async () => {
     // 2. Save mfaConfigured & mfaEnabled in user profile in DynamoDB
     if (status.value === "authenticated" && sessionData.value?.user?.id) {
       const token =
-        (sessionData.value as any)?.idToken ||
-        (sessionData.value as any)?.accessToken;
+        sessionData.value?.idToken || sessionData.value?.accessToken;
       await apiFetch(`/profile/${sessionData.value.user.id}`, {
         method: "POST",
         headers: {
@@ -413,12 +408,11 @@ const handleSetupVerify = async () => {
     setTimeout(() => {
       router.push(getReturnRoute());
     }, 1500);
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.error ||
-      error.data?.message ||
-      error.message ||
-      "Error al intentar activar MFA en Cognito";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al intentar activar MFA en Cognito",
+    );
   } finally {
     loading.value = false;
   }
@@ -430,14 +424,14 @@ const handleInput = (e: Event, idx: number) => {
   otp.value[idx] = target.value;
 
   if (target.value && idx < 5) {
-    otpInputs.value[idx + 1].focus();
+    otpInputs.value[idx + 1]?.focus();
   }
 };
 
 const handleDelete = (e: KeyboardEvent, idx: number) => {
   if (!otp.value[idx] && idx > 0) {
     otp.value[idx - 1] = "";
-    otpInputs.value[idx - 1].focus();
+    otpInputs.value[idx - 1]?.focus();
   }
 };
 
@@ -449,7 +443,7 @@ const handlePaste = (e: ClipboardEvent) => {
       .replace(/[^0-9]/g, "")
       .slice(0, 6) || "";
   for (let i = 0; i < pastedData.length; i++) {
-    otp.value[i] = pastedData[i];
+    otp.value[i] = pastedData[i] ?? "";
   }
   const nextFocusIndex = Math.min(pastedData.length, 5);
   if (otpInputs.value[nextFocusIndex]) {

@@ -1,3 +1,4 @@
+import { getErrorStatus, throwBackendProxyError } from "../../utils/proxyError";
 import {
   getCognitoConfig,
   calculateSecretHash,
@@ -17,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
   const { clientId, clientSecret } = getCognitoConfig();
 
-  const forgotParams: Record<string, any> = {
+  const forgotParams: Record<string, unknown> = {
     ClientId: clientId,
     Username: email,
   };
@@ -36,16 +37,18 @@ export default defineEventHandler(async (event) => {
       success: true,
       message: "Código de restablecimiento enviado",
     };
-  } catch (error: any) {
+  } catch (error) {
     // Standard de la industria: si el usuario se registró únicamente con Google OAuth,
     // orientarlo a que su acceso es a través de Google y no tiene contraseña tradicional.
     try {
       const config = useRuntimeConfig();
-      const profiles: any[] = await $fetch(
+      const profiles = await $fetch<Array<Record<string, unknown>>>(
         `${config.public.apiUrl}/profiles`,
-      ).catch(() => []);
+      ).catch(() => [] as Array<Record<string, unknown>>);
       const matching = profiles.filter(
-        (p) => p.email && p.email.toLowerCase() === email.toLowerCase(),
+        (p) =>
+          typeof p.email === "string" &&
+          p.email.toLowerCase() === email.toLowerCase(),
       );
       const isOnlyGoogle =
         matching.length > 0 &&
@@ -62,16 +65,13 @@ export default defineEventHandler(async (event) => {
           data: { code: "FederatedUserAccount", isFederated: true },
         });
       }
-    } catch (err: any) {
-      if (err.statusCode) throw err;
+    } catch (err) {
+      if (getErrorStatus(err)) throw err;
     }
 
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage:
-        error.statusMessage ||
-        "Error al solicitar el restablecimiento de contraseña",
-      data: error.data || {},
-    });
+    throwBackendProxyError(
+      error,
+      "Error al solicitar el restablecimiento de contraseña",
+    );
   }
 });

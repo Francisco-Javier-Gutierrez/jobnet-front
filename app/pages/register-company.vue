@@ -104,7 +104,6 @@
             type="text"
             required
             aria-required="true"
-            placeholder="Ej. Tecnologías Digitales Avanzadas S.A. de C.V."
             :aria-invalid="!!errorMessage"
             class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
@@ -123,7 +122,6 @@
             type="text"
             required
             aria-required="true"
-            placeholder="Ej. TechSolutions México"
             :aria-invalid="!!errorMessage"
             class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
@@ -143,7 +141,6 @@
             required
             maxlength="13"
             aria-required="true"
-            placeholder="Ej. TDA980512AB3 (Moral) o PEGA8801019H2 (Física)"
             :aria-invalid="!!errorMessage || (rfc.length > 0 && !isRfcValid)"
             class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors uppercase font-mono"
             @input="rfc = rfc.toUpperCase().trim()"
@@ -197,7 +194,6 @@
             type="tel"
             required
             aria-required="true"
-            placeholder="Ej. +52 55 1234 5678"
             :aria-invalid="!!errorMessage"
             class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
@@ -216,7 +212,6 @@
             type="email"
             required
             aria-required="true"
-            placeholder="contacto@tuempresa.com"
             :aria-invalid="!!errorMessage || isBlockedDomain"
             class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
@@ -282,15 +277,12 @@
           >
             Contraseña
           </label>
-          <input
+          <AppPasswordInput
             id="password"
             v-model="password"
-            type="password"
             required
             aria-required="true"
-            placeholder="••••••••"
             :aria-invalid="!!errorMessage"
-            class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
         </div>
 
@@ -391,6 +383,8 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
 import {
   extractEmailDomain,
   isCorporateEmailDomain,
@@ -484,7 +478,7 @@ const handleRegister = async () => {
   successMessage.value = "";
 
   try {
-    const res = await $fetch<any>("/api/auth/register", {
+    const res = await $fetch<Record<string, unknown>>("/api/auth/register", {
       method: "POST",
       body: {
         email: email.value.trim(),
@@ -518,9 +512,8 @@ const handleRegister = async () => {
         });
       }, 1500);
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message || error.message || "Error en el registro";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(error, "Error en el registro");
   } finally {
     loading.value = false;
   }

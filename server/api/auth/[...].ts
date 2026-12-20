@@ -1,17 +1,53 @@
 import _CognitoProvider from "next-auth/providers/cognito";
 import _CredentialsProvider from "next-auth/providers/credentials";
 
-const CognitoProvider: any =
-  typeof _CognitoProvider === "function"
-    ? _CognitoProvider
-    : (_CognitoProvider as any)?.default || _CognitoProvider;
-const CredentialsProvider: any =
-  typeof _CredentialsProvider === "function"
-    ? _CredentialsProvider
-    : (_CredentialsProvider as any)?.default || _CredentialsProvider;
+function resolveProvider<T>(mod: T): T {
+  if (typeof mod === "function") return mod;
+  return (mod as { default?: T }).default || mod;
+}
+const CognitoProvider = resolveProvider(_CognitoProvider);
+const CredentialsProvider = resolveProvider(_CredentialsProvider);
 import { NuxtAuthHandler } from "#auth";
 import crypto from "crypto";
 import { translateCognitoError } from "../../utils/cognito";
+import { getErrorDebugMessage } from "../../utils/proxyError";
+import type { JWT } from "next-auth/jwt";
+
+type HkdfFn = (
+  digest: string,
+  ikm: Uint8Array | string,
+  salt: Uint8Array | string,
+  info: Uint8Array | string,
+  keylen: number,
+) => Promise<Uint8Array>;
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+interface SessionUserShape {
+  id?: string;
+  tipoUsuario?: string;
+  role?: string | null;
+  isFederated?: boolean;
+  isLinkedAccount?: boolean;
+  hasPrivilegedNativeAccount?: boolean;
+  nativeRole?: string | null;
+  provider?: string;
+  name?: string | null;
+  email?: string | null;
+}
+
+// Fail fast: nunca firmar sesiones con un secreto por defecto conocido.
+function getAuthSecret(): string {
+  const secret = process.env.NEXTAUTH_SECRET || process.env.NUXT_AUTH_SECRET;
+  if (!secret) {
+    throw new Error(
+      "Configuración de autenticación inválida: define NEXTAUTH_SECRET o NUXT_AUTH_SECRET.",
+    );
+  }
+  return secret;
+}
 
 // Helper to compute Cognito Client Secret Hash
 function calculateSecretHash(
@@ -79,7 +115,7 @@ export default NuxtAuthHandler({
   providers: [
     CognitoProvider({
       clientId: process.env.COGNITO_CLIENT_ID || "4ef8k4tofjj4ounvo8nf7d9pep",
-      clientSecret: process.env.COGNITO_CLIENT_SECRET || undefined,
+      clientSecret: process.env.COGNITO_CLIENT_SECRET || "",
       issuer:
         process.env.COGNITO_ISSUER ||
         "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_trquL61F2",
@@ -106,7 +142,7 @@ export default NuxtAuthHandler({
         mfaSession: { label: "MfaSession", type: "text" },
         mfaChallenge: { label: "MfaChallenge", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials: Record<string, string> | undefined) {
         if (!credentials?.email) {
           throw new Error("Email es requerido");
         }
@@ -130,7 +166,7 @@ export default NuxtAuthHandler({
             credentials.mfaChallenge
           ) {
             const challengeResponses: Record<string, string> = {
-              USERNAME: credentials.email,
+              USERNAME: credentials?.email,
             };
 
             if (credentials.mfaChallenge === "SMS_MFA") {
@@ -144,7 +180,7 @@ export default NuxtAuthHandler({
 
             if (clientSecret) {
               challengeResponses.SECRET_HASH = calculateSecretHash(
-                credentials.email,
+                credentials?.email,
                 clientId,
                 clientSecret,
               );
@@ -192,13 +228,13 @@ export default NuxtAuthHandler({
             }
 
             const authParams: Record<string, string> = {
-              USERNAME: credentials.email,
+              USERNAME: credentials?.email,
               PASSWORD: credentials.password,
             };
 
             if (clientSecret) {
               authParams.SECRET_HASH = calculateSecretHash(
-                credentials.email,
+                credentials?.email,
                 clientId,
                 clientSecret,
               );
@@ -237,12 +273,13 @@ export default NuxtAuthHandler({
               ) {
                 try {
                   const config = useRuntimeConfig();
-                  const profiles: any[] = await $fetch(
+                  const profiles = await $fetch<Array<Record<string, unknown>>>(
                     `${config.public.apiUrl}/profiles`,
-                  ).catch(() => []);
+                  ).catch(() => [] as Array<Record<string, unknown>>);
                   const matching = profiles.filter(
                     (p) =>
-                      p.email &&
+                      typeof p.email === "string" &&
+                      typeof credentials?.email === "string" &&
                       p.email.toLowerCase() === credentials.email.toLowerCase(),
                   );
                   const isOnlyGoogle =
@@ -265,9 +302,11 @@ export default NuxtAuthHandler({
                       }),
                     );
                   }
-                } catch (lookupErr: any) {
+                } catch (lookupErr) {
                   if (
-                    lookupErr.message?.includes("FederatedUserLoginException")
+                    getErrorDebugMessage(lookupErr).includes(
+                      "FederatedUserLoginException",
+                    )
                   ) {
                     throw lookupErr;
                   }
@@ -293,7 +332,7 @@ export default NuxtAuthHandler({
                 code: "ChallengeRequired",
                 challengeName: responseData.ChallengeName,
                 session: responseData.Session,
-                email: credentials.email,
+                email: credentials?.email,
               }),
             );
           }
@@ -301,9 +340,9 @@ export default NuxtAuthHandler({
           const authResult = responseData.AuthenticationResult;
           if (authResult) {
             return {
-              id: credentials.email,
-              email: credentials.email,
-              name: credentials.email.split("@")[0],
+              id: credentials?.email,
+              email: credentials?.email,
+              name: credentials?.email.split("@")[0],
               idToken: authResult.IdToken,
               accessToken: authResult.AccessToken,
               refreshToken: authResult.RefreshToken,
@@ -311,30 +350,40 @@ export default NuxtAuthHandler({
           }
 
           return null;
-        } catch (error: any) {
+        } catch (error) {
           return {
             id: "error",
-            error: error.message,
+            error: getErrorDebugMessage(error),
           };
         }
       },
     }),
   ],
   callbacks: {
-    async signIn({ user, account, profile }: any) {
-      if (user && (user as any).error) {
-        throw new Error((user as any).error);
+    async signIn({ user, account }) {
+      const authUser = user as unknown as {
+        id?: string;
+        email?: string | null;
+        name?: string | null;
+        image?: string | null;
+        error?: string;
+        idToken?: string;
+        accessToken?: string;
+        refreshToken?: string;
+      } | null;
+      if (authUser?.error) {
+        throw new Error(authUser.error);
       }
 
-      const idToken = (user as any)?.idToken || account?.id_token;
+      const idToken = authUser?.idToken || account?.id_token;
 
       if (idToken) {
         try {
-          const payloadBase64 = idToken.split(".")[1];
+          const payloadBase64 = idToken.split(".")[1] || "";
           const payload = JSON.parse(
             Buffer.from(payloadBase64, "base64").toString("ascii"),
           );
-          const userId = payload.sub || (user as any).id;
+          const userId = payload.sub || authUser?.id;
 
           const isGoogleFederated =
             account?.provider === "cognito" ||
@@ -342,7 +391,12 @@ export default NuxtAuthHandler({
             (typeof payload.identities === "string" &&
               payload.identities.includes("Google")) ||
             (Array.isArray(payload.identities) &&
-              payload.identities.some((i: any) => i.providerName === "Google"));
+              payload.identities.some(
+                (i: unknown) =>
+                  typeof i === "object" &&
+                  i !== null &&
+                  (i as { providerName?: string }).providerName === "Google",
+              ));
 
           // Detect assigned Cognito Groups, Scopes or custom attributes in token
           const rawGroups = payload["cognito:groups"] || payload.groups || [];
@@ -422,20 +476,21 @@ export default NuxtAuthHandler({
             cognitoRole = "CANDIDATO";
 
           const config = useRuntimeConfig();
-          const userEmail = payload.email || (user as any)?.email;
+          const userEmail = payload.email || authUser?.email;
           let effectiveUserId = userId;
 
           // Interceptor de vinculación de cuentas:
           // Si el usuario ingresa con Google pero ya posee una cuenta nativa (correo + contraseña)
           // que no ha sido vinculada, interceptamos el flujo y redirigimos a /link-account
           if (isGoogleFederated && userEmail) {
-            const allProfiles: any[] = await $fetch(
+            const allProfiles = await $fetch<Array<Record<string, unknown>>>(
               `${config.public.apiUrl}/profiles`,
-            ).catch(() => []);
+            ).catch(() => [] as Array<Record<string, unknown>>);
 
             const matching = allProfiles.filter(
               (p) =>
-                p.email && p.email.toLowerCase() === userEmail.toLowerCase(),
+                typeof p.email === "string" &&
+                p.email.toLowerCase() === userEmail.toLowerCase(),
             );
 
             const alreadyLinked = matching.find(
@@ -455,34 +510,32 @@ export default NuxtAuthHandler({
 
             if (nativeAccount && !alreadyLinked) {
               const userName =
-                payload.name ||
-                (user as any)?.name ||
-                userEmail.split("@")[0] ||
-                "";
-              const nativeRole = nativeAccount.tipoUsuario || "CANDIDATO";
+                payload.name || authUser?.name || userEmail.split("@")[0] || "";
+              const nativeRole =
+                asString(nativeAccount.tipoUsuario) || "CANDIDATO";
               return `/link-account?email=${encodeURIComponent(userEmail)}&googleSub=${encodeURIComponent(userId)}&name=${encodeURIComponent(userName)}&role=${encodeURIComponent(nativeRole)}`;
             }
 
             if (alreadyLinked) {
               effectiveUserId =
-                alreadyLinked.id ||
-                alreadyLinked.PK?.replace("USER#", "") ||
+                asString(alreadyLinked.id) ||
+                asString(alreadyLinked.PK).replace("USER#", "") ||
                 userId;
             }
           }
 
-          let userProfile: any = await $fetch(
+          let userProfile = await $fetch<Record<string, unknown>>(
             `${config.public.apiUrl}/profile/${effectiveUserId}`,
-          ).catch(() => null);
+          ).catch(() => null as Record<string, unknown> | null);
 
           // Auto-provision profile for first-time Google Sign-In candidates
           if (!userProfile && isGoogleFederated) {
             const userName =
               payload.name ||
-              (user as any)?.name ||
-              (payload.email || (user as any)?.email)?.split("@")[0] ||
+              authUser?.name ||
+              (payload.email || authUser?.email)?.split("@")[0] ||
               "Candidato";
-            userProfile = await $fetch(
+            userProfile = await $fetch<Record<string, unknown>>(
               `${config.public.apiUrl}/profile/${effectiveUserId}`,
               {
                 method: "POST",
@@ -496,7 +549,7 @@ export default NuxtAuthHandler({
                   email: userEmail,
                   tipoUsuario: "CANDIDATO",
                   estadoCuenta: "ACTIVO",
-                  fotoPerfil: payload.picture || (user as any)?.image || "",
+                  fotoPerfil: payload.picture || authUser?.image || "",
                   origenRegistro: "GOOGLE_OAUTH",
                   isFederated: true,
                 },
@@ -511,9 +564,10 @@ export default NuxtAuthHandler({
               );
             }
             if (userProfile.estadoCuenta === "SUSPENDIDA_TEMPORAL") {
-              const fin = userProfile.fechaFinSuspension
-                ? new Date(userProfile.fechaFinSuspension)
-                : null;
+              const fin =
+                typeof userProfile.fechaFinSuspension === "string"
+                  ? new Date(userProfile.fechaFinSuspension)
+                  : null;
               if (fin && new Date() < fin) {
                 const diasRestantes = Math.ceil(
                   (fin.getTime() - new Date().getTime()) / (1000 * 3600 * 24),
@@ -572,7 +626,7 @@ export default NuxtAuthHandler({
               const isMod =
                 userProfile.solicitudRol === "MODERATOR" ||
                 customRole.includes("MOD") ||
-                (userProfile.biografia &&
+                (typeof userProfile.biografia === "string" &&
                   userProfile.biografia.includes("Moderador"));
               const roleTitle = isMod ? "de moderación" : "administrativo";
 
@@ -602,16 +656,16 @@ export default NuxtAuthHandler({
               );
             }
           }
-        } catch (e: any) {
+        } catch (e) {
+          const errMsg = getErrorDebugMessage(e);
           if (
-            e.message &&
-            (e.message.includes("suspendida") ||
-              e.message.includes("AccountInactive") ||
-              e.message.includes("inactivo") ||
-              e.message.includes("neutral") ||
-              e.message.includes("autorizar") ||
-              e.message.includes("Cognito") ||
-              e.message.includes("PENDIENTE"))
+            errMsg.includes("suspendida") ||
+            errMsg.includes("AccountInactive") ||
+            errMsg.includes("inactivo") ||
+            errMsg.includes("neutral") ||
+            errMsg.includes("autorizar") ||
+            errMsg.includes("Cognito") ||
+            errMsg.includes("PENDIENTE")
           ) {
             throw e;
           }
@@ -638,6 +692,14 @@ export default NuxtAuthHandler({
       return baseUrl;
     },
     async jwt({ token, user, account }) {
+      const authUser = user as unknown as {
+        email?: string | null;
+        name?: string | null;
+        idToken?: string;
+        accessToken?: string;
+        refreshToken?: string;
+        error?: string;
+      } | null;
       if (account) {
         token.idToken = account.id_token;
         token.accessToken = account.access_token;
@@ -645,11 +707,11 @@ export default NuxtAuthHandler({
         token.provider = account.provider;
       }
 
-      if (user && !(user as any).error) {
+      if (user && authUser && !authUser.error) {
         token.email = user.email;
-        token.idToken = (user as any).idToken || token.idToken;
-        token.accessToken = (user as any).accessToken || token.accessToken;
-        token.refreshToken = (user as any).refreshToken || token.refreshToken;
+        token.idToken = authUser.idToken || token.idToken;
+        token.accessToken = authUser.accessToken || token.accessToken;
+        token.refreshToken = authUser.refreshToken || token.refreshToken;
         token.name = user.name || token.name;
       }
 
@@ -680,7 +742,10 @@ export default NuxtAuthHandler({
                 payload.identities.includes("Google")) ||
               (Array.isArray(payload.identities) &&
                 payload.identities.some(
-                  (i: any) => i.providerName === "Google",
+                  (i: unknown) =>
+                    typeof i === "object" &&
+                    i !== null &&
+                    (i as { providerName?: string }).providerName === "Google",
                 ));
 
             token.isFederated = Boolean(isGoogleFederated);
@@ -688,41 +753,50 @@ export default NuxtAuthHandler({
             if (isGoogleFederated) {
               try {
                 const config = useRuntimeConfig();
-                const allProfiles: any[] = await $fetch(
-                  `${config.public.apiUrl}/profiles`,
-                ).catch(() => []);
+                const allProfiles = await $fetch<
+                  Array<Record<string, unknown>>
+                >(`${config.public.apiUrl}/profiles`).catch(
+                  () => [] as Array<Record<string, unknown>>,
+                );
                 const linked = allProfiles.find(
                   (p) =>
                     p.linkedGoogleSub === payload.sub ||
                     (p.origenRegistro === "LINKED_GOOGLE" &&
-                      p.email &&
-                      token.email &&
+                      typeof p.email === "string" &&
+                      Boolean(token.email) &&
                       p.email.toLowerCase() ===
-                        (token.email as string).toLowerCase()),
+                        asString(token.email).toLowerCase()),
                 );
                 if (linked) {
                   token.id =
-                    linked.id || linked.PK?.replace("USER#", "") || token.id;
-                  if (linked.nombre) token.name = linked.nombre;
+                    asString(linked.id) ||
+                    asString(linked.PK).replace("USER#", "") ||
+                    token.id;
+                  if (asString(linked.nombre))
+                    token.name = asString(linked.nombre);
                 }
+                token.isLinkedAccount = Boolean(linked);
 
                 // Estatuto de Seguridad y Segregación de Roles:
                 // Si la cuenta nativa posee un rol privilegiado o distinto a candidato,
                 // detectamos dicha condición para notificar al usuario en el redirect URL.
                 let nativeRole: string | null = null;
-                if (linked?.tipoUsuario && linked.tipoUsuario !== "CANDIDATO") {
+                if (
+                  typeof linked?.tipoUsuario === "string" &&
+                  linked.tipoUsuario !== "CANDIDATO"
+                ) {
                   nativeRole = linked.tipoUsuario;
                 } else {
                   const native = allProfiles.find(
                     (p) =>
-                      p.email &&
-                      token.email &&
+                      typeof p.email === "string" &&
+                      Boolean(token.email) &&
                       p.email.toLowerCase() ===
-                        (token.email as string).toLowerCase() &&
-                      p.tipoUsuario &&
+                        asString(token.email).toLowerCase() &&
+                      typeof p.tipoUsuario === "string" &&
                       p.tipoUsuario !== "CANDIDATO",
                   );
-                  if (native?.tipoUsuario) {
+                  if (typeof native?.tipoUsuario === "string") {
                     nativeRole = native.tipoUsuario;
                   }
                 }
@@ -863,23 +937,36 @@ export default NuxtAuthHandler({
     },
     async session({ session, token }) {
       if (token && session.user) {
-        (session as any).idToken = token.idToken;
-        (session as any).accessToken = token.accessToken;
-        (session as any).refreshToken = token.refreshToken;
+        const sessionExt = session as typeof session & {
+          idToken?: string;
+          accessToken?: string;
+          refreshToken?: string;
+          user: SessionUserShape & typeof session.user;
+        };
+        const tokenExt = token as unknown as Record<string, unknown>;
+        sessionExt.idToken = asString(tokenExt.idToken) || undefined;
+        sessionExt.accessToken = asString(tokenExt.accessToken) || undefined;
+        sessionExt.refreshToken = asString(tokenExt.refreshToken) || undefined;
 
         // Expose id, name and role to the frontend useAuth() session user
-        (session.user as any).id = token.id;
-        (session.user as any).tipoUsuario = token.tipoUsuario;
-        (session.user as any).role = token.tipoUsuario;
-        (session.user as any).isFederated = Boolean(token.isFederated);
-        (session.user as any).hasPrivilegedNativeAccount = Boolean(
-          token.hasPrivilegedNativeAccount,
+        sessionExt.user.id = asString(tokenExt.id);
+        sessionExt.user.tipoUsuario = asString(
+          tokenExt.tipoUsuario,
+        ) as typeof sessionExt.user.tipoUsuario;
+        sessionExt.user.role = asString(tokenExt.tipoUsuario);
+        sessionExt.user.isFederated = Boolean(tokenExt.isFederated);
+        sessionExt.user.isLinkedAccount = Boolean(tokenExt.isLinkedAccount);
+        sessionExt.user.hasPrivilegedNativeAccount = Boolean(
+          tokenExt.hasPrivilegedNativeAccount,
         );
-        (session.user as any).nativeRole = token.nativeRole || null;
-        (session.user as any).provider =
-          token.provider || (token.isFederated ? "cognito" : "credentials");
-        if (token.name) session.user.name = token.name as string;
-        if (token.email) session.user.email = token.email as string;
+        sessionExt.user.nativeRole = asString(tokenExt.nativeRole) || null;
+        sessionExt.user.provider =
+          asString(tokenExt.provider) ||
+          (tokenExt.isFederated ? "cognito" : "credentials");
+        if (asString(tokenExt.name))
+          sessionExt.user.name = asString(tokenExt.name);
+        if (asString(tokenExt.email))
+          sessionExt.user.email = asString(tokenExt.email);
       }
       return session;
     },
@@ -889,22 +976,24 @@ export default NuxtAuthHandler({
     error: "/login",
   },
   jwt: {
-    secret:
-      process.env.NEXTAUTH_SECRET ||
-      process.env.NUXT_AUTH_SECRET ||
-      "jobnet-super-secret-key-prod-2026",
+    secret: getAuthSecret(),
     async encode({ token, secret }) {
       if (!token) return "";
-      const hkdfModule = await import("@panva/hkdf");
-      const hkdfFn: any =
-        (hkdfModule as any).hkdf ||
-        (hkdfModule as any).default?.hkdf ||
-        hkdfModule.default;
+      const hkdfModule = (await import("@panva/hkdf")) as unknown as {
+        hkdf?: HkdfFn;
+        default?: HkdfFn | { hkdf?: HkdfFn };
+      };
+      const hkdfFn: HkdfFn =
+        hkdfModule.hkdf ||
+        (typeof hkdfModule.default === "function"
+          ? hkdfModule.default
+          : hkdfModule.default?.hkdf) ||
+        (hkdfModule as unknown as HkdfFn);
       const joseModule = await import("jose");
       const EncryptJWT = joseModule.EncryptJWT;
 
       const keySecret =
-        (secret as string) || "jobnet-super-secret-key-prod-2026";
+        typeof secret === "string" && secret ? secret : getAuthSecret();
       const encryptionSecret = await hkdfFn(
         "sha256",
         keySecret,
@@ -921,16 +1010,21 @@ export default NuxtAuthHandler({
     },
     async decode({ token, secret }) {
       if (!token) return null;
-      const hkdfModule = await import("@panva/hkdf");
-      const hkdfFn: any =
-        (hkdfModule as any).hkdf ||
-        (hkdfModule as any).default?.hkdf ||
-        hkdfModule.default;
+      const hkdfModule = (await import("@panva/hkdf")) as unknown as {
+        hkdf?: HkdfFn;
+        default?: HkdfFn | { hkdf?: HkdfFn };
+      };
+      const hkdfFn: HkdfFn =
+        hkdfModule.hkdf ||
+        (typeof hkdfModule.default === "function"
+          ? hkdfModule.default
+          : hkdfModule.default?.hkdf) ||
+        (hkdfModule as unknown as HkdfFn);
       const joseModule = await import("jose");
       const jwtDecrypt = joseModule.jwtDecrypt;
 
       const keySecret =
-        (secret as string) || "jobnet-super-secret-key-prod-2026";
+        typeof secret === "string" && secret ? secret : getAuthSecret();
       const encryptionSecret = await hkdfFn(
         "sha256",
         keySecret,
@@ -941,14 +1035,11 @@ export default NuxtAuthHandler({
 
       try {
         const { payload } = await jwtDecrypt(token, encryptionSecret);
-        return payload as any;
+        return payload as unknown as JWT;
       } catch (e) {
         return null;
       }
     },
   },
-  secret:
-    process.env.NEXTAUTH_SECRET ||
-    process.env.NUXT_AUTH_SECRET ||
-    "jobnet-super-secret-key-prod-2026",
+  secret: getAuthSecret(),
 });

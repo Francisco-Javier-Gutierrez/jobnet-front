@@ -130,6 +130,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 definePageMeta({
   layout: "auth",
 });
@@ -172,14 +173,14 @@ const handleInput = (e: Event, idx: number) => {
   otp.value[idx] = target.value;
 
   if (target.value && idx < 5) {
-    otpInputs.value[idx + 1].focus();
+    otpInputs.value[idx + 1]?.focus();
   }
 };
 
 const handleDelete = (e: KeyboardEvent, idx: number) => {
   if (!otp.value[idx] && idx > 0) {
     otp.value[idx - 1] = "";
-    otpInputs.value[idx - 1].focus();
+    otpInputs.value[idx - 1]?.focus();
   }
 };
 
@@ -191,7 +192,7 @@ const handlePaste = (e: ClipboardEvent) => {
       .replace(/[^0-9]/g, "")
       .slice(0, 6) || "";
   for (let i = 0; i < pastedData.length; i++) {
-    otp.value[i] = pastedData[i];
+    otp.value[i] = pastedData[i] ?? "";
   }
   const nextFocusIndex = Math.min(pastedData.length, 5);
   if (otpInputs.value[nextFocusIndex]) {
@@ -224,7 +225,10 @@ const handleVerify = async () => {
     if (result?.error) {
       try {
         const errorDetails = JSON.parse(result.error);
-        errorMessage.value = errorDetails.message || "Código de MFA incorrecto";
+        errorMessage.value = extractApiErrorMessage(
+          errorDetails,
+          "Código de MFA incorrecto",
+        );
       } catch (e) {
         errorMessage.value = result.error;
       }
@@ -234,8 +238,11 @@ const handleVerify = async () => {
         router.push("/");
       }, 1000);
     }
-  } catch (error: any) {
-    errorMessage.value = error.message || "Error en la verificación de MFA";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error en la verificación de MFA",
+    );
   } finally {
     loading.value = false;
   }

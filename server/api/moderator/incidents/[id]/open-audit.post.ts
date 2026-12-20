@@ -1,3 +1,4 @@
+import { throwBackendProxyError } from "../../../../utils/proxyError";
 export default defineEventHandler(async (event) => {
   const incidentId = getRouterParam(event, "id");
   const config = useRuntimeConfig();
@@ -26,7 +27,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event).catch(() => ({}));
 
   try {
-    const backendData = await $fetch<any>(
+    const backendData = await $fetch<Record<string, unknown>>(
       `${config.public.apiUrl}/moderator/incidents/${incidentId}/open-audit`,
       {
         method: "POST",
@@ -42,11 +43,7 @@ export default defineEventHandler(async (event) => {
     );
 
     return backendData;
-  } catch (error: any) {
-    throw createError({
-      statusCode: error?.statusCode || 500,
-      statusMessage:
-        error?.message || "Error al abrir la auditoría de mensajería.",
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error al abrir la auditoría de mensajería.");
   }
 });

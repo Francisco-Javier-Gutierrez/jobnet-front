@@ -1,29 +1,26 @@
-import { defineEventHandler, getQuery, getHeader, createError } from "h3";
+import { defineEventHandler, getQuery } from "h3";
+import { throwBackendProxyError } from "../../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../../utils/backendAuth";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const id = event.context.params?.id;
   const query = getQuery(event);
-  const userId =
-    (query.userId as string) ||
-    (getHeader(event, "x-user-id") as string) ||
-    (getHeader(event, "user-id") as string) ||
-    "";
+  const headers = await getBackendAuthHeaders(event);
 
   try {
-    const data = await $fetch<any>(
+    const data = await $fetch<Record<string, unknown>>(
       `${config.public.apiUrl}/profile/${encodeURIComponent(id || "")}/bookmarks`,
       {
-        headers: userId ? { "x-user-id": userId } : {},
+        query,
+        headers,
       },
     );
     return data;
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage:
-        error.statusMessage || "Error fetching profile bookmarks from backend",
-      data: error.data || { data: [], posts: [], jobs: [] },
-    });
+  } catch (error) {
+    throwBackendProxyError(
+      error,
+      "Error fetching profile bookmarks from backend",
+    );
   }
 });

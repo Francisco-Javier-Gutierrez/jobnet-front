@@ -106,6 +106,38 @@ describe("useApiClient Composable", () => {
       expect(headers["x-user-role"]).toBe("OVERRIDDEN_ROLE");
       expect(headers["x-user-id"]).toBe("usr-candidate-99");
     });
+
+    it("should skip empty string values and fall back to nested user tokens", () => {
+      (globalThis as any).useAuth = vi.fn(() => ({
+        data: {
+          value: {
+            idToken: "",
+            token: "session-token",
+            user: {
+              uuid: "usr-uuid-1",
+              token: "",
+              accessToken: "nested-access-token",
+              role: "ADMIN",
+              email: "admin@jobnet.com",
+            },
+          },
+        },
+      }));
+
+      const headers = getAuthHeaders();
+      expect(headers["Authorization"]).toBe("Bearer session-token");
+      expect(headers["x-user-id"]).toBe("usr-uuid-1");
+      expect(headers["x-user-role"]).toBe("ADMIN");
+      expect(headers["x-user-email"]).toBe("admin@jobnet.com");
+    });
+
+    it("should return empty headers when useAuth returns a non-object or has no data", () => {
+      (globalThis as any).useAuth = vi.fn(() => null);
+      expect(getAuthHeaders()).toEqual({});
+
+      (globalThis as any).useAuth = vi.fn(() => ({}));
+      expect(getAuthHeaders()).toEqual({});
+    });
   });
 
   describe("resolveApiUrl", () => {
@@ -148,24 +180,41 @@ describe("useApiClient Composable", () => {
       );
     });
 
-    it("should fallback to default AWS url if neither apiUrl nor apiBase is set", () => {
+    it("should throw a clear error if neither apiUrl nor apiBase is set", () => {
       (globalThis as any).useRuntimeConfig = vi.fn(() => ({
         public: {},
       }));
 
-      expect(resolveApiUrl("/jobs")).toBe(
-        "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com/jobs",
+      expect(() => resolveApiUrl("/jobs")).toThrow(
+        /API base URL no configurada/,
       );
     });
 
-    it("should use fallback if useRuntimeConfig is not available", () => {
+    it("should throw if useRuntimeConfig is not available", () => {
       (globalThis as any).useRuntimeConfig = vi.fn(() => {
         throw new Error("No config context");
       });
 
-      const url = resolveApiUrl("/profile/u1");
-      expect(url).toBe(
-        "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com/profile/u1",
+      expect(() => resolveApiUrl("/profile/u1")).toThrow(
+        /API base URL no configurada/,
+      );
+    });
+
+    it("should throw if runtime config has no public section", () => {
+      (globalThis as any).useRuntimeConfig = vi.fn(() => ({}));
+
+      expect(() => resolveApiUrl("/jobs")).toThrow(
+        /API base URL no configurada/,
+      );
+    });
+
+    it("should trim trailing slashes from the configured base url", () => {
+      (globalThis as any).useRuntimeConfig = vi.fn(() => ({
+        public: { apiUrl: "https://api.test.jobnet.internal///" },
+      }));
+
+      expect(resolveApiUrl("/jobs")).toBe(
+        "https://api.test.jobnet.internal/jobs",
       );
     });
   });

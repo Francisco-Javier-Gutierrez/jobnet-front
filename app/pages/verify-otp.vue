@@ -141,6 +141,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 definePageMeta({
   layout: "auth",
 });
@@ -180,14 +181,14 @@ const handleInput = (e: Event, idx: number) => {
   otp.value[idx] = target.value;
 
   if (target.value && idx < 5) {
-    otpInputs.value[idx + 1].focus();
+    otpInputs.value[idx + 1]?.focus();
   }
 };
 
 const handleDelete = (e: KeyboardEvent, idx: number) => {
   if (!otp.value[idx] && idx > 0) {
     otp.value[idx - 1] = "";
-    otpInputs.value[idx - 1].focus();
+    otpInputs.value[idx - 1]?.focus();
   }
 };
 
@@ -199,7 +200,7 @@ const handlePaste = (e: ClipboardEvent) => {
       .replace(/[^0-9]/g, "")
       .slice(0, 6) || "";
   for (let i = 0; i < pastedData.length; i++) {
-    otp.value[i] = pastedData[i];
+    otp.value[i] = pastedData[i] ?? "";
   }
   const nextFocusIndex = Math.min(pastedData.length, 5);
   if (otpInputs.value[nextFocusIndex]) {
@@ -234,9 +235,11 @@ const handleVerify = async () => {
         router.push("/login");
       }, 1500);
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message || error.message || "Código incorrecto o expirado";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Código incorrecto o expirado",
+    );
   } finally {
     loading.value = false;
   }
@@ -257,9 +260,11 @@ const handleResend = async () => {
     if (res.success) {
       successMessage.value = "Código reenviado con éxito. Revisa tu correo.";
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message || error.message || "Error al reenviar el código";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al reenviar el código",
+    );
   } finally {
     resendLoading.value = false;
   }

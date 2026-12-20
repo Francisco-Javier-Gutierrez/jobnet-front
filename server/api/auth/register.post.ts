@@ -1,3 +1,4 @@
+import { throwBackendProxyError } from "../../utils/proxyError";
 import {
   getCognitoConfig,
   calculateSecretHash,
@@ -134,7 +135,7 @@ export default defineEventHandler(async (event) => {
       : "MANUAL_PENDIENTE";
   }
 
-  const signUpParams: Record<string, any> = {
+  const signUpParams: Record<string, unknown> = {
     ClientId: clientId,
     Username: email,
     Password: password,
@@ -162,11 +163,7 @@ export default defineEventHandler(async (event) => {
         ? "Registro aprobado con estatus 'Verificada'. Se ha despachado el código criptográfico de confirmación."
         : "Registro inicial completado con estatus 'No verificada'. Se ha despachado el código criptográfico de confirmación.",
     };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage: error.statusMessage || "Error al registrar el usuario",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error al registrar el usuario");
   }
 });

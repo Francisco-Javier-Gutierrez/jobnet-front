@@ -97,14 +97,12 @@
           >
             Ingrese su nueva contraseña
           </label>
-          <input
+          <AppPasswordInput
             id="password"
             v-model="newPassword"
-            type="password"
             required
             aria-required="true"
             :aria-invalid="!!errorMessage"
-            class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
         </div>
 
@@ -115,14 +113,12 @@
           >
             Ingrese nuevamente su contraseña
           </label>
-          <input
+          <AppPasswordInput
             id="confirm_password"
             v-model="confirmPassword"
-            type="password"
             required
             aria-required="true"
             :aria-invalid="!!errorMessage"
-            class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
         </div>
 
@@ -199,6 +195,8 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
 definePageMeta({
   layout: "auth",
 });
@@ -286,11 +284,11 @@ const handleReset = async () => {
         router.push("/login");
       }, 1500);
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message ||
-      error.message ||
-      "Código inválido o error al restablecer contraseña";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Código inválido o error al restablecer contraseña",
+    );
   } finally {
     loading.value = false;
   }
@@ -315,9 +313,11 @@ const handleResend = async () => {
     if (res.success) {
       successMessage.value = "Código reenviado con éxito. Revisa tu correo.";
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message || error.message || "Error al reenviar el código";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al reenviar el código",
+    );
   } finally {
     resendLoading.value = false;
   }

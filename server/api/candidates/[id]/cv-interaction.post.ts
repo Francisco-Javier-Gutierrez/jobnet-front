@@ -2,6 +2,7 @@ import { defineEventHandler, readBody, getRouterParam } from "h3";
 import fs from "fs";
 import path from "path";
 import webpush from "web-push";
+import { getErrorDebugMessage } from "../../../utils/proxyError";
 
 const DEFAULT_VAPID_PUBLIC_KEY =
   "BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok";
@@ -35,7 +36,7 @@ export default defineEventHandler(async (event) => {
     if (userRoleHeader) forwardHeaders["x-user-role"] = userRoleHeader;
 
     try {
-      const backendRes = await $fetch<any>(
+      const backendRes = await $fetch<Record<string, unknown>>(
         `${config.public.apiUrl}/profile/${candidateId}/cv-interaction`,
         {
           method: "POST",
@@ -46,10 +47,10 @@ export default defineEventHandler(async (event) => {
       if (backendRes) {
         return backendRes;
       }
-    } catch (backendErr: any) {
+    } catch (backendErr) {
       console.warn(
         "[Nitro cv-interaction] Backend forwarding returned error:",
-        backendErr?.message || backendErr,
+        getErrorDebugMessage(backendErr),
       );
     }
   }
@@ -110,10 +111,10 @@ export default defineEventHandler(async (event) => {
         sentPush = true;
       }
     }
-  } catch (err: any) {
+  } catch (err) {
     console.warn(
       "[CV Interaction Push] Could not send local webpush notification:",
-      err?.message || err,
+      getErrorDebugMessage(err),
     );
   }
 

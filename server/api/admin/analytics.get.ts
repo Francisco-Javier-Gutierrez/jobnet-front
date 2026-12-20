@@ -1,4 +1,5 @@
 import { createError } from "h3";
+import { getErrorDebugMessage } from "../../utils/proxyError";
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
@@ -16,34 +17,34 @@ export default defineEventHandler(async (event) => {
       : undefined;
 
   try {
-    const backendData = await $fetch<any>(
-      `${config.public.apiUrl}/admin/analytics`,
-      {
-        method: "GET",
-        params: { region },
-        headers: {
-          ...(authHeader ? { Authorization: authHeader } : {}),
-          ...(forwardUserRole ? { "x-user-role": forwardUserRole } : {}),
-        },
+    const backendData = await $fetch<{
+      success?: boolean;
+      data?: unknown;
+    }>(`${config.public.apiUrl}/admin/analytics`, {
+      method: "GET",
+      params: { region },
+      headers: {
+        ...(authHeader ? { Authorization: authHeader } : {}),
+        ...(forwardUserRole ? { "x-user-role": forwardUserRole } : {}),
       },
-    );
+    });
 
     if (backendData?.success && backendData?.data) {
       return backendData;
     }
 
     throw new Error("El backend devolvió una respuesta inválida.");
-  } catch (err: any) {
+  } catch (err) {
     console.warn(
       "Failed to fetch admin analytics from backend API:",
-      err?.message,
+      getErrorDebugMessage(err),
     );
 
     throw createError({
       statusCode: 502,
       statusMessage: "No se pudieron consultar las métricas del backend.",
       data: {
-        detail: err?.data?.error || err?.message || String(err),
+        detail: getErrorDebugMessage(err) || String(err),
       },
     });
   }

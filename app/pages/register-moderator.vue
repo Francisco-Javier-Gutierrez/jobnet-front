@@ -94,32 +94,17 @@
 
         <!-- Campo 3: Contraseña -->
         <div>
-          <div class="flex justify-between items-center mb-2">
-            <label
-              class="block text-xs font-semibold tracking-wider text-on-surface-variant dark:text-slate-300"
-              for="password"
-            >
-              Contraseña de acceso
-            </label>
-            <button
-              type="button"
-              @click="showPassword = !showPassword"
-              class="text-xs text-primary hover:underline flex items-center gap-1"
-              tabindex="-1"
-            >
-              <span class="material-symbols-outlined text-xs">
-                {{ showPassword ? "visibility_off" : "visibility" }}
-              </span>
-              <span>{{ showPassword ? "Ocultar" : "Mostrar" }}</span>
-            </button>
-          </div>
-          <input
+          <label
+            class="block text-xs font-semibold tracking-wider text-on-surface-variant dark:text-slate-300 mb-2"
+            for="password"
+          >
+            Contraseña de acceso
+          </label>
+          <AppPasswordInput
             id="password"
             v-model="password"
-            :type="showPassword ? 'text' : 'password'"
             required
             placeholder="••••••••"
-            class="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl px-4 py-3 text-sm text-on-background dark:text-slate-100 outline-none transition-colors"
           />
         </div>
 
@@ -244,6 +229,8 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
 definePageMeta({
   layout: "auth",
   alias: ["/register-mod", "/mod/register"],
@@ -258,7 +245,6 @@ useSeoMeta({
 const fullname = ref("");
 const email = ref("");
 const password = ref("");
-const showPassword = ref(false);
 const acceptTerms = ref(false);
 
 const loading = ref(false);
@@ -336,7 +322,7 @@ const handleRegisterModerator = async () => {
   successMessage.value = "";
 
   try {
-    const res = await $fetch<any>("/api/auth/register", {
+    const res = await $fetch<Record<string, unknown>>("/api/auth/register", {
       method: "POST",
       body: {
         email: email.value.trim(),
@@ -357,11 +343,11 @@ const handleRegisterModerator = async () => {
         });
       }, 1500);
     }
-  } catch (error: any) {
-    errorMessage.value =
-      error.data?.message ||
-      error.message ||
-      "Error al registrar al aspirante a moderador.";
+  } catch (error) {
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "Error al registrar al aspirante a moderador.",
+    );
   } finally {
     loading.value = false;
   }

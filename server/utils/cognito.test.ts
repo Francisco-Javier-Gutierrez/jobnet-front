@@ -7,12 +7,15 @@ import {
 } from "./cognito";
 
 // Mock global createError for Nuxt environment
-global.createError = vi.fn((err: any) => {
+const globalMock = globalThis as typeof globalThis & {
+  createError: ReturnType<typeof vi.fn>;
+};
+globalMock.createError = vi.fn((err: any) => {
   const error: any = new Error(err.statusMessage);
   error.statusCode = err.statusCode;
   error.data = err.data;
   return error;
-}) as any;
+});
 
 describe("Cognito Utils", () => {
   const originalEnv = process.env;
@@ -123,7 +126,7 @@ describe("Cognito Utils", () => {
       await expect(callCognito("SignUp", { ClientId: "123" })).rejects.toThrow(
         "Ya existe una cuenta registrada con este correo electrónico.",
       );
-      expect(global.createError).toHaveBeenCalledWith({
+      expect(globalMock.createError).toHaveBeenCalledWith({
         statusCode: 400,
         statusMessage:
           "Ya existe una cuenta registrada con este correo electrónico.",
@@ -147,7 +150,7 @@ describe("Cognito Utils", () => {
       await expect(callCognito("SignUp", { ClientId: "123" })).rejects.toThrow(
         "Unknown error occurred",
       );
-      expect(global.createError).toHaveBeenCalledWith({
+      expect(globalMock.createError).toHaveBeenCalledWith({
         statusCode: 500,
         statusMessage: "Unknown error occurred",
         data: { code: "CognitoError" },
@@ -171,7 +174,7 @@ describe("Cognito Utils", () => {
       await expect(callCognito("SignUp", { ClientId: "123" })).rejects.toThrow(
         "Error without hash",
       );
-      expect(global.createError).toHaveBeenCalledWith({
+      expect(globalMock.createError).toHaveBeenCalledWith({
         statusCode: 400,
         statusMessage: "Error without hash",
         data: { code: "CognitoError" },
@@ -194,7 +197,7 @@ describe("Cognito Utils", () => {
       await expect(callCognito("SignUp", { ClientId: "123" })).rejects.toThrow(
         "Ocurrió un error de autenticación.",
       );
-      expect(global.createError).toHaveBeenCalledWith({
+      expect(globalMock.createError).toHaveBeenCalledWith({
         statusCode: 400,
         statusMessage: "Ocurrió un error de autenticación.",
         data: { code: "CognitoError" },

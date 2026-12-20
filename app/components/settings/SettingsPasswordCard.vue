@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <div
       class="flex items-center justify-between border-b border-outline-variant/40 pb-3 flex-wrap gap-2"
@@ -12,17 +12,25 @@
         </h2>
       </div>
       <span
-        v-if="isFederatedUser"
+        v-if="isStrictlyGoogleUser"
         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800"
       >
         <span class="material-symbols-outlined text-xs">link</span>
         Cuenta Federada
       </span>
+      <span
+        v-else-if="isFederatedUser && effectiveIsLinkedAccount"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+      >
+        <span class="material-symbols-outlined text-xs">verified_user</span>
+        Google Link (Con Clave Local)
+      </span>
     </div>
 
-    <!-- Federated Users Notice (Google Sign-In) -->
+    <!-- Strictly Federated Users Notice (Google Sign-In only) -->
     <div
-      v-if="isFederatedUser"
+      v-if="isStrictlyGoogleUser"
+      data-testid="strict-google-password-notice"
       class="space-y-4 bg-surface-container-low/40 dark:bg-slate-800/40 p-5 rounded-2xl border border-outline-variant/50"
     >
       <div class="flex items-start gap-3.5">
@@ -81,8 +89,15 @@
       </div>
     </div>
 
-    <!-- Regular Password Change Form -->
+    <!-- Regular & Linked Google Password Change Form -->
     <template v-else>
+      <div
+        v-if="isFederatedUser && effectiveIsLinkedAccount"
+        class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/60 text-xs text-blue-800 dark:text-blue-200 leading-relaxed"
+      >
+        Tu cuenta está vinculada con Google, pero conserva contraseña local en
+        JobNet. Puedes actualizarla aquí en cualquier momento.
+      </div>
       <p
         class="text-xs text-on-surface-variant dark:text-slate-300 leading-relaxed"
       >
@@ -112,12 +127,11 @@
             class="block text-xs font-bold text-on-surface mb-1.5"
             >Contraseña Actual</label
           >
-          <input
+          <AppPasswordInput
             id="old-password"
             v-model="oldPassword"
-            type="password"
             required
-            class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-on-background dark:text-slate-100 outline-none focus:border-primary transition"
+            input-class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 pr-11 text-sm text-on-background dark:text-slate-100 outline-none focus:border-primary transition"
           />
         </div>
 
@@ -127,12 +141,11 @@
             class="block text-xs font-bold text-on-surface mb-1.5"
             >Nueva Contraseña</label
           >
-          <input
+          <AppPasswordInput
             id="new-password"
             v-model="newPassword"
-            type="password"
             required
-            class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-on-background dark:text-slate-100 outline-none focus:border-primary transition"
+            input-class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 pr-11 text-sm text-on-background dark:text-slate-100 outline-none focus:border-primary transition"
           />
           <p
             class="text-[10px] text-on-surface-variant dark:text-slate-400 mt-1"
@@ -148,12 +161,11 @@
             class="block text-xs font-bold text-on-surface mb-1.5"
             >Confirmar Nueva Contraseña</label
           >
-          <input
+          <AppPasswordInput
             id="confirm-password"
             v-model="confirmPassword"
-            type="password"
             required
-            class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-on-background dark:text-slate-100 outline-none focus:border-primary transition"
+            input-class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 pr-11 text-sm text-on-background dark:text-slate-100 outline-none focus:border-primary transition"
           />
         </div>
 
@@ -161,7 +173,7 @@
           <button
             type="submit"
             :disabled="isSubmitting"
-            class="px-4 py-2.5 bg-primary hover:bg-primary-container disabled:opacity-50 text-white font-bold text-xs rounded-xl transition shadow-sm flex items-center gap-2 active:scale-95"
+            class="px-4 py-2.5 bg-primary hover:bg-primary-container disabled:opacity-50 text-white font-bold text-xs rounded-xl transition shadow-soft flex items-center gap-2 active:scale-95"
           >
             <span
               v-if="isSubmitting"
@@ -180,15 +192,26 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  isFederated?: boolean;
-}>();
+import { extractApiErrorMessage } from "~/utils/apiError";
+import { computed, onMounted, ref } from "vue";
+import AppPasswordInput from "~/components/common/AppPasswordInput.vue";
+const props = withDefaults(
+  defineProps<{
+    isFederated?: boolean;
+    isLinkedAccount?: boolean;
+  }>(),
+  {
+    isFederated: undefined,
+    isLinkedAccount: undefined,
+  },
+);
 
 const { data: sessionData } = useAuth();
+const resolvedLinkedAccount = ref<boolean | null>(null);
 
 const isFederatedUser = computed(() => {
   if (props.isFederated !== undefined) return props.isFederated;
-  const user = sessionData.value?.user as any;
+  const user = sessionData?.value?.user;
   if (!user) return false;
   return Boolean(
     user.isFederated ||
@@ -196,6 +219,33 @@ const isFederatedUser = computed(() => {
     (typeof user.id === "string" &&
       user.id.toLowerCase().startsWith("google_")),
   );
+});
+
+const effectiveIsLinkedAccount = computed(() => {
+  if (props.isLinkedAccount !== undefined) return props.isLinkedAccount;
+  if (resolvedLinkedAccount.value !== null) return resolvedLinkedAccount.value;
+  const user = sessionData?.value?.user;
+  return Boolean(user?.isLinkedAccount);
+});
+
+const isStrictlyGoogleUser = computed(
+  () => isFederatedUser.value && !effectiveIsLinkedAccount.value,
+);
+
+onMounted(async () => {
+  if (props.isLinkedAccount === undefined && isFederatedUser.value) {
+    try {
+      const reqs = await $fetch<{
+        requiresPassword?: boolean;
+        isLinkedAccount?: boolean;
+      }>("/api/account/delete-requirements");
+      if (reqs && typeof reqs.isLinkedAccount === "boolean") {
+        resolvedLinkedAccount.value = reqs.isLinkedAccount;
+      }
+    } catch {
+      // Fall back to session flags when requirements check is unavailable
+    }
+  }
 });
 
 const oldPassword = ref("");
@@ -215,9 +265,8 @@ const handleChangePassword = async () => {
   isSubmitting.value = true;
   statusMsg.value = "";
 
-  const s = sessionData.value as Record<string, any> | null;
-  const accessToken =
-    sessionData.value?.user?.idToken || s?.accessToken || s?.idToken;
+  const s = sessionData?.value as Record<string, unknown> | null;
+  const accessToken = s?.accessToken || s?.idToken;
 
   try {
     const res = await $fetch("/api/change-password", {
@@ -236,12 +285,12 @@ const handleChangePassword = async () => {
       newPassword.value = "";
       confirmPassword.value = "";
     }
-  } catch (error: any) {
+  } catch (error) {
     statusSuccess.value = false;
-    statusMsg.value =
-      error.data?.statusMessage ||
-      error.message ||
-      "Error al actualizar contraseña.";
+    statusMsg.value = extractApiErrorMessage(
+      error,
+      "Error al actualizar contraseña.",
+    );
   } finally {
     isSubmitting.value = false;
   }

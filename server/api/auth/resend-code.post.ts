@@ -1,3 +1,4 @@
+import { throwBackendProxyError } from "../../utils/proxyError";
 import {
   getCognitoConfig,
   calculateSecretHash,
@@ -17,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
   const { clientId, clientSecret } = getCognitoConfig();
 
-  const params: Record<string, any> = {
+  const params: Record<string, unknown> = {
     ClientId: clientId,
     Username: email,
   };
@@ -32,11 +33,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       message: "Código de verificación reenviado con éxito",
     };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.statusCode || 500,
-      statusMessage: error.statusMessage || "Error al reenviar el código",
-      data: error.data || {},
-    });
+  } catch (error) {
+    throwBackendProxyError(error, "Error al reenviar el código");
   }
 });
