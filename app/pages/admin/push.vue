@@ -41,7 +41,7 @@
           <button
             @click="fetchSubscribers"
             :disabled="loadingSubscribers"
-            class="px-4 py-2 bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-xl text-xs font-semibold hover:bg-surface-container dark:hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+            class="px-4 py-2 bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-xl text-xs font-semibold hover:bg-surface-container dark:hover:bg-slate-800 transition flex items-center gap-1.5 shadow-soft disabled:opacity-50"
             title="Recargar suscriptores"
           >
             <span
@@ -58,7 +58,7 @@
     <!-- Feedback Alerts -->
     <div
       v-if="feedbackSuccess"
-      class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 p-4 rounded-2xl flex items-center justify-between text-sm shadow-sm transition"
+      class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 p-4 rounded-2xl flex items-center justify-between text-sm shadow-soft transition"
     >
       <div class="flex items-center gap-3">
         <span
@@ -80,7 +80,7 @@
 
     <div
       v-if="feedbackError"
-      class="mb-6 bg-rose-500/10 border border-rose-500/20 text-rose-950 dark:text-rose-200 p-4 rounded-2xl flex items-center justify-between text-sm shadow-sm transition"
+      class="mb-6 bg-rose-500/10 border border-rose-500/20 text-rose-950 dark:text-rose-200 p-4 rounded-2xl flex items-center justify-between text-sm shadow-soft transition"
     >
       <div class="flex items-center gap-3">
         <span
@@ -111,7 +111,7 @@
       <div
         v-for="i in 3"
         :key="i"
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex items-center gap-4 animate-pulse"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-soft flex items-center gap-4 animate-pulse"
       >
         <div class="w-12 h-12 rounded-2xl skeleton-shimmer flex-shrink-0"></div>
         <div class="space-y-2 flex-grow">
@@ -124,7 +124,7 @@
 
     <div v-else class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex items-center gap-4"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-soft flex items-center gap-4"
       >
         <div
           class="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center flex-shrink-0"
@@ -149,7 +149,7 @@
       </div>
 
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex items-center gap-4"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-soft flex items-center gap-4"
       >
         <div
           class="w-12 h-12 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center flex-shrink-0"
@@ -172,7 +172,7 @@
       </div>
 
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex items-center gap-4"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-5 shadow-soft flex items-center gap-4"
       >
         <div
           class="w-12 h-12 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center flex-shrink-0"
@@ -205,11 +205,11 @@
 
     <!-- Navigation Tabs -->
     <div
-      class="flex items-center gap-2 border-b border-outline-variant/60 dark:border-slate-800 mb-8 pb-1"
+      class="flex items-center gap-2 border-b border-outline-variant/60 dark:border-slate-800 mb-8 pb-2 overflow-x-auto max-w-full"
     >
       <button
         @click="activeTab = 'subscribers'"
-        class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 relative"
+        class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 relative whitespace-nowrap shrink-0"
         :class="[
           activeTab === 'subscribers'
             ? 'text-primary bg-primary/10 dark:bg-primary/20'
@@ -224,7 +224,7 @@
 
       <button
         @click="activeTab = 'composer'"
-        class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 relative"
+        class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 relative whitespace-nowrap shrink-0"
         :class="[
           activeTab === 'composer'
             ? 'text-primary bg-primary/10 dark:bg-primary/20'
@@ -243,7 +243,7 @@
 
       <button
         @click="activeTab = 'terms'"
-        class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 relative"
+        class="px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 relative whitespace-nowrap shrink-0"
         :class="[
           activeTab === 'terms'
             ? 'text-primary bg-primary/10 dark:bg-primary/20'
@@ -259,7 +259,7 @@
     <div v-if="activeTab === 'subscribers'" class="space-y-6">
       <!-- Search & Filters Bar -->
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-4 shadow-sm"
+        class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-4 shadow-soft"
       >
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <!-- Text Search -->
@@ -330,7 +330,7 @@
           >
             <button
               @click="goToComposerWithSelected"
-              class="px-3 py-1.5 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition flex items-center gap-1.5 shadow-sm"
+              class="px-3 py-1.5 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition flex items-center gap-1.5 shadow-soft"
             >
               <span class="material-symbols-outlined text-sm">send</span>
               <span
@@ -392,7 +392,7 @@
         <div
           v-for="sub in filteredSubscribers"
           :key="sub.userId"
-          class="bg-surface-container-lowest dark:bg-slate-900 border rounded-2xl p-4 transition shadow-sm hover:border-primary/40"
+          class="bg-surface-container-lowest dark:bg-slate-900 border rounded-2xl p-4 transition shadow-soft hover:border-primary/40"
           :class="[
             selectedUserIds.includes(sub.userId)
               ? 'border-primary/60 bg-primary/5 dark:bg-primary/10'
@@ -478,7 +478,7 @@
               <!-- Quick Target Button -->
               <button
                 @click="targetSingleUser(sub)"
-                class="px-3 py-1.5 bg-surface-container dark:bg-slate-800 hover:bg-primary hover:text-white dark:hover:bg-primary text-on-surface text-xs font-semibold rounded-xl transition flex items-center gap-1 flex-shrink-0 shadow-sm"
+                class="px-3 py-1.5 bg-surface-container dark:bg-slate-800 hover:bg-primary hover:text-white dark:hover:bg-primary text-on-surface text-xs font-semibold rounded-xl transition flex items-center gap-1 flex-shrink-0 shadow-soft"
                 title="Redactar notificación exclusiva para este usuario"
               >
                 <span class="material-symbols-outlined text-sm">send</span>
@@ -497,7 +497,7 @@
     >
       <!-- Composer Form (Left Column, 7 cols) -->
       <div
-        class="lg:col-span-7 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5"
+        class="lg:col-span-7 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-soft space-y-5"
       >
         <div
           class="border-b border-outline-variant/40 dark:border-slate-800 pb-4"
@@ -776,7 +776,7 @@
           <button
             @click="triggerSendPush"
             :disabled="sendingPush || !canSend"
-            class="px-6 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary/90 transition shadow-md disabled:opacity-50 flex items-center gap-2"
+            class="px-6 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary/90 transition shadow-lift disabled:opacity-50 flex items-center gap-2"
           >
             <span
               v-if="sendingPush"
@@ -796,7 +796,7 @@
       <!-- Live Preview Mockup (Right Column, 5 cols) -->
       <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-8">
         <div
-          class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-sm"
+          class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-soft"
         >
           <div
             class="flex items-center justify-between border-b border-outline-variant/40 dark:border-slate-800 pb-3 mb-4"
@@ -821,7 +821,7 @@
                 class="px-2 py-1 rounded-md transition"
                 :class="
                   previewStyle === 'windows'
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'bg-primary text-white shadow-soft'
                     : 'text-on-surface-variant hover:text-on-background'
                 "
               >
@@ -832,7 +832,7 @@
                 class="px-2 py-1 rounded-md transition"
                 :class="
                   previewStyle === 'android'
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'bg-primary text-white shadow-soft'
                     : 'text-on-surface-variant hover:text-on-background'
                 "
               >
@@ -894,8 +894,10 @@
                     class="text-[11px] text-white/80 mt-1 leading-snug line-clamp-3"
                   >
                     {{
-                      form.message ||
-                      "El mensaje aparecerá aquí en el navegador del usuario en tiempo real."
+                      extractApiErrorMessage(
+                        form,
+                        "El mensaje aparecerá aquí en el navegador del usuario en tiempo real.",
+                      )
                     }}
                   </p>
                 </div>
@@ -970,8 +972,10 @@
                   </h4>
                   <p class="text-[11px] text-white/80 mt-0.5 leading-snug">
                     {{
-                      form.message ||
-                      "El mensaje se mostrará con este formato en smartphones."
+                      extractApiErrorMessage(
+                        form,
+                        "El mensaje se mostrará con este formato en smartphones.",
+                      )
                     }}
                   </p>
                 </div>
@@ -1041,7 +1045,7 @@
       />
       <div
         v-else
-        class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
+        class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6"
       >
         <div class="flex items-start gap-4">
           <div
@@ -1090,7 +1094,7 @@
         <!-- Form Column -->
         <div class="lg:col-span-7 space-y-6">
           <div
-            class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-soft space-y-5"
           >
             <div
               class="flex items-center gap-2 pb-3 border-b border-outline-variant/30"
@@ -1202,7 +1206,7 @@
                 !termsForm.version.trim() ||
                 !termsForm.summary.trim()
               "
-              class="w-full py-3 bg-primary text-white font-bold rounded-xl text-xs hover:bg-primary/90 transition shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+              class="w-full py-3 bg-primary text-white font-bold rounded-xl text-xs hover:bg-primary/90 transition shadow-lift disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span
                 v-if="updatingTerms"
@@ -1226,7 +1230,7 @@
         <!-- Preview Column -->
         <div class="lg:col-span-5 space-y-6">
           <div
-            class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+            class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-soft space-y-4"
           >
             <div
               class="flex items-center gap-2 pb-3 border-b border-outline-variant/30"
@@ -1326,7 +1330,7 @@
 
       <!-- History Table -->
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+        class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-soft space-y-4"
       >
         <div
           class="flex items-center justify-between pb-3 border-b border-outline-variant/30"
@@ -1414,6 +1418,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { ref, computed, onMounted } from "vue";
 import { useAuth } from "#imports";
 import { useTerms } from "~/composables/useTerms";
@@ -1426,12 +1431,9 @@ const config = useRuntimeConfig();
 const { data: session } = useAuth();
 
 const getAuthHeaders = (): Record<string, string> => {
-  const token =
-    (session.value as any)?.idToken || (session.value as any)?.accessToken;
+  const token = session.value?.idToken || session.value?.accessToken;
   const role =
-    (session.value?.user as any)?.tipoUsuario ||
-    (session.value as any)?.tipoUsuario ||
-    "ADMIN";
+    session.value?.user?.tipoUsuario || session.value?.tipoUsuario || "ADMIN";
   const headers: Record<string, string> = {
     "x-user-role": role,
   };
@@ -1441,8 +1443,39 @@ const getAuthHeaders = (): Record<string, string> => {
   return headers;
 };
 
+interface PushDevice {
+  updatedAt?: string;
+  userAgent?: string;
+  browser?: string;
+  os?: string;
+  deviceLabel?: string;
+}
+
+interface PushSubscriber {
+  userId: string;
+  nombre?: string;
+  email?: string;
+  tipoUsuario?: string;
+  fotoPerfil?: string;
+  devices?: PushDevice[];
+}
+
+interface PushSubscribersResponse {
+  subscribers?: PushSubscriber[];
+}
+
+interface PushBroadcastResponse {
+  targetedUsers?: number;
+  sent?: number;
+}
+
+interface TermsUpdateResponse {
+  version?: string;
+  notifiedCount?: number;
+}
+
 // State
-const subscribers = ref<any[]>([]);
+const subscribers = ref<PushSubscriber[]>([]);
 const loadingSubscribers = ref(false);
 const searchQuery = ref("");
 const filterRole = ref("ALL");
@@ -1487,7 +1520,7 @@ const {
 const termsForm = ref({
   version: "",
   title: "Términos y Condiciones de Uso",
-  effectiveDate: new Date().toISOString().split("T")[0],
+  effectiveDate: new Date().toISOString().split("T")[0] ?? "",
   summary: "",
   notifyUsers: true,
 });
@@ -1547,7 +1580,7 @@ const filteredSubscribers = computed(() => {
     const q = filterDevice.value.toLowerCase();
     list = list.filter((u) =>
       u.devices?.some(
-        (d: any) =>
+        (d) =>
           d.browser?.toLowerCase().includes(q) ||
           d.os?.toLowerCase().includes(q) ||
           d.deviceLabel?.toLowerCase().includes(q),
@@ -1562,7 +1595,7 @@ const filteredSubscribers = computed(() => {
       const matchName = (u.nombre || "").toLowerCase().includes(term);
       const matchEmail = (u.email || "").toLowerCase().includes(term);
       const matchId = (u.userId || "").toLowerCase().includes(term);
-      const matchDevice = u.devices?.some((d: any) =>
+      const matchDevice = u.devices?.some((d) =>
         (d.deviceLabel || "").toLowerCase().includes(term),
       );
       return matchName || matchEmail || matchId || matchDevice;
@@ -1615,7 +1648,7 @@ const goToComposerWithSelected = () => {
   activeTab.value = "composer";
 };
 
-const targetSingleUser = (user: any) => {
+const targetSingleUser = (user: PushSubscriber) => {
   selectedUserIds.value = [user.userId];
   targetMode.value = "selected";
   activeTab.value = "composer";
@@ -1674,8 +1707,10 @@ const getAvatarBg = (role?: string) => {
 const getInitials = (name?: string) => {
   if (!name) return "JN";
   const parts = name.trim().split(" ");
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  if (parts.length === 1) return (parts[0] || "").slice(0, 2).toUpperCase();
+  const first = parts[0] || "";
+  const last = parts[parts.length - 1] || "";
+  return ((first[0] || "") + (last[0] || "")).toUpperCase();
 };
 
 const getDeviceIcon = (browser?: string, os?: string) => {
@@ -1709,7 +1744,8 @@ const fetchSubscribers = async () => {
 
   try {
     const apiUrl = config.public.apiUrl;
-    const res: any = await $fetch(`${apiUrl}/admin/push-subscribers`, {
+    const subscribersUrl: string = `${apiUrl}/admin/push-subscribers`;
+    const res = await $fetch<PushSubscribersResponse>(subscribersUrl, {
       method: "GET",
       headers: getAuthHeaders(),
     });
@@ -1719,12 +1755,12 @@ const fetchSubscribers = async () => {
     } else {
       subscribers.value = [];
     }
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error al cargar suscriptores:", err);
-    feedbackError.value =
-      err?.data?.error ||
-      err?.message ||
-      "No se pudo consultar la lista de suscriptores.";
+    feedbackError.value = extractApiErrorMessage(
+      err,
+      "No se pudo consultar la lista de suscriptores.",
+    );
   } finally {
     loadingSubscribers.value = false;
   }
@@ -1751,7 +1787,8 @@ const triggerSendPush = async () => {
       tag: "jobnet-admin-broadcast",
     };
 
-    const res: any = await $fetch(`${apiUrl}/admin/push-broadcast`, {
+    const broadcastUrl: string = `${apiUrl}/admin/push-broadcast`;
+    const res = await $fetch<PushBroadcastResponse>(broadcastUrl, {
       method: "POST",
       headers: getAuthHeaders(),
       body: payload,
@@ -1764,12 +1801,12 @@ const triggerSendPush = async () => {
 
     // Refrescar suscriptores por si alguno fue limpiado automáticamente
     await fetchSubscribers();
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error al enviar notificación push:", err);
-    feedbackError.value =
-      err?.data?.error ||
-      err?.message ||
-      "Ocurrió un error al despachar la notificación push.";
+    feedbackError.value = extractApiErrorMessage(
+      err,
+      "Ocurrió un error al despachar la notificación push.",
+    );
   } finally {
     sendingPush.value = false;
   }
@@ -1783,13 +1820,13 @@ const handlePublishTerms = async () => {
   feedbackSuccess.value = null;
 
   try {
-    const res = await updateTermsAndBroadcast({
+    const res = (await updateTermsAndBroadcast({
       version: termsForm.value.version.trim(),
       title: termsForm.value.title.trim() || "Términos y Condiciones de Uso",
       effectiveDate: termsForm.value.effectiveDate,
       summary: termsForm.value.summary.trim(),
       notifyUsers: termsForm.value.notifyUsers,
-    });
+    })) as unknown as TermsUpdateResponse;
 
     feedbackSuccess.value = {
       title: "¡Términos y Condiciones Actualizados!",
@@ -1798,8 +1835,11 @@ const handlePublishTerms = async () => {
 
     termsForm.value.summary = "";
     await fetchTermsHistory();
-  } catch (err: any) {
-    feedbackError.value = err.message || "Error al actualizar términos.";
+  } catch (err) {
+    feedbackError.value = extractApiErrorMessage(
+      err,
+      "Error al actualizar términos.",
+    );
   }
 };
 

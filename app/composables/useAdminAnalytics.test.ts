@@ -31,9 +31,9 @@ describe("useAdminAnalytics Composable (Panel de Analítica Avanzada [V2])", () 
       }));
 
     expect(sortedTop10.length).toBe(10);
-    expect(sortedTop10[0].name).toBe("Vue.js");
-    expect(sortedTop10[0].percentage).toBe(88);
-    expect(sortedTop10[9].name).toBe("SQL");
+    expect(sortedTop10[0]!.name).toBe("Vue.js");
+    expect(sortedTop10[0]!.percentage).toBe(88);
+    expect(sortedTop10[9]!.name).toBe("SQL");
   });
 
   it("should calculate modality rates from real applications", () => {
@@ -60,8 +60,8 @@ describe("useAdminAnalytics Composable (Panel de Analítica Avanzada [V2])", () 
     } as Record<string, { jobs: number; applications: number }>;
 
     vacancies.forEach((vacancy) => {
-      totals[vacancy.modalidad].jobs += 1;
-      totals[vacancy.modalidad].applications += vacancy.applications;
+      totals[vacancy.modalidad]!.jobs += 1;
+      totals[vacancy.modalidad]!.applications += vacancy.applications;
     });
 
     const byModality = Object.fromEntries(
@@ -146,14 +146,14 @@ describe("useAdminAnalytics Composable (Panel de Analítica Avanzada [V2])", () 
             dates: [],
           };
         }
-        orgVacanciesMap[vac.empresaUuid].dates.push(time);
+        orgVacanciesMap[vac.empresaUuid]!.dates.push(time);
       });
 
       const detectedAnomalies: any[] = [];
       Object.entries(orgVacanciesMap).forEach(([orgId, data]) => {
         data.dates.sort((a, b) => a - b);
         for (let i = 0; i < data.dates.length; i++) {
-          const windowStart = data.dates[i];
+          const windowStart = data.dates[i]!;
           const windowEnd = windowStart + oneHourMs;
           const countInWindow = data.dates.filter(
             (d) => d >= windowStart && d <= windowEnd,
@@ -205,14 +205,14 @@ describe("useAdminAnalytics Composable (Panel de Analítica Avanzada [V2])", () 
             dates: [],
           };
         }
-        orgReportsMap[rep.companyId].dates.push(time);
+        orgReportsMap[rep.companyId]!.dates.push(time);
       });
 
       const detectedAnomalies: any[] = [];
       Object.entries(orgReportsMap).forEach(([orgId, data]) => {
         data.dates.sort((a, b) => a - b);
         for (let i = 0; i < data.dates.length; i++) {
-          const windowStart = data.dates[i];
+          const windowStart = data.dates[i]!;
           const windowEnd = windowStart + oneHourMs;
           const countInWindow = data.dates.filter(
             (d) => d >= windowStart && d <= windowEnd,
@@ -269,7 +269,7 @@ describe("useAdminAnalytics Composable (Panel de Analítica Avanzada [V2])", () 
 
       const active = allAnomalies.filter((a) => !dismissedIds.includes(a.id));
       expect(active.length).toBe(1);
-      expect(active[0].id).toBe("anom-2");
+      expect(active[0]!.id).toBe("anom-2");
     });
   });
 });

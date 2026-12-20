@@ -1,12 +1,12 @@
 <template>
   <div
-    class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200"
+    class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200"
     role="main"
   >
     <!-- Success Feedback Toast/Banner -->
     <div
       v-if="successMsg"
-      class="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-500/40 rounded-xl text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between shadow-sm animate-fade-in"
+      class="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-500/40 rounded-xl text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between shadow-soft animate-fade-in"
     >
       <div class="flex items-center gap-2">
         <span
@@ -27,7 +27,7 @@
     <!-- Data Quality Warning -->
     <div
       v-if="error || (analyticsData.warnings?.length || 0) > 0"
-      class="mb-4 p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-500/40 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 shadow-sm"
+      class="mb-4 p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-500/40 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 shadow-soft"
       role="alert"
     >
       <span
@@ -56,14 +56,14 @@
         <div class="flex items-center gap-2 mb-1.5">
           <NuxtLink
             to="/admin"
-            class="text-xs font-semibold text-primary dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+            class="text-xs font-semibold text-primary dark:text-primary hover:underline inline-flex items-center gap-1"
           >
             <span class="material-symbols-outlined text-sm">arrow_back</span>
             Volver al Panel Principal
           </NuxtLink>
         </div>
         <h1
-          class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
+          class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
         >
           Analítica Avanzada
         </h1>
@@ -76,7 +76,7 @@
       <!-- Quick Action: Ir al Control de Organizaciones -->
       <NuxtLink
         to="/admin/organizations"
-        class="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary text-xs font-semibold rounded-lg transition shadow-xs text-slate-700 dark:text-slate-200"
+        class="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary text-xs font-semibold rounded-lg transition shadow-xs text-slate-700 dark:text-slate-200"
       >
         <span class="material-symbols-outlined text-base">account_balance</span>
         <span>Control Organizaciones</span>
@@ -148,4 +148,6 @@ const {
   refresh,
   exportCsv,
 } = useAdminAnalytics();
+
+const successMsg = ref("");
 </script>

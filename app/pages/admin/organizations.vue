@@ -1,6 +1,6 @@
 <template>
   <div
-    class="max-w-7xl mx-auto px-6 py-8 w-full bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200 dark:text-slate-100 transition-colors duration-200"
+    class="max-w-7xl mx-auto px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200 dark:text-slate-100 transition-colors duration-200"
   >
     <div
       class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
@@ -25,7 +25,7 @@
         icon-class="text-[18px]"
         loading-text="Sincronizando..."
         label="Sincronizar Datos"
-        class="self-start bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 dark:text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 active:scale-95 duration-100 shadow-sm"
+        class="self-start bg-surface-container-lowest dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 dark:text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 active:scale-95 duration-100 shadow-soft"
       />
     </div>
 
@@ -63,7 +63,7 @@
       :filtered-orgs-length="filteredOrgs.length"
       v-model:current-page="currentPage"
       :total-pages="totalPages"
-      :get-org-status-key="getOrgStatusKey"
+      :get-org-status-key="getOrgStatusKeyForModal"
       :is-toggling-verification="isTogglingVerification"
       @toggle-verification="toggleVerification"
       @open-sanction-modal="openSanctionModal"
@@ -75,7 +75,7 @@
       :sanction-steps="sanctionSteps"
       v-model:suspension-reason-input="suspensionReasonInput"
       v-model:grace-days-input="graceDaysInput"
-      :get-org-status-key="getOrgStatusKey"
+      :get-org-status-key="getOrgStatusKeyForModal"
       :is-submitting="isApplyingSanction"
       @apply-sanction="applySanction"
     />
@@ -85,6 +85,7 @@
 <script setup lang="ts">
 import { useAdminOrganizations } from "~/composables/useAdminOrganizations";
 import { useOrgActions } from "~/composables/useOrgActions";
+import type { AdminOrganization, CompanyProfile } from "~/types";
 
 useSeoMeta({
   title: "Control de Organizaciones - Administrador",
@@ -127,4 +128,8 @@ const {
   openSanctionModal,
   applySanction,
 } = useOrgActions(refresh);
+
+const getOrgStatusKeyForModal = (
+  org: AdminOrganization | CompanyProfile | null,
+): string => getOrgStatusKey(org as AdminOrganization | null);
 </script>

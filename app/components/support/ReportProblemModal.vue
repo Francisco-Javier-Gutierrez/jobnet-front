@@ -14,22 +14,26 @@
         >
           Categoría del problema <span class="text-rose-500">*</span>
         </label>
-        <select
+        <AppSelect
           v-model="form.category"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/60 bg-surface dark:bg-slate-800 text-on-background dark:text-slate-100 text-xs focus:outline-none focus:border-primary transition"
-          required
-        >
-          <option value="FALLO_TECNICO">
-            Fallo técnico / Error en la plataforma
-          </option>
-          <option value="DUDA_GENERAL">
-            Duda general sobre el funcionamiento
-          </option>
-          <option value="PROBLEMA_CUENTA">
-            Problema con mi cuenta o sesión
-          </option>
-          <option value="OTRO">Otro inconveniente</option>
-        </select>
+          aria-label="Categoría del problema"
+          placeholder="Selecciona una categoría"
+          :options="[
+            {
+              value: 'FALLO_TECNICO',
+              label: 'Fallo técnico / Error en la plataforma',
+            },
+            {
+              value: 'DUDA_GENERAL',
+              label: 'Duda general sobre el funcionamiento',
+            },
+            {
+              value: 'PROBLEMA_CUENTA',
+              label: 'Problema con mi cuenta o sesión',
+            },
+            { value: 'OTRO', label: 'Otro inconveniente' },
+          ]"
+        />
       </div>
 
       <div>
@@ -121,7 +125,7 @@
           icon="send"
           loading-text="Enviando reporte..."
           label="Enviar a moderación"
-          class="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm"
+          class="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-soft"
         />
       </div>
     </form>
@@ -160,7 +164,7 @@ watch(
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: boolean): void;
-  (e: "ticketCreated", ticket: any): void;
+  (e: "ticketCreated", ticket: CreateTicketDTO): void;
 }>();
 
 const { uploadFile } = useS3Upload();
@@ -197,6 +201,7 @@ const handleFileChange = async (e: Event) => {
   if (!target.files || target.files.length === 0) return;
 
   const file = target.files[0];
+  if (!file) return;
   isUploadingFile.value = true;
   try {
     const res = await uploadFile(file, { folder: "support" });

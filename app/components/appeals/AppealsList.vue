@@ -27,7 +27,7 @@
           :class="[
             'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px]',
             filterType === 'ALL'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-indigo-600 text-white shadow-soft'
               : 'text-on-surface-variant hover:text-on-background',
           ]"
         >
@@ -38,7 +38,7 @@
           :class="[
             'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px]',
             filterType === 'ORGANIZACION'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-indigo-600 text-white shadow-soft'
               : 'text-on-surface-variant hover:text-on-background',
           ]"
         >
@@ -49,7 +49,7 @@
           :class="[
             'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px]',
             filterType === 'VACANTE'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-indigo-600 text-white shadow-soft'
               : 'text-on-surface-variant hover:text-on-background',
           ]"
         >
@@ -87,16 +87,16 @@
         ]"
       >
         <div
-          class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0 text-indigo-700 dark:text-indigo-300 font-bold text-sm"
+          class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0 text-indigo-700 dark:text-primary font-bold text-sm"
         >
-          {{ appeal.name.charAt(0).toUpperCase() }}
+          {{ (appeal.name || appeal.companyName).charAt(0).toUpperCase() }}
         </div>
         <div class="flex-grow min-w-0">
           <div class="flex items-center justify-between mb-1">
             <h3
               class="text-xs font-bold text-on-background dark:text-slate-100 truncate"
             >
-              {{ appeal.name }}
+              {{ appeal.name || appeal.companyName }}
             </h3>
             <span
               class="text-[10px] text-on-surface-variant dark:text-slate-300/80"
@@ -104,20 +104,20 @@
             >
           </div>
           <p
-            class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold truncate mb-1"
+            class="text-[11px] text-indigo-600 dark:text-primary font-semibold truncate mb-1"
           >
-            {{ appeal.reason }}
+            {{ appeal.reason || appeal.motivo }}
           </p>
           <div
             class="flex items-center justify-between text-[10px] text-on-surface-variant"
           >
             <span
-              class="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold"
+              class="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-primary font-bold"
             >
               {{ appeal.type || "ORGANIZACION" }}
             </span>
             <span class="font-bold text-amber-600 dark:text-amber-400">
-              {{ appeal.status }}
+              {{ appeal.status || appeal.estado }}
             </span>
           </div>
         </div>
@@ -129,14 +129,21 @@
 <script setup lang="ts">
 import type { Appeal } from "~/types";
 
-const props = defineProps<{
+type AppealListItem = Appeal & {
+  name?: string;
+  reason?: string;
+  type?: string;
+  status?: string;
+};
+
+defineProps<{
   appealsLength: number;
-  filteredAppeals: Appeal[];
+  filteredAppeals: AppealListItem[];
   isLoading: boolean;
   selectedAppealId: string | null;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
   (e: "select-appeal", appeal: Appeal): void;
 }>();
 

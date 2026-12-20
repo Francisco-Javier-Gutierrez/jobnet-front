@@ -22,7 +22,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-sm animate-pulse"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-soft animate-pulse"
           >
             <span class="material-symbols-outlined text-[14px]">emergency</span>
             <span>Alerta de Concurrencia Anómala</span>
@@ -54,7 +54,7 @@
       <div
         v-for="item in anomalies"
         :key="item.id"
-        class="bg-white/95 dark:bg-slate-900/90 border border-rose-300/80 dark:border-rose-800/80 rounded-xl p-4 shadow-sm hover:border-rose-500 transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        class="bg-white/95 dark:bg-slate-900/90 border border-rose-300/80 dark:border-rose-800/80 rounded-xl p-4 shadow-soft hover:border-rose-500 transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <!-- Info Column -->
         <div class="space-y-1.5 flex-1 min-w-0">
@@ -126,7 +126,7 @@
           <button
             type="button"
             @click="handleSanction(item)"
-            class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold rounded-lg shadow-sm hover:shadow transition"
+            class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold rounded-lg shadow-soft hover:shadow transition"
             title="Poner en revisión o suspender organización para evitar fraude o spam"
           >
             <span class="material-symbols-outlined text-[16px]">gavel</span>
@@ -162,7 +162,7 @@
 <script setup lang="ts">
 import type { AnomalyAlert } from "~/composables/useAdminAnalytics";
 
-const props = defineProps<{
+defineProps<{
   anomalies: AnomalyAlert[];
 }>();
 

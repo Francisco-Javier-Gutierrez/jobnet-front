@@ -2,6 +2,61 @@ import { useAppFeedback } from "~/composables/useAppFeedback";
 import { apiFetch } from "~/composables/useApiClient";
 import type { Appeal, AppealMessage, AppealAttachment } from "~/types";
 
+type AppealMessageView = AppealMessage & {
+  messageId?: string | null;
+  companyId?: string;
+  sender?: string;
+  senderRole?: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+  attachmentName?: string | null;
+  createdAt?: string;
+  time?: string;
+};
+
+type AppealItem = Omit<Appeal, "messages"> & {
+  name?: string;
+  reason?: string;
+  type?: string;
+  status?: string;
+  sender?: string;
+  messages?: AppealMessageView[];
+};
+
+interface RawAppealMessage {
+  id?: string;
+  messageId?: string | null;
+  senderId?: string;
+  senderRole?: string;
+  text?: string;
+  createdAt?: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+  attachmentName?: string | null;
+}
+
+interface ModeratorMessageInput {
+  senderRole?: string;
+  sender?: string;
+  senderId?: string;
+}
+
+interface MessageAttachment {
+  url?: unknown;
+  type?: unknown;
+  name?: unknown;
+}
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function asAttachment(value: unknown): MessageAttachment {
+  return typeof value === "object" && value !== null
+    ? (value as MessageAttachment)
+    : {};
+}
+
 export const useAppeals = () => {
   const { showError, showSuccess, showInfo } = useAppFeedback();
   const config = useRuntimeConfig();
@@ -11,7 +66,7 @@ export const useAppeals = () => {
   const searchQuery = ref("");
   const filterType = ref<"ALL" | "ORGANIZACION" | "VACANTE">("ALL");
 
-  const appeals = ref<Appeal[]>([]);
+  const appeals = ref<AppealItem[]>([]);
   const selectedAppealId = ref<string | null>(null);
   const isLoading = ref(true);
   const isLoadingMessages = ref(false);
@@ -26,38 +81,38 @@ export const useAppeals = () => {
   const filteredAppeals = computed(() => {
     let result = appeals.value;
     if (filterType.value !== "ALL") {
-      result = result.filter((a: any) => a.type === filterType.value);
+      result = result.filter((a) => a.type === filterType.value);
     }
     const q = searchQuery.value.toLowerCase().trim();
     if (q) {
-      result = result.filter(
-        (a: any) =>
-          (a.name || a.companyName || "").toLowerCase().includes(q) ||
-          (a.reason || a.motivo || "").toLowerCase().includes(q),
-      );
+      result = result.filter((a) => {
+        const name = asString(a.name) || asString(a.companyName);
+        const reason = asString(a.reason) || asString(a.motivo);
+        return (
+          name.toLowerCase().includes(q) || reason.toLowerCase().includes(q)
+        );
+      });
     }
     return result;
   });
 
-  const activeAppeal = computed<Appeal | null>(() => {
+  const activeAppeal = computed<AppealItem | null>(() => {
     return appeals.value.find((a) => a.id === selectedAppealId.value) || null;
   });
 
-  const isModeratorSender = (
-    msg: AppealMessage | { sender?: string; senderId?: string },
-  ) => {
+  const isModeratorSender = (msg: ModeratorMessageInput) => {
     if (!activeAppeal.value) return true;
     return (
       msg.senderRole === "MODERADOR" ||
-      (msg as any).sender === "MODERATOR" ||
-      (msg.senderId && msg.senderId !== activeAppeal.value.companyId)
+      msg.sender === "MODERATOR" ||
+      Boolean(msg.senderId && msg.senderId !== activeAppeal.value.companyId)
     );
   };
 
   const orgMessageCount = computed(() => {
     if (!activeAppeal.value || !activeAppeal.value.messages) return 0;
     return activeAppeal.value.messages.filter(
-      (m: any) =>
+      (m) =>
         m.sender === "USER" || m.senderId === activeAppeal.value?.companyId,
     ).length;
   });
@@ -73,16 +128,19 @@ export const useAppeals = () => {
   const fetchAppeals = async () => {
     isLoading.value = true;
     try {
-      const data = await apiFetch<any[]>("/moderator/appeals").catch(() => []);
+      const data = await apiFetch<AppealItem[]>("/moderator/appeals").catch(
+        () => [],
+      );
 
       const list = Array.isArray(data) ? data : [];
       appeals.value = list.map((item) => ({
         ...item,
-        messages: item.messages || [],
+        messages: Array.isArray(item.messages) ? item.messages : [],
       }));
 
-      if (appeals.value.length > 0 && !selectedAppealId.value) {
-        await selectAppeal(appeals.value[0]);
+      const firstAppeal = appeals.value[0];
+      if (firstAppeal && !selectedAppealId.value) {
+        await selectAppeal(firstAppeal);
       }
     } catch (err) {
       console.error("Error fetching appeals:", err);
@@ -101,13 +159,7 @@ export const useAppeals = () => {
 
     const currentSession = await getSession().catch(() => null);
     const s = currentSession || session.value;
-    const token =
-      (s as any)?.idToken ||
-      (s as any)?.accessToken ||
-      (s as any)?.token ||
-      (s as any)?.user?.idToken ||
-      (s as any)?.user?.token ||
-      "";
+    const token = s?.idToken || s?.accessToken || "";
 
     if (!token) {
       console.warn("No token found for moderator WebSocket connection.");
@@ -148,12 +200,13 @@ export const useAppeals = () => {
               (a) => a.id === (appealId || appealCompanyId),
             );
             if (target) {
-              const compId = target.id;
               const timeStr = new Date(
                 createdAt || Date.now(),
               ).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+              const targetMessages = target.messages ?? [];
+              if (!target.messages) target.messages = targetMessages;
 
-              const isDuplicate = target.messages.some((m: any) => {
+              const isDuplicate = targetMessages.some((m) => {
                 if (messageId && m.messageId && m.messageId === messageId)
                   return true;
                 if (m.createdAt && createdAt && m.createdAt === createdAt)
@@ -162,7 +215,7 @@ export const useAppeals = () => {
               });
 
               if (!isDuplicate) {
-                target.messages.push({
+                targetMessages.push({
                   id: `m-ws-${Date.now()}`,
                   messageId: messageId || null,
                   senderId,
@@ -173,7 +226,7 @@ export const useAppeals = () => {
                   attachmentName: attachmentName || null,
                   createdAt: createdAt || new Date().toISOString(),
                   time: timeStr,
-                });
+                } as unknown as AppealMessageView);
                 scrollToBottom();
               }
             }
@@ -208,21 +261,22 @@ export const useAppeals = () => {
     }
   };
 
-  const selectAppeal = async (appeal: any) => {
-    selectedAppealId.value = appeal.id;
-    const compId = appeal.id;
+  const selectAppeal = async (appeal: Appeal) => {
+    const appealItem = appeal as AppealItem;
+    selectedAppealId.value = appealItem.id;
+    const compId = appealItem.id;
     isLoadingMessages.value = true;
 
     try {
-      const msgs = await apiFetch<any[]>(
+      const msgs = await apiFetch<RawAppealMessage[]>(
         `/moderator/appeals/${compId}/messages`,
       ).catch(() => []);
 
-      appeal.messages = (msgs || []).map((m) => ({
+      appealItem.messages = (msgs || []).map((m) => ({
         id: `m-${m.createdAt}`,
         senderId: m.senderId,
-        sender: m.senderId === appeal.companyId ? "USER" : "MODERATOR",
-        text: m.text,
+        sender: m.senderId === appealItem.companyId ? "USER" : "MODERATOR",
+        text: m.text || "",
         attachmentUrl: m.attachmentUrl || null,
         attachmentType: m.attachmentType || null,
         attachmentName: m.attachmentName || null,
@@ -231,7 +285,7 @@ export const useAppeals = () => {
           hour: "2-digit",
           minute: "2-digit",
         }),
-      }));
+      })) as unknown as AppealMessageView[];
     } catch (e) {
       console.error("Error loading appeal messages:", e);
     } finally {
@@ -333,14 +387,11 @@ export const useAppeals = () => {
     appealId: string,
     companyId: string,
     text: string,
-    attachment: any,
+    attachment: MessageAttachment,
     messageId?: string,
   ) => {
     try {
-      const token =
-        (session.value as any)?.idToken ||
-        (session.value as any)?.accessToken ||
-        "";
+      const token = session.value?.idToken || session.value?.accessToken || "";
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
@@ -358,9 +409,9 @@ export const useAppeals = () => {
             companyId: companyId,
             senderId: userId.value,
             messageId: messageId || undefined,
-            attachmentUrl: attachment?.url || undefined,
-            attachmentType: attachment?.type || undefined,
-            attachmentName: attachment?.name || undefined,
+            attachmentUrl: asString(attachment.url) || undefined,
+            attachmentType: asString(attachment.type) || undefined,
+            attachmentName: asString(attachment.name) || undefined,
           },
         },
       );
@@ -371,11 +422,11 @@ export const useAppeals = () => {
 
   const sendMessage = async (
     newMessageText: string,
-    pendingAttachment: any,
+    pendingAttachment: MessageAttachment | AppealAttachment | null,
   ) => {
     const text = newMessageText.trim();
-    const attachment = pendingAttachment;
-    if ((!text && !attachment) || !activeAppeal.value || isSending.value)
+    const attachment = asAttachment(pendingAttachment);
+    if ((!text && !pendingAttachment) || !activeAppeal.value || isSending.value)
       return;
 
     const appealId = activeAppeal.value.id;
@@ -391,18 +442,21 @@ export const useAppeals = () => {
       });
       const messageId = crypto.randomUUID();
 
+      if (!activeAppeal.value.messages) {
+        activeAppeal.value.messages = [];
+      }
       activeAppeal.value.messages.push({
         id: `m-mod-${Date.now()}`,
         messageId,
         senderId: userId.value,
         sender: "MODERATOR",
         text,
-        attachmentUrl: attachment?.url || null,
-        attachmentType: attachment?.type || null,
-        attachmentName: attachment?.name || null,
+        attachmentUrl: asString(attachment.url) || null,
+        attachmentType: asString(attachment.type) || null,
+        attachmentName: asString(attachment.name) || null,
         createdAt: now,
         time: timeStr,
-      });
+      } as unknown as AppealMessageView);
 
       if (socket.value && socket.value.readyState === WebSocket.OPEN) {
         try {
@@ -413,9 +467,9 @@ export const useAppeals = () => {
               appealCompanyId: companyId,
               messageId,
               text: text || "",
-              attachmentUrl: attachment?.url || null,
-              attachmentType: attachment?.type || null,
-              attachmentName: attachment?.name || null,
+              attachmentUrl: asString(attachment.url) || null,
+              attachmentType: asString(attachment.type) || null,
+              attachmentName: asString(attachment.name) || null,
             }),
           );
         } catch (wsErr) {

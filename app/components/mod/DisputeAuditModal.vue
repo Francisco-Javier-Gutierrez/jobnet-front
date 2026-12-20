@@ -7,7 +7,7 @@
     aria-labelledby="audit-modal-title"
   >
     <div
-      class="bg-surface dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in my-auto"
+      class="bg-surface dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-lift animate-fade-in my-auto"
     >
       <!-- Header: SOBER, compact, no V2 slogans -->
       <div
@@ -151,7 +151,7 @@
                 'font-bold uppercase tracking-wider text-[9px] px-1.5 py-0.2 rounded',
                 msg.senderRole === 'CANDIDATO'
                   ? 'bg-primary/10 text-primary'
-                  : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+                  : 'bg-indigo-500/10 text-indigo-600 dark:text-primary',
               ]"
             >
               {{ msg.senderRole }}

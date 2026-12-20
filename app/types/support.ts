@@ -1,7 +1,13 @@
 export type TicketCategory =
   "FALLO_TECNICO" | "DUDA_GENERAL" | "PROBLEMA_CUENTA" | "OTRO";
 
-export type TicketStatus = "ABIERTO" | "EN_PROCESO" | "RESUELTO";
+export type TicketStatus =
+  | "ABIERTO"
+  | "EN_PROCESO"
+  | "EN_ATENCION"
+  | "RESUELTO"
+  | "CERRADO"
+  | "BLOQUEADO";
 
 export interface TicketAttachment {
   url: string;
@@ -42,6 +48,10 @@ export interface SupportTicket {
   lastMessageAt?: string;
   lastSenderRole?: string;
   lastSenderId?: string;
+  chatBlocked?: boolean;
+  blockedReason?: string | null;
+  blockedAt?: string | null;
+  blockedByModeratorId?: string | null;
   resolutionNotes?: string | null;
   resolvedAt?: string | null;
   resolvedByModeratorId?: string | null;

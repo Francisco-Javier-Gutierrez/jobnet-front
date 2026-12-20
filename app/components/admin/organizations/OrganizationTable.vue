@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft"
   >
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
@@ -92,7 +92,7 @@
                     <span
                       v-else
                       class="font-bold text-slate-500 dark:text-slate-300 text-sm"
-                      >{{ org.nombre.charAt(0) }}</span
+                      >{{ (org.nombre || "").charAt(0) }}</span
                     >
                   </div>
                   <div>
@@ -243,7 +243,7 @@ const props = defineProps<{
   currentPage: number;
   totalPages: number;
   getOrgStatusKey: (org: AdminOrganization | CompanyProfile) => string;
-  isTogglingVerification?: (orgId?: string) => boolean;
+  isTogglingVerification?: (orgId?: string | undefined) => boolean;
 }>();
 
 const emit = defineEmits<{
@@ -257,8 +257,8 @@ const internalCurrentPage = computed({
   set: (val) => emit("update:currentPage", val),
 });
 
-const formatDate = (isoString: string) => {
-  if (!isoString) return "N/A";
+const formatDate = (isoString: unknown) => {
+  if (!isoString || typeof isoString !== "string") return "N/A";
   try {
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return "N/A";

@@ -21,25 +21,29 @@
             <span class="material-symbols-outlined text-xl">arrow_back</span>
           </button>
           <div
-            class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-700 dark:text-indigo-300 font-bold text-sm flex-shrink-0"
+            class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-700 dark:text-primary font-bold text-sm flex-shrink-0"
           >
-            {{ activeAppeal.name.charAt(0).toUpperCase() }}
+            {{
+              (activeAppeal.name || activeAppeal.companyName)
+                .charAt(0)
+                .toUpperCase()
+            }}
           </div>
           <div>
             <div class="flex items-center gap-2">
               <h2
                 class="text-xs font-bold text-on-background dark:text-slate-100"
               >
-                {{ activeAppeal.name }}
+                {{ activeAppeal.name || activeAppeal.companyName }}
               </h2>
               <span
-                class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
+                class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-indigo-500/10 text-indigo-700 dark:text-primary border border-indigo-500/20"
               >
                 {{ activeAppeal.type || "ORGANIZACION" }}
               </span>
             </div>
             <p class="text-[10px] text-on-surface-variant dark:text-slate-300">
-              Motivo: {{ activeAppeal.reason }}
+              Motivo: {{ activeAppeal.reason || activeAppeal.motivo }}
             </p>
           </div>
         </div>
@@ -54,7 +58,7 @@
               icon-class="text-[16px]"
               spinner-size="xs"
               label="Aprobar Vacante"
-              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-sm"
+              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-soft"
               title="Aprobar y reactivar la vacante en la plataforma"
             />
             <AppActionButton
@@ -64,7 +68,7 @@
               icon-class="text-[16px]"
               spinner-size="xs"
               label="Sancionar"
-              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-sm"
+              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-soft"
               title="Mantener sanción y cerrar vacante definitivamente"
             />
           </template>
@@ -77,7 +81,7 @@
               icon-class="text-[16px]"
               spinner-size="xs"
               label="Aprobar Apelación"
-              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-sm"
+              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-soft"
               title="Aprobar apelación y reactivar cuenta de la organización"
             />
             <AppActionButton
@@ -87,7 +91,7 @@
               icon-class="text-[16px]"
               spinner-size="xs"
               label="Confirmar Suspensión"
-              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-sm"
+              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-soft"
               title="Confirmar suspensión permanente de la organización"
             />
           </template>
@@ -124,7 +128,7 @@
         />
 
         <div
-          v-else-if="activeAppeal.messages.length === 0"
+          v-else-if="(activeAppeal.messages || []).length === 0"
           class="text-center text-xs text-slate-400 my-8"
         >
           No hay mensajes previos en este canal. Escribe para iniciar el diálogo
@@ -132,7 +136,7 @@
         </div>
 
         <div
-          v-for="msg in activeAppeal.messages"
+          v-for="msg in activeAppeal.messages || []"
           :key="msg.id || msg.createdAt"
           :class="[
             'flex gap-3 max-w-[85%]',
@@ -144,14 +148,18 @@
             v-if="!isModeratorSender(msg)"
             class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold text-xs flex-shrink-0"
           >
-            {{ activeAppeal.name.charAt(0).toUpperCase() }}
+            {{
+              (activeAppeal.name || activeAppeal.companyName)
+                .charAt(0)
+                .toUpperCase()
+            }}
           </div>
 
           <div
             :class="[
               'p-3.5 rounded-2xl text-xs leading-relaxed transition',
               isModeratorSender(msg)
-                ? 'bg-indigo-600 text-white rounded-tr-none shadow-sm shadow-indigo-600/15'
+                ? 'bg-indigo-600 text-white rounded-tr-none shadow-soft shadow-indigo-600/15'
                 : 'bg-surface-container-low dark:bg-slate-800 border border-outline-variant/30 rounded-tl-none text-on-surface dark:text-slate-100',
             ]"
           >
@@ -258,7 +266,7 @@
           :disabled="!newMessageText.trim() && !pendingAttachment"
           icon="send"
           icon-class="text-lg"
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white active:scale-95 flex-shrink-0 shadow-sm"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white active:scale-95 flex-shrink-0 shadow-soft"
           title="Enviar mensaje"
         />
       </div>
@@ -270,7 +278,7 @@
         class="flex-grow flex flex-col items-center justify-center p-8 text-center text-on-surface-variant dark:text-slate-300 h-full"
       >
         <div
-          class="w-20 h-20 rounded-full bg-indigo-500/10 flex items-center justify-center mb-4 text-indigo-600 dark:text-indigo-400"
+          class="w-20 h-20 rounded-full bg-indigo-500/10 flex items-center justify-center mb-4 text-indigo-600 dark:text-primary"
         >
           <span class="material-symbols-outlined text-[40px]">gavel</span>
         </div>
@@ -289,13 +297,33 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { useS3Upload } from "~/composables/useS3Upload";
 import { useAuth } from "#imports";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import type { Appeal, AppealMessage, AppealAttachment } from "~/types";
 
-const props = defineProps<{
-  activeAppeal: Appeal | null;
+type AppealMessageView = AppealMessage & {
+  messageId?: string | null;
+  companyId?: string;
+  sender?: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+  attachmentName?: string | null;
+  createdAt?: string;
+  time?: string;
+};
+
+type AppealWorkspaceItem = Appeal & {
+  name?: string;
+  reason?: string;
+  type?: string;
+  status?: string;
+  messages?: AppealMessageView[];
+};
+
+defineProps<{
+  activeAppeal: AppealWorkspaceItem | null;
   isProcessingAction: boolean;
   isLoadingMessages?: boolean;
   isSending?: boolean;
@@ -377,9 +405,12 @@ const handleFileUpload = async (event: Event) => {
     } else if (s3UploadError.value) {
       showError("Error", `Error al subir archivo: ${s3UploadError.value}`);
     }
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error uploading file to S3:", err);
-    showError("Error", `Error al subir el archivo: ${err.message || err}`);
+    showError(
+      "Error",
+      `Error al subir el archivo: ${extractApiErrorMessage(err, "Error desconocido")}`,
+    );
   } finally {
     isUploading.value = false;
     if (fileInput.value) fileInput.value.value = "";
@@ -395,7 +426,7 @@ const handleSendMessage = () => {
 
 const isImageUrl = (url?: string) => {
   if (!url) return false;
-  const cleanUrl = url.split("?")[0];
+  const cleanUrl = url.split("?")[0] ?? url;
   return /\.(jpg|jpeg|png|webp|gif)$/i.test(cleanUrl);
 };
 

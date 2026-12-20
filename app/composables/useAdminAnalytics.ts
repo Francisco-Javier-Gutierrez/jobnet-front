@@ -119,7 +119,7 @@ export function useAdminAnalytics() {
     status,
     error: fetchError,
     refresh,
-  } = useFetch<any>("/api/admin/analytics", {
+  } = useFetch<Record<string, unknown>>("/api/admin/analytics", {
     query: queryParams,
     headers: computed(() => getAuthHeaders()),
     lazy: false,
@@ -130,11 +130,13 @@ export function useAdminAnalytics() {
   const error = computed(() => fetchError.value?.message || null);
 
   const analyticsData = computed<AdminAnalyticsData>(() => {
-    if (apiResponse.value?.data) {
+    const payload = apiResponse.value;
+    if (payload?.data && typeof payload.data === "object") {
+      const warnings = payload.warnings;
       return {
-        ...apiResponse.value.data,
-        warnings: apiResponse.value.warnings || [],
-      };
+        ...(payload.data as Record<string, unknown>),
+        warnings: Array.isArray(warnings) ? (warnings as string[]) : [],
+      } as unknown as AdminAnalyticsData;
     }
 
     return emptyAnalytics(selectedRegion.value);

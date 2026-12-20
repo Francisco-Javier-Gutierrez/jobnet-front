@@ -45,14 +45,14 @@ describe("useModeratorAnomalies Composable (Detección de Concurrencia Anómala 
             dates: [],
           };
         }
-        orgVacanciesMap[vac.empresaUuid].dates.push(time);
+        orgVacanciesMap[vac.empresaUuid]!.dates.push(time);
       });
 
       const detectedAnomalies: any[] = [];
       Object.entries(orgVacanciesMap).forEach(([orgId, data]) => {
         data.dates.sort((a, b) => a - b);
         for (let i = 0; i < data.dates.length; i++) {
-          const windowStart = data.dates[i];
+          const windowStart = data.dates[i]!;
           const windowEnd = windowStart + oneHourMs;
           const countInWindow = data.dates.filter(
             (d) => d >= windowStart && d <= windowEnd,
@@ -100,14 +100,14 @@ describe("useModeratorAnomalies Composable (Detección de Concurrencia Anómala 
             dates: [],
           };
         }
-        orgReportsMap[rep.companyId].dates.push(time);
+        orgReportsMap[rep.companyId]!.dates.push(time);
       });
 
       const detectedAnomalies: any[] = [];
       Object.entries(orgReportsMap).forEach(([orgId, data]) => {
         data.dates.sort((a, b) => a - b);
         for (let i = 0; i < data.dates.length; i++) {
-          const windowStart = data.dates[i];
+          const windowStart = data.dates[i]!;
           const windowEnd = windowStart + oneHourMs;
           const countInWindow = data.dates.filter(
             (d) => d >= windowStart && d <= windowEnd,
@@ -197,7 +197,7 @@ describe("useModeratorAnomalies Composable (Detección de Concurrencia Anómala 
       const active = list.filter((a) => !dismissed.includes(a.id));
 
       expect(active.length).toBe(1);
-      expect(active[0].id).toBe("anom-rep-demo-02");
+      expect(active[0]!.id).toBe("anom-rep-demo-02");
     });
   });
 

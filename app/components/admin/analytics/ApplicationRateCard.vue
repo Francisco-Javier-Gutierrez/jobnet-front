@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-6 shadow-soft flex flex-col justify-between"
   >
     <!-- Header -->
     <div
@@ -108,7 +108,7 @@
                 >
                 Remoto Nacional
               </span>
-              <span class="font-bold text-indigo-600 dark:text-indigo-400">
+              <span class="font-bold text-indigo-600 dark:text-primary">
                 {{ rateData.byModality.Remoto }} post.
               </span>
             </div>

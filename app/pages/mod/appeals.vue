@@ -10,7 +10,7 @@
           class="text-2xl font-bold text-on-background dark:text-slate-100 mb-2 flex items-center gap-2"
         >
           <span
-            class="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-2xl"
+            class="material-symbols-outlined text-indigo-600 dark:text-primary text-2xl"
             >gavel</span
           >
           Gestión de Apelaciones y Dictámenes
@@ -40,7 +40,7 @@
 
     <!-- Main Grid -->
     <div
-      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-sm animate-fadeIn"
+      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fadeIn"
     >
       <AppealsList
         v-model:search-query="searchQuery"
@@ -71,6 +71,7 @@
 
 <script setup lang="ts">
 import { useAppeals } from "~/composables/useAppeals";
+import type { Appeal, AppealAttachment, AppealMessage } from "~/types";
 
 useSeoMeta({
   title: "Gestión de Apelaciones - Moderación JobNet",
@@ -95,12 +96,30 @@ const {
   fetchAppeals,
   connectWebSocket,
   closeWebSocket,
-  selectAppeal,
-  resolveOrgAppeal,
+  selectAppeal: selectAppealRaw,
+  resolveOrgAppeal: resolveOrgAppealRaw,
   resolveVacancyAppeal,
-  sendMessage,
-  isModeratorSender,
+  sendMessage: sendMessageRaw,
+  isModeratorSender: isModeratorSenderRaw,
 } = useAppeals();
+
+const selectAppeal = async (appeal: Appeal) => {
+  await selectAppealRaw(appeal);
+};
+
+const resolveOrgAppeal = async (action: "approve" | "confirm") => {
+  await resolveOrgAppealRaw(action === "approve" ? "cancel" : "confirm");
+};
+
+const sendMessage = async (
+  text: string,
+  attachment: AppealAttachment | null,
+) => {
+  await sendMessageRaw(text, attachment as unknown as Record<string, unknown>);
+};
+
+const isModeratorSender = (msg: AppealMessage): boolean =>
+  Boolean(isModeratorSenderRaw(msg));
 
 onMounted(async () => {
   await fetchAppeals();

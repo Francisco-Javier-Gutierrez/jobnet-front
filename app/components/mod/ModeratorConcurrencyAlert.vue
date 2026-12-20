@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="anomalies && anomalies.length > 0"
-    class="relative overflow-hidden rounded-2xl border border-amber-500/60 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/20 p-4 sm:p-5 shadow-sm mb-6 transition-all duration-200"
+    class="relative overflow-hidden rounded-2xl border border-amber-500/60 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/20 p-4 sm:p-5 shadow-soft mb-6 transition-all duration-200"
     role="alert"
     aria-live="polite"
   >
@@ -141,7 +141,7 @@
 <script setup lang="ts">
 import type { AnomalyAlert } from "~/composables/useAdminAnalytics";
 
-const props = defineProps<{
+defineProps<{
   anomalies: AnomalyAlert[];
 }>();
 

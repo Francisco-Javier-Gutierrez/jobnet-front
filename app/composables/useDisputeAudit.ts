@@ -1,7 +1,8 @@
 import { ref, computed } from "vue";
 import type { Incident } from "~/types";
-import { useAuth, useRuntimeConfig } from "#imports";
+import { useAuth } from "#imports";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export interface AuditMessage {
   id: string;
@@ -35,7 +36,7 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
   const { data: sessionData } = useAuth();
 
   const userRole = computed(() => {
-    return ((sessionData.value?.user as any)?.tipoUsuario || "").toUpperCase();
+    return (sessionData.value?.user?.tipoUsuario || "").toUpperCase();
   });
 
   const isModerator = computed(() => {
@@ -45,19 +46,14 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
 
   const getAuthHeaders = (): Record<string, string> => {
     const token =
-      (sessionData.value as any)?.idToken ||
-      (sessionData.value as any)?.accessToken ||
-      (sessionData.value as any)?.token ||
-      "";
+      sessionData.value?.idToken || sessionData.value?.accessToken || "";
     const role =
-      (sessionData.value?.user as any)?.tipoUsuario ||
-      (sessionData.value?.user as any)?.role ||
+      sessionData.value?.user?.tipoUsuario ||
+      sessionData.value?.user?.role ||
       userRole.value ||
       "MODERATOR";
     const userId =
-      (sessionData.value?.user as any)?.id ||
-      (sessionData.value?.user as any)?.uuid ||
-      "";
+      sessionData.value?.user?.id || sessionData.value?.user?.uuid || "";
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -74,16 +70,21 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
     isLoadingChat.value = true;
     errorMsg.value = "";
     try {
-      const res = await $fetch<any>(
+      const res = await $fetch<Record<string, unknown>>(
         `/api/moderator/incidents/${incidentId}/audit-chat`,
         {
           headers: getAuthHeaders(),
         },
       );
-      chatMessages.value = res?.messages || [];
-    } catch (err: any) {
-      errorMsg.value =
-        err.message || "No se pudo cargar el historial de mensajes.";
+      const rawMessages = res?.messages;
+      chatMessages.value = Array.isArray(rawMessages)
+        ? (rawMessages as AuditMessage[])
+        : [];
+    } catch (err) {
+      errorMsg.value = extractApiErrorMessage(
+        err,
+        "No se pudo cargar el historial de mensajes.",
+      );
     } finally {
       isLoadingChat.value = false;
     }
@@ -97,7 +98,7 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
     await runWithLoading(`open-${incident.id}`, async () => {
       errorMsg.value = "";
       try {
-        const res = await $fetch<any>(
+        const res = await $fetch<Record<string, unknown>>(
           `/api/moderator/incidents/${incident.id}/open-audit`,
           {
             method: "POST",
@@ -113,9 +114,10 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
         incident.auditState = "AUDIT_ACTIVE";
         incident.supervisionStatus = "UNDER_AUDIT";
 
-        successMsg.value =
-          res?.message ||
-          "Fase 1 completada: Notificación formal despachada a ambas partes. Canal supervisado.";
+        successMsg.value = extractApiErrorMessage(
+          res,
+          "Fase 1 completada: Notificación formal despachada a ambas partes. Canal supervisado.",
+        );
 
         // Automatically inspect the audit chat
         selectedIncident.value = incident;
@@ -127,9 +129,11 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
 
         setTimeout(() => (successMsg.value = ""), 6000);
         if (onRefresh) await onRefresh();
-      } catch (err: any) {
-        errorMsg.value =
-          err.message || "Error al abrir la auditoría de mensajería.";
+      } catch (err) {
+        errorMsg.value = extractApiErrorMessage(
+          err,
+          "Error al abrir la auditoría de mensajería.",
+        );
         setTimeout(() => (errorMsg.value = ""), 6000);
       }
     });
@@ -163,7 +167,7 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
     errorMsg.value = "";
     try {
       const incidentId = selectedIncident.value.id;
-      const res = await $fetch<any>(
+      const res = await $fetch<Record<string, unknown>>(
         `/api/moderator/incidents/${incidentId}/audit-dictum`,
         {
           method: "POST",
@@ -185,16 +189,19 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
         selectedIncident.value.supervisionStatus = "CONCLUDED";
       }
 
-      successMsg.value =
-        res?.message ||
-        "Dictamen oficial registrado con éxito. Expediente concluido.";
+      successMsg.value = extractApiErrorMessage(
+        res,
+        "Dictamen oficial registrado con éxito. Expediente concluido.",
+      );
       isAuditModalOpen.value = false;
 
       setTimeout(() => (successMsg.value = ""), 6000);
       if (onRefresh) await onRefresh();
-    } catch (err: any) {
-      errorMsg.value =
-        err.message || "Error al emitir el dictamen de auditoría.";
+    } catch (err) {
+      errorMsg.value = extractApiErrorMessage(
+        err,
+        "Error al emitir el dictamen de auditoría.",
+      );
     } finally {
       isSubmittingDictum.value = false;
     }

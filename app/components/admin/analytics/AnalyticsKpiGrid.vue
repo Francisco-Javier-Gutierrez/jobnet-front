@@ -8,7 +8,7 @@
   <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <!-- KPI 1: Vacantes Activas en la Región -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow transition"
+      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-soft hover:shadow transition"
     >
       <div class="flex items-center justify-between">
         <span
@@ -17,7 +17,7 @@
           Vacantes Analizadas
         </span>
         <div
-          class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"
+          class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-primary/15 text-indigo-600 dark:text-primary flex items-center justify-center"
         >
           <span class="material-symbols-outlined text-[20px]">work</span>
         </div>
@@ -42,7 +42,7 @@
 
     <!-- KPI 2: Total Organizaciones Registradas -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow transition"
+      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-soft hover:shadow transition"
     >
       <div class="flex items-center justify-between">
         <span
@@ -80,7 +80,7 @@
 
     <!-- KPI 3: Tasa Promedio de Postulaciones -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow transition"
+      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-soft hover:shadow transition"
     >
       <div class="flex items-center justify-between">
         <span
@@ -111,7 +111,7 @@
 
     <!-- KPI 4: Top Habilidad Técnica -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow transition"
+      class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-soft hover:shadow transition"
     >
       <div class="flex items-center justify-between">
         <span
@@ -129,7 +129,7 @@
       </div>
       <div class="mt-3 flex items-baseline gap-2">
         <span
-          class="text-lg font-black text-primary dark:text-indigo-400 truncate max-w-[180px]"
+          class="text-lg font-black text-primary dark:text-primary truncate max-w-[180px]"
         >
           {{ kpis.topSkillName }}
         </span>

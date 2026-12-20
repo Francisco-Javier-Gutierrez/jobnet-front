@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4"
+    class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-4 shadow-soft flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4"
   >
     <!-- Region Selector -->
     <div
@@ -8,7 +8,7 @@
     >
       <AppSelect
         :model-value="modelValue"
-        @update:model-value="$emit('update:modelValue', $event)"
+        @update:model-value="$emit('update:modelValue', String($event))"
         :options="regions"
         label="Región Geográfica"
         placeholder="Seleccionar región..."
@@ -20,7 +20,7 @@
       <button
         @click="$emit('refresh')"
         :disabled="loading"
-        class="flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold bg-surface-container/60 hover:bg-surface-container dark:bg-slate-800 dark:hover:bg-slate-700 text-on-surface dark:text-slate-200 border border-outline-variant/50 dark:border-slate-700 rounded-xl transition shadow-sm disabled:opacity-50"
+        class="flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold bg-surface-container/60 hover:bg-surface-container dark:bg-slate-800 dark:hover:bg-slate-700 text-on-surface dark:text-slate-200 border border-outline-variant/50 dark:border-slate-700 rounded-xl transition shadow-soft disabled:opacity-50"
         title="Sincronizar métricas con el backend"
       >
         <span
@@ -34,7 +34,7 @@
 
       <button
         @click="$emit('export')"
-        class="flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold bg-primary hover:bg-primary-container text-white rounded-xl transition shadow-sm"
+        class="flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold bg-primary hover:bg-primary-container text-white rounded-xl transition shadow-soft"
         title="Descargar reporte completo en formato CSV"
       >
         <span class="material-symbols-outlined text-[18px]">download</span>
