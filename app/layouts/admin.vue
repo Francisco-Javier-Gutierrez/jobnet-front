@@ -4,7 +4,7 @@
   >
     <!-- Desktop Sidebar -->
     <aside
-      class="hidden md:flex flex-col w-64 h-screen bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-shrink-0"
+      class="hidden md:flex flex-col w-64 h-screen bg-surface-container-lowest dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-shrink-0"
     >
       <div
         class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-center"
@@ -77,7 +77,7 @@
     <div class="flex-grow flex flex-col min-w-0 h-screen overflow-hidden">
       <!-- Mobile Header -->
       <header
-        class="md:hidden flex items-center justify-between px-6 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex-shrink-0"
+        class="md:hidden flex items-center justify-between px-6 py-4 bg-surface-container-lowest dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex-shrink-0"
       >
         <div class="flex items-center gap-3 flex-1">
           <ThemeToggle />
@@ -149,7 +149,7 @@
     >
       <div
         v-if="isMobileMenuOpen"
-        class="fixed inset-y-0 right-0 z-55 w-64 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col md:hidden"
+        class="fixed inset-y-0 right-0 z-55 w-64 bg-surface-container-lowest dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col md:hidden"
       >
         <div
           class="flex items-center justify-between mb-8 pb-4 border-b border-slate-100 dark:border-slate-800"
@@ -217,7 +217,6 @@
 
 <script setup lang="ts">
 const route = useRoute();
-const router = useRouter();
 const { status, data, signOut } = useAuth();
 const isMobileMenuOpen = ref(false);
 const isSigningOut = ref(false);
@@ -247,7 +246,7 @@ const isActive = (path: string): boolean => {
 
 // Strict Role Guard (404 Concealment)
 const checkRole = () => {
-  const user = data.value?.user as any;
+  const user = data.value?.user;
   const userRole = (user?.tipoUsuario || user?.role || "").toUpperCase();
 
   if (

@@ -117,7 +117,7 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(["preview", "remove"]);
+defineEmits(["preview", "remove"]);
 
 const isPdf = computed(() => {
   return props.type === "pdf" || props.name.toLowerCase().endsWith(".pdf");

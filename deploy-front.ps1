@@ -131,13 +131,24 @@ aws s3 sync "$ROOT_DIR/.output/public/_nuxt" "s3://$BUCKET_NAME/_nuxt" --profile
 # Sync other public static assets, preserving Google verification HTML files and brand PNG logos from accidental deletion
 aws s3 sync "$ROOT_DIR/.output/public" "s3://$BUCKET_NAME" --profile $AWS_PROFILE_NAME --delete --exclude "google*.html" --exclude "*.png" --exclude "logo*.png" --exclude "logotipo*.png" --cache-control "public,max-age=3600"
 
-# Explicitly ensure brand logo PNG assets are uploaded and preserved with exact image/png MIME type
+# Explicitly ensure brand logo & PWA PNG assets are uploaded and preserved with exact image/png MIME type
 $PNG_SOURCE_DIR = if (Test-Path "$ROOT_DIR/.output/public/logo.png") { "$ROOT_DIR/.output/public" } else { "$ROOT_DIR/public" }
-if (Test-Path "$PNG_SOURCE_DIR/logo.png") {
-    aws s3 cp "$PNG_SOURCE_DIR/logo.png" "s3://$BUCKET_NAME/logo.png" --profile $AWS_PROFILE_NAME --content-type "image/png" --cache-control "public,max-age=86400"
+foreach ($pngName in @("logo.png", "logotipo.png", "pwa-192x192.png", "pwa-512x512.png", "apple-touch-icon.png")) {
+    if (Test-Path "$PNG_SOURCE_DIR/$pngName") {
+        aws s3 cp "$PNG_SOURCE_DIR/$pngName" "s3://$BUCKET_NAME/$pngName" --profile $AWS_PROFILE_NAME --content-type "image/png" --cache-control "public,max-age=86400"
+    }
 }
-if (Test-Path "$PNG_SOURCE_DIR/logotipo.png") {
-    aws s3 cp "$PNG_SOURCE_DIR/logotipo.png" "s3://$BUCKET_NAME/logotipo.png" --profile $AWS_PROFILE_NAME --content-type "image/png" --cache-control "public,max-age=86400"
+
+# Explicitly ensure manifest.webmanifest has standard manifest MIME type
+if (Test-Path "$ROOT_DIR/.output/public/manifest.webmanifest") {
+    aws s3 cp "$ROOT_DIR/.output/public/manifest.webmanifest" "s3://$BUCKET_NAME/manifest.webmanifest" --profile $AWS_PROFILE_NAME --content-type "application/manifest+json" --cache-control "public,max-age=3600"
+}
+
+# Explicitly ensure self-hosted fonts have the correct woff2 MIME type and long-lived cache
+if (Test-Path "$ROOT_DIR/.output/public/fonts") {
+    Get-ChildItem "$ROOT_DIR/.output/public/fonts" -Filter "*.woff2" | ForEach-Object {
+        aws s3 cp $_.FullName "s3://$BUCKET_NAME/fonts/$($_.Name)" --profile $AWS_PROFILE_NAME --content-type "font/woff2" --cache-control "public,max-age=31536000,immutable"
+    }
 }
 
 # Explicitly ensure sw.js has no-cache and standard JavaScript MIME type

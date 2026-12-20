@@ -8,6 +8,7 @@
       <AppFeedbackModal />
       <AppCommandPalette />
       <AppGoogleRoleNoticeModal />
+      <AppTermsNoticeBanner />
     </ClientOnly>
   </div>
 </template>

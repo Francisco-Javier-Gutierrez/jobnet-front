@@ -127,6 +127,52 @@
           credenciales locales (correo electrónico y contraseña).
         </li>
       </ul>
+
+      <h3>
+        3.2 Eliminación de Cuenta, Verificación por Contraseña y Sesiones
+        Abiertas con Google
+      </h3>
+      <p>
+        Todo usuario tiene derecho a solicitar la eliminación permanente de su
+        cuenta y de los datos asociados desde el apartado de seguridad de la
+        Plataforma. Una vez completada la baja definitiva, JobNet enviará un
+        correo electrónico de confirmación y despedida a la dirección asociada a
+        la cuenta.
+      </p>
+      <ul>
+        <li>
+          <strong
+            >Cuentas nativas y cuentas vinculadas con Google ("Google
+            Link"):</strong
+          >
+          Las cuentas creadas con correo electrónico y contraseña local en
+          JobNet —incluyendo aquellas que posteriormente vincularon un acceso
+          mediante Google Link— conservan una contraseña administrada en AWS
+          Cognito. Por seguridad, en todos estos casos
+          <strong
+            >será obligatorio ingresar la contraseña actual de JobNet</strong
+          >
+          y confirmar expresamente la acción para completar la eliminación de la
+          cuenta, independientemente de si la sesión activa se inició con
+          contraseña o mediante Google.
+        </li>
+        <li>
+          <strong
+            >Cuentas registradas estrictamente con Google ("Google Sign-In"
+            exclusivo):</strong
+          >
+          Cuando un usuario accede exclusivamente con una cuenta federada de
+          Google sin haber registrado ni vinculado una contraseña local en
+          JobNet, la Plataforma no almacena ni posee facultades técnicas para
+          solicitar o validar la contraseña personal de Google del titular. En
+          consecuencia, si el usuario mantiene su sesión iniciada o abierta y un
+          tercero con acceso físico o remoto a dicho dispositivo ejecuta el
+          proceso de baja, la eliminación podrá realizarse directamente mediante
+          la confirmación en pantalla. El usuario acepta esta limitación técnica
+          y asume la responsabilidad de resguardar sus dispositivos y cerrar su
+          sesión al utilizar equipos compartidos.
+        </li>
+      </ul>
     </section>
 
     <!-- 4 -->

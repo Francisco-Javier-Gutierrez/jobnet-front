@@ -4,21 +4,21 @@ export namespace turf {
     type: "MultiPolygon";
     coordinates: number[][][][];
   };
-  export type Feature<G = any> = {
+  export type Feature<G = unknown> = {
     type: "Feature";
-    properties: Record<string, any>;
+    properties: Record<string, unknown>;
     geometry: G;
   };
 }
 
 export interface GeoJSONGeometry {
   type: "Polygon" | "MultiPolygon";
-  coordinates: any;
+  coordinates: number[][][] | number[][][][];
 }
 
 export interface GeoJSONFeature {
   type: "Feature";
-  properties: Record<string, any>;
+  properties: Record<string, unknown>;
   geometry: GeoJSONGeometry;
 }
 
@@ -7288,7 +7288,12 @@ export const EDO_MEX_FEATURES: EdoMexMuniFeature[] = [
  */
 export function booleanPointInPolygon(
   pointCoords: [number, number],
-  feature: { geometry: { type: string; coordinates: any } },
+  feature: {
+    geometry: {
+      type: string;
+      coordinates: number[][][] | number[][][][];
+    };
+  },
 ): boolean {
   const [x, y] = pointCoords;
   const geom = feature.geometry;
@@ -7297,12 +7302,24 @@ export function booleanPointInPolygon(
     let inside = false;
     for (let r = 0; r < rings.length; r++) {
       const ring = rings[r];
+      if (!ring || ring.length === 0) continue;
       let ringInside = false;
       for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const xi = ring[i][0];
-        const yi = ring[i][1];
-        const xj = ring[j][0];
-        const yj = ring[j][1];
+        const current = ring[i];
+        const previous = ring[j];
+        if (!current || !previous) continue;
+        const xi = current[0];
+        const yi = current[1];
+        const xj = previous[0];
+        const yj = previous[1];
+        if (
+          xi === undefined ||
+          yi === undefined ||
+          xj === undefined ||
+          yj === undefined
+        ) {
+          continue;
+        }
 
         const intersect =
           yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
@@ -7318,9 +7335,9 @@ export function booleanPointInPolygon(
   };
 
   if (geom.type === "Polygon") {
-    return checkRings(geom.coordinates);
+    return checkRings(geom.coordinates as number[][][]);
   } else if (geom.type === "MultiPolygon") {
-    for (const poly of geom.coordinates) {
+    for (const poly of geom.coordinates as number[][][][]) {
       if (checkRings(poly)) return true;
     }
   }

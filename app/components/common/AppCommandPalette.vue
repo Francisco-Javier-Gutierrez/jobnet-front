@@ -94,7 +94,7 @@
             class="w-full text-left px-3 py-2.5 rounded-xl transition flex items-center justify-between gap-3 text-xs cursor-pointer group"
             :class="[
               activeIndex === item.flatIndex
-                ? 'bg-primary/10 text-primary dark:bg-indigo-950/70 dark:text-indigo-300 font-semibold shadow-xs ring-1 ring-primary/20'
+                ? 'bg-primary/10 text-primary dark:bg-indigo-950/70 dark:text-primary font-semibold shadow-xs ring-1 ring-primary/20'
                 : 'text-on-surface dark:text-slate-200 hover:bg-surface-container/60 dark:hover:bg-slate-800/60',
             ]"
           >
@@ -103,7 +103,7 @@
                 class="material-symbols-outlined text-[20px] flex-shrink-0 transition-transform group-hover:scale-110"
                 :class="
                   activeIndex === item.flatIndex
-                    ? 'text-primary dark:text-indigo-400'
+                    ? 'text-primary dark:text-primary'
                     : 'text-on-surface-variant dark:text-slate-400'
                 "
               >
@@ -130,7 +130,7 @@
               </span>
               <span
                 v-if="activeIndex === item.flatIndex"
-                class="material-symbols-outlined text-[16px] text-primary dark:text-indigo-400 opacity-90"
+                class="material-symbols-outlined text-[16px] text-primary dark:text-primary opacity-90"
               >
                 keyboard_return
               </span>
@@ -171,7 +171,7 @@
           </span>
         </div>
         <div
-          class="hidden sm:flex items-center gap-1 text-[10px] font-semibold text-primary dark:text-indigo-400"
+          class="hidden sm:flex items-center gap-1 text-[10px] font-semibold text-primary dark:text-primary"
         >
           <span>{{ roleLabel }}</span>
         </div>
@@ -215,7 +215,7 @@ const userRole = computed<
   "guest" | "candidate" | "organization" | "admin" | "moderator"
 >(() => {
   if (status.value !== "authenticated") return "guest";
-  const user = session.value?.user as any;
+  const user = session.value?.user;
   const tipo = (user?.tipoUsuario || user?.role || "").toUpperCase();
   if (tipo === "ORGANIZACION") return "organization";
   if (tipo === "ADMIN") return "admin";
@@ -902,7 +902,7 @@ const filteredItems = computed<CommandItem[]>(() => {
         })
         .slice(0, 5)
         .map((job) => ({
-          id: `job-${job.id || (job as any).uniqueId}`,
+          id: `job-${job.id || (job as Record<string, unknown>).uniqueId}`,
           title: job.title || "Vacante",
           subtitle: `${job.company || "Empresa"} · ${job.modalidad || "Modalidad"}`,
           icon: "work_outline",
@@ -918,7 +918,10 @@ const filteredItems = computed<CommandItem[]>(() => {
 
 // Group items for display
 const groupedItems = computed(() => {
-  const groups: { title: string; items: CommandItem[] }[] = [];
+  const groups: {
+    title: string;
+    items: (CommandItem & { flatIndex: number })[];
+  }[] = [];
   const groupOrder: CommandItem["group"][] = [
     "Acciones Rápidas",
     "Navegación",
@@ -947,7 +950,7 @@ const groupedItems = computed(() => {
 const getBadgeClasses = (variant?: CommandItem["badgeVariant"]) => {
   switch (variant) {
     case "primary":
-      return "bg-primary/10 text-primary border-primary/20 dark:bg-indigo-950/60 dark:text-indigo-400";
+      return "bg-primary/10 text-primary border-primary/20 dark:bg-primary/15 dark:text-primary";
     case "secondary":
       return "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400";
     case "accent":

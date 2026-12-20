@@ -4,18 +4,24 @@
   >
     <!-- Top Brand & Navigation Section (Scrollable if height is small) -->
     <div class="flex-1 overflow-y-auto min-h-0 space-y-4 pr-1">
-      <!-- Brand Logo & Title -->
+      <!-- Brand Logo & Title (JobNet Meridian) -->
       <div class="px-2 pt-1 pb-1">
         <NuxtLink
           to="/"
           aria-label="Inicio"
-          class="flex items-center gap-3 group"
+          class="flex items-center gap-2.5 group"
         >
-          <img
-            src="/logo.svg"
-            alt="Logo"
-            class="h-10 w-10 filter brightness-100 dark:brightness-0 dark:invert transition-transform group-hover:scale-105"
-          />
+          <BrandMark size="md" />
+          <span class="flex flex-col leading-none">
+            <span
+              class="font-display text-lg font-bold tracking-tight text-on-surface dark:text-slate-100"
+              >JobNet</span
+            >
+            <span
+              class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-primary dark:text-primary"
+              >Meridian</span
+            >
+          </span>
         </NuxtLink>
       </div>
 
@@ -50,7 +56,7 @@
         <button
           type="button"
           @click="handleNavClick(primaryAction)"
-          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/95 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 transition-all duration-200 cursor-pointer active:scale-[0.98]"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary hover:from-primary/95 hover:to-secondary/90 text-white text-xs font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 transition-all duration-200 cursor-pointer active:scale-[0.98]"
         >
           <span class="material-symbols-outlined text-[18px] font-bold"
             >add</span
@@ -80,7 +86,7 @@
               class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-xs transition-all duration-150 group"
               :class="[
                 isActive(item.to)
-                  ? 'bg-primary/10 text-primary dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold shadow-2xs'
+                  ? 'bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary font-semibold shadow-2xs'
                   : 'text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface dark:hover:text-white',
               ]"
             >
@@ -88,8 +94,8 @@
                 class="material-symbols-outlined text-[20px] transition-transform group-hover:scale-110"
                 :class="
                   isActive(item.to)
-                    ? 'text-primary dark:text-indigo-400'
-                    : 'text-on-surface-variant dark:text-slate-400 group-hover:text-primary dark:group-hover:text-indigo-400'
+                    ? 'text-primary dark:text-primary'
+                    : 'text-on-surface-variant dark:text-slate-400 group-hover:text-primary dark:group-hover:text-primary'
                 "
               >
                 {{ item.icon }}
@@ -212,7 +218,6 @@ import { useCommandPalette } from "~/composables/useCommandPalette";
 const { openCommandPalette } = useCommandPalette();
 const {
   effectiveStatus,
-  userRole,
   userName,
   userInitial,
   userAvatar,

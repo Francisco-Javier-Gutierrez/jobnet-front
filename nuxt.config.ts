@@ -11,8 +11,17 @@ export default defineNuxtConfig({
   experimental: {
     appManifest: false,
   },
+  // Inlinea el CSS crítico (fuentes + tema + Tailwind) en el HTML del primer render
+  // para que los estilos lleguen antes que cualquier otro recurso.
+  features: {
+    inlineStyles: true,
+  },
   devtools: { enabled: false },
-  css: ["material-symbols/outlined.css", "~/assets/css/main.css"],
+  css: [
+    "~/assets/css/fonts.css",
+    "material-symbols/outlined.css",
+    "~/assets/css/main.css",
+  ],
   alias: {
     "vue-demi": "vue",
     "@panva/hkdf": path.resolve("./server/shims/hkdf.cjs"),
@@ -39,7 +48,7 @@ export default defineNuxtConfig({
     public: {
       apiUrl:
         process.env.NUXT_PUBLIC_API_URL ||
-        "https://olhoy8ebq7.execute-api.us-east-1.amazonaws.com",
+        "https://z79mmps5xk.execute-api.us-east-1.amazonaws.com",
       wsUrl:
         process.env.NUXT_PUBLIC_WS_URL ||
         "wss://v9b53l2zr2.execute-api.us-east-1.amazonaws.com/prod",
@@ -55,6 +64,13 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      meta: [
+        { name: "theme-color", content: "#2450E6" },
+        { name: "mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+        { name: "apple-mobile-web-app-title", content: "JobNet" },
+      ],
       script: [
         {
           children: `(function(){try{var t=localStorage.getItem('jobnet-theme');var d=t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})()`,
@@ -62,9 +78,34 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: "icon", type: "image/svg+xml", href: "/logotipo.svg" },
+        { rel: "manifest", href: "/manifest.webmanifest" },
         {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+          rel: "apple-touch-icon",
+          sizes: "180x180",
+          href: "/apple-touch-icon.png",
+        },
+        // Fuentes Meridian auto-hospedadas en /fonts: se precargan antes que
+        // cualquier otro recurso (sin peticiones a fonts.googleapis.com).
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/inter-400-latin.woff2",
+          crossorigin: "anonymous",
+        },
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/sora-600-latin.woff2",
+          crossorigin: "anonymous",
+        },
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/jetbrains-mono-400-latin.woff2",
+          crossorigin: "anonymous",
         },
       ],
     },
@@ -76,7 +117,7 @@ export default defineNuxtConfig({
       (process.env.NODE_ENV === "production"
         ? "https://dsty3j5u0b31g.cloudfront.net"
         : "http://localhost:3000"),
-    secret: process.env.NUXT_AUTH_SECRET || "jobnet-super-secret-key-prod-2026",
+    secret: process.env.NUXT_AUTH_SECRET || process.env.NEXTAUTH_SECRET,
     provider: {
       type: "authjs",
       pages: {

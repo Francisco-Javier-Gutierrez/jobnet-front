@@ -18,7 +18,7 @@
         data-modal-active="true"
       >
         <div
-          class="w-full max-w-lg bg-surface-container-lowest dark:bg-slate-900 border border-amber-500/30 dark:border-amber-500/40 rounded-2xl shadow-2xl p-6 sm:p-7 space-y-5 relative"
+          class="w-full max-w-lg bg-surface-container-lowest dark:bg-slate-900 border border-amber-500/30 dark:border-amber-500/40 rounded-2xl shadow-lift p-6 sm:p-7 space-y-5 relative"
         >
           <!-- Header Icon -->
           <div class="flex items-center gap-3.5">
@@ -153,7 +153,7 @@ const router = useRouter();
 const isOpen = ref(false);
 const isLoggingOut = ref(false);
 
-const user = computed(() => (session.value?.user as any) || null);
+const user = computed(() => session.value?.user || null);
 const userEmail = computed(() => user.value?.email || "");
 
 const nativeRoleText = computed(() => {
