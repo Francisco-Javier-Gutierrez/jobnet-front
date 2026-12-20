@@ -105,9 +105,15 @@ export const useWebPush = () => {
       const configuredVapidKey = (config.public as Record<string, unknown>)
         .vapidPublicKey;
       const vapidKey =
-        typeof configuredVapidKey === "string" && configuredVapidKey
-          ? configuredVapidKey
-          : "BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok";
+        typeof configuredVapidKey === "string" && configuredVapidKey.trim()
+          ? configuredVapidKey.trim()
+          : "";
+
+      if (!vapidKey) {
+        error.value =
+          "Las notificaciones push no están configuradas en este entorno.";
+        return false;
+      }
 
       const convertedKey = urlBase64ToUint8Array(vapidKey);
 

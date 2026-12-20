@@ -17,6 +17,38 @@ $env:AWS_DEFAULT_PROFILE = $AWS_PROFILE_NAME
 $env:NODE_ENV = "production"
 $env:NITRO_PRESET = "aws-lambda"
 
+# Load local ignored .env values for build/Terraform variables
+$envFile = Join-Path $ROOT_DIR ".env"
+$envDict = @{}
+if (Test-Path $envFile) {
+    Get-Content $envFile | ForEach-Object {
+        $line = $_.Trim()
+        if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
+            $parts = $line.Split("=", 2)
+            $envDict[$parts[0].Trim()] = $parts[1].Trim()
+        }
+    }
+}
+
+$authSecret = $envDict["NUXT_AUTH_SECRET"]
+if (-not $authSecret) { $authSecret = $envDict["NEXTAUTH_SECRET"] }
+if (-not $authSecret) { $authSecret = $env:NEXTAUTH_SECRET }
+if (-not $authSecret) {
+    Write-Error "Falta NEXTAUTH_SECRET/NUXT_AUTH_SECRET en .env o en el entorno."
+    exit 1
+}
+$env:TF_VAR_auth_secret = $authSecret
+$env:NEXTAUTH_SECRET = $authSecret
+$env:NUXT_AUTH_SECRET = $authSecret
+
+$vapidPublic = $envDict["NUXT_PUBLIC_VAPID_KEY"]
+if (-not $vapidPublic) { $vapidPublic = $env:NUXT_PUBLIC_VAPID_KEY }
+if ($vapidPublic) {
+    $env:TF_VAR_vapid_public_key = $vapidPublic
+    $env:NUXT_PUBLIC_VAPID_KEY = $vapidPublic
+}
+
+
 Write-Host "======================================================" -ForegroundColor Cyan
 Write-Host " [JobNet] Starting Frontend SSR Deployment            " -ForegroundColor Cyan
 Write-Host "======================================================" -ForegroundColor Cyan
@@ -98,30 +130,8 @@ Write-Host "Waiting for Lambda function code update to settle..."
 aws lambda wait function-updated --profile $AWS_PROFILE_NAME --function-name $LAMBDA_FUNCTION_NAME
 Write-Host "Lambda SSR function code updated successfully!" -ForegroundColor Green
 
-# 6. Synchronize Lambda SSR Environment Variables & Secrets
-Write-Host "`n[6/7] Synchronizing Lambda SSR environment variables and secrets..." -ForegroundColor Yellow
-$CF_ORIGIN = "https://$CLOUDFRONT_DOMAIN"
-$ENV_VARS = "Variables={" +
-    "NODE_ENV=production," +
-    "NITRO_PRESET=aws-lambda," +
-    "NUXT_AUTH_ORIGIN=$CF_ORIGIN," +
-    "AUTH_ORIGIN=$CF_ORIGIN," +
-    "NEXTAUTH_URL=$CF_ORIGIN," +
-    "AUTH_SECRET=jobnet-super-secret-key-prod-2026," +
-    "NUXT_AUTH_SECRET=jobnet-super-secret-key-prod-2026," +
-    "NEXTAUTH_SECRET=jobnet-super-secret-key-prod-2026," +
-    "COGNITO_CLIENT_ID=4ef8k4tofjj4ounvo8nf7d9pep," +
-    "COGNITO_USER_POOL_ID=us-east-1_trquL61F2," +
-    "COGNITO_ISSUER=https://cognito-idp.us-east-1.amazonaws.com/us-east-1_trquL61F2," +
-    "COGNITO_DOMAIN=jobnet-auth-prod.auth.us-east-1.amazoncognito.com," +
-    "NUXT_PUBLIC_API_URL=https://z79mmps5xk.execute-api.us-east-1.amazonaws.com," +
-    "NUXT_PUBLIC_WS_URL=wss://v9b53l2zr2.execute-api.us-east-1.amazonaws.com/prod," +
-    "NUXT_PUBLIC_VAPID_KEY=BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok" +
-"}"
-
-aws lambda update-function-configuration --profile $AWS_PROFILE_NAME --function-name $LAMBDA_FUNCTION_NAME --environment "$ENV_VARS"
-aws lambda wait function-updated --profile $AWS_PROFILE_NAME --function-name $LAMBDA_FUNCTION_NAME
-Write-Host "Lambda SSR environment configuration synchronized!" -ForegroundColor Green
+# 6. Lambda SSR Environment Variables & Secrets
+Write-Host "`n[6/7] Lambda SSR environment variables are managed by Terraform (auth secret + VAPID public key)..." -ForegroundColor Yellow
 
 # 7. Sync S3 Static Assets (Protecting Google Verification Files & Brand PNG Logos)
 Write-Host "`n[7/7] Syncing static assets to S3 (s3://$BUCKET_NAME)..." -ForegroundColor Yellow

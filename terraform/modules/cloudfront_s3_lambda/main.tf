@@ -24,8 +24,8 @@ resource "aws_s3_bucket_policy" "assets" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid       = "AllowCloudFront"
-        Effect    = "Allow"
+        Sid    = "AllowCloudFront"
+        Effect = "Allow"
         Principal = {
           Service = "cloudfront.amazonaws.com"
         }
@@ -63,18 +63,37 @@ resource "aws_iam_role_policy_attachment" "lambda_logs" {
 }
 
 resource "aws_lambda_function" "ssr_server" {
-  filename      = var.lambda_zip_path
-  function_name = "jobnet-front-ssr-${var.environment}"
-  role          = aws_iam_role.lambda_role.arn
-  handler       = "index.handler"
-  runtime       = "nodejs18.x"
-  memory_size   = 512
-  timeout       = 30
+  filename         = var.lambda_zip_path
+  function_name    = "jobnet-front-ssr-${var.environment}"
+  role             = aws_iam_role.lambda_role.arn
+  handler          = "index.handler"
+  runtime          = "nodejs18.x"
+  memory_size      = 512
+  timeout          = 30
   source_code_hash = filebase64sha256(var.lambda_zip_path)
+
+  environment {
+    variables = {
+      NODE_ENV              = "production"
+      NITRO_PRESET          = "aws-lambda"
+      NUXT_AUTH_ORIGIN      = var.app_origin
+      AUTH_ORIGIN           = var.app_origin
+      NEXTAUTH_URL          = var.app_origin
+      AUTH_SECRET           = var.auth_secret
+      NUXT_AUTH_SECRET      = var.auth_secret
+      NEXTAUTH_SECRET       = var.auth_secret
+      COGNITO_CLIENT_ID     = "4ef8k4tofjj4ounvo8nf7d9pep"
+      COGNITO_USER_POOL_ID  = "us-east-1_trquL61F2"
+      COGNITO_ISSUER        = "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_trquL61F2"
+      COGNITO_DOMAIN        = "jobnet-auth-prod.auth.us-east-1.amazoncognito.com"
+      NUXT_PUBLIC_API_URL   = "https://z79mmps5xk.execute-api.us-east-1.amazonaws.com"
+      NUXT_PUBLIC_WS_URL    = "wss://v9b53l2zr2.execute-api.us-east-1.amazonaws.com/prod"
+      NUXT_PUBLIC_VAPID_KEY = var.vapid_public_key
+    }
+  }
 
   lifecycle {
     ignore_changes = [
-      environment,
       memory_size,
       timeout,
       runtime
@@ -95,8 +114,8 @@ resource "aws_cloudfront_distribution" "cdn" {
   aliases             = []
 
   origin {
-    domain_name = aws_s3_bucket.assets.bucket_regional_domain_name
-    origin_id   = "S3-Assets"
+    domain_name              = aws_s3_bucket.assets.bucket_regional_domain_name
+    origin_id                = "S3-Assets"
     origin_access_control_id = aws_cloudfront_origin_access_control.oac.id
   }
 
@@ -104,10 +123,10 @@ resource "aws_cloudfront_distribution" "cdn" {
     domain_name = split("/", replace(aws_lambda_function_url.ssr_url.function_url, "https://", ""))[0]
     origin_id   = "Lambda-SSR"
     custom_origin_config {
-      http_port                = 80
-      https_port               = 443
-      origin_protocol_policy   = "https-only"
-      origin_ssl_protocols     = ["TLSv1.2"]
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
 
