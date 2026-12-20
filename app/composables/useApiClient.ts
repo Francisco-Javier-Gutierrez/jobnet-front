@@ -59,6 +59,18 @@ interface AuthSessionUserShape {
   token?: string;
 }
 
+let cachedAuthSession: unknown = null;
+
+/**
+ * Keeps the latest authenticated session available outside Vue/Nuxt setup
+ * context (event handlers, Pinia actions, async callbacks). Without this
+ * snapshot `useAuth()` can throw when called from an event callback and
+ * requests would silently go out without the Bearer token.
+ */
+export function setAuthSessionSnapshot(session: unknown): void {
+  cachedAuthSession = session ?? null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -81,16 +93,19 @@ export function getAuthHeaders(
 ): Record<string, string> {
   const headers: Record<string, string> = {};
 
-  let auth: unknown = null;
+  let rawSession: unknown = null;
   try {
-    auth = useAuth();
+    const auth = useAuth();
+    const authRecord = isRecord(auth) ? auth : null;
+    const data = authRecord?.data;
+    rawSession = isRecord(data) ? data.value : null;
   } catch {
     // Graceful fallback when useAuth is not available (e.g. static tests or SSR edge cases)
   }
 
-  const authRecord = isRecord(auth) ? auth : null;
-  const data = authRecord?.data;
-  const rawSession = isRecord(data) ? data.value : null;
+  if (!isRecord(rawSession)) {
+    rawSession = cachedAuthSession;
+  }
   const session = (isRecord(rawSession) ? rawSession : {}) as AuthSessionShape;
   const user = (
     isRecord(session.user) ? session.user : {}

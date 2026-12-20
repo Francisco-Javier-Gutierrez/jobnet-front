@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import webpush from "web-push";
 import { getErrorDebugMessage } from "../../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../../utils/backendAuth";
 
 const DEFAULT_VAPID_PUBLIC_KEY =
   "BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok";
@@ -26,14 +27,7 @@ export default defineEventHandler(async (event) => {
 
   // 1. Forward to backend AWS Lambda / DynamoDB if apiUrl is configured
   if (config.public?.apiUrl) {
-    const authHeader = getHeader(event, "authorization");
-    const userIdHeader = getHeader(event, "x-user-id");
-    const userRoleHeader = getHeader(event, "x-user-role");
-
-    const forwardHeaders: Record<string, string> = {};
-    if (authHeader) forwardHeaders["Authorization"] = authHeader;
-    if (userIdHeader) forwardHeaders["x-user-id"] = userIdHeader;
-    if (userRoleHeader) forwardHeaders["x-user-role"] = userRoleHeader;
+    const forwardHeaders = await getBackendAuthHeaders(event);
 
     try {
       const backendRes = await $fetch<Record<string, unknown>>(

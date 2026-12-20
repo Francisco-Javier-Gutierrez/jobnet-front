@@ -1,20 +1,13 @@
 import { createError } from "h3";
 import { getErrorDebugMessage } from "../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../utils/backendAuth";
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
   const region = (query.region as string) || "ALL";
 
   const config = useRuntimeConfig();
-  const authHeader = getHeader(event, "authorization");
-  const userRoleHeader = getHeader(event, "x-user-role");
-
-  // In production only forward the role alongside a bearer token. Local dev
-  // keeps the header fallback so the dashboard can run without Cognito.
-  const forwardUserRole =
-    userRoleHeader && (authHeader || process.env.NODE_ENV !== "production")
-      ? userRoleHeader
-      : undefined;
+  const headers = await getBackendAuthHeaders(event);
 
   try {
     const backendData = await $fetch<{
@@ -23,10 +16,7 @@ export default defineEventHandler(async (event) => {
     }>(`${config.public.apiUrl}/admin/analytics`, {
       method: "GET",
       params: { region },
-      headers: {
-        ...(authHeader ? { Authorization: authHeader } : {}),
-        ...(forwardUserRole ? { "x-user-role": forwardUserRole } : {}),
-      },
+      headers,
     });
 
     if (backendData?.success && backendData?.data) {

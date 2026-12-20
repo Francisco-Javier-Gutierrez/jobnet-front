@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, getCurrentInstance } from "vue";
 import { extractApiErrorMessage } from "~/utils/apiError";
+import { getAuthHeaders } from "~/composables/useApiClient";
 
 export type PushPermissionState =
   "default" | "granted" | "denied" | "unsupported";
@@ -126,6 +127,7 @@ export const useWebPush = () => {
 
         await $fetch(`${apiUrl}/profile/${uid}/push-subscriptions`, {
           method: "POST",
+          headers: getAuthHeaders(),
           body: {
             subscription: {
               endpoint: subscription.endpoint,
@@ -182,6 +184,7 @@ export const useWebPush = () => {
           const apiUrl = config.public.apiUrl;
           await $fetch(`${apiUrl}/profile/${uid}/push-subscriptions`, {
             method: "DELETE",
+            headers: getAuthHeaders(),
             body: { endpoint },
           }).catch((err) => {
             console.warn("[useWebPush] Backend unregister error:", err);

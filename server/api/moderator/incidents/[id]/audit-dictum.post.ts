@@ -1,14 +1,12 @@
+import { createError } from "h3";
 import { throwBackendProxyError } from "../../../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../../../utils/backendAuth";
+
 export default defineEventHandler(async (event) => {
   const incidentId = getRouterParam(event, "id");
   const config = useRuntimeConfig();
-  const authHeader = getHeader(event, "authorization");
-  const userRoleHeader = (
-    getHeader(event, "x-user-role") || "MODERATOR"
-  ).toUpperCase();
-  const userIdHeader = getHeader(event, "x-user-id");
-  const userNameHeader = getHeader(event, "x-user-name");
-  const userEmailHeader = getHeader(event, "x-user-email");
+  const headers = await getBackendAuthHeaders(event);
+  const userRoleHeader = (headers["x-user-role"] || "").toUpperCase();
 
   // Role verification: ONLY MODERATOR or ADMIN allowed
   if (
@@ -30,13 +28,7 @@ export default defineEventHandler(async (event) => {
       `${config.public.apiUrl}/moderator/incidents/${incidentId}/audit-dictum`,
       {
         method: "POST",
-        headers: {
-          ...(authHeader ? { Authorization: authHeader } : {}),
-          "x-user-role": userRoleHeader,
-          ...(userIdHeader ? { "x-user-id": userIdHeader } : {}),
-          ...(userNameHeader ? { "x-user-name": userNameHeader } : {}),
-          ...(userEmailHeader ? { "x-user-email": userEmailHeader } : {}),
-        },
+        headers,
         body,
       },
     );

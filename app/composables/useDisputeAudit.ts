@@ -2,6 +2,7 @@ import { ref, computed } from "vue";
 import type { Incident } from "~/types";
 import { useAuth } from "#imports";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { getAuthHeaders } from "~/composables/useApiClient";
 import { extractApiErrorMessage } from "~/utils/apiError";
 
 export interface AuditMessage {
@@ -43,28 +44,6 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
     const r = userRole.value;
     return r === "MODERATOR" || r === "MODERADOR" || r === "ADMIN";
   });
-
-  const getAuthHeaders = (): Record<string, string> => {
-    const token =
-      sessionData.value?.idToken || sessionData.value?.accessToken || "";
-    const role =
-      sessionData.value?.user?.tipoUsuario ||
-      sessionData.value?.user?.role ||
-      userRole.value ||
-      "MODERATOR";
-    const userId =
-      sessionData.value?.user?.id || sessionData.value?.user?.uuid || "";
-
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      "x-user-id": userId,
-      "x-user-role": role,
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-    return headers;
-  };
 
   const loadChat = async (incidentId: string) => {
     isLoadingChat.value = true;

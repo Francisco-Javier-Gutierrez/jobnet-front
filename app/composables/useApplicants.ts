@@ -1,5 +1,6 @@
 import { useRoute, useRouter, useRuntimeConfig } from "#imports";
 import { useAuth } from "#imports";
+import { getAuthHeaders } from "~/composables/useApiClient";
 import type { ApplicantCandidate, ApplicantStage } from "~/types";
 import { useCvInteraction } from "~/composables/useCvInteraction";
 
@@ -119,6 +120,7 @@ export const useApplicants = () => {
     try {
       let allJobs = await $fetch<Record<string, unknown>[]>(
         `${config.public.apiUrl}/jobs`,
+        { headers: getAuthHeaders() },
       ).catch(() => []);
       if (!allJobs || allJobs.length === 0) {
         allJobs = [];
@@ -155,6 +157,7 @@ export const useApplicants = () => {
       for (const job of jobsToFetch) {
         const apps = await $fetch<Record<string, unknown>[]>(
           `${config.public.apiUrl}/jobs/${job.id}/applicants`,
+          { headers: getAuthHeaders() },
         ).catch(() => []);
         for (const app of apps) {
           aggregatedApplicants.push({ ...app, jobTitle: job.title });
@@ -164,6 +167,7 @@ export const useApplicants = () => {
         aggregatedApplicants.map(async (app) => {
           const profile = await $fetch<Record<string, unknown>>(
             `${config.public.apiUrl}/profile/${app.candidateId}`,
+            { headers: getAuthHeaders() },
           ).catch((): Record<string, unknown> => ({}));
           const candidateId = asString(app.candidateId);
           const appliedAt = asString(app.appliedAt);

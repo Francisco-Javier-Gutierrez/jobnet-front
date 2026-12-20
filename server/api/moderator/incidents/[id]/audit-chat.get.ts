@@ -1,12 +1,12 @@
+import { createError } from "h3";
 import { getErrorDebugMessage } from "../../../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../../../utils/backendAuth";
+
 export default defineEventHandler(async (event) => {
   const incidentId = getRouterParam(event, "id");
   const config = useRuntimeConfig();
-  const authHeader = getHeader(event, "authorization");
-  const userRoleHeader = (
-    getHeader(event, "x-user-role") || "MODERATOR"
-  ).toUpperCase();
-  const userIdHeader = getHeader(event, "x-user-id");
+  const headers = await getBackendAuthHeaders(event);
+  const userRoleHeader = (headers["x-user-role"] || "").toUpperCase();
 
   // Role verification: ONLY MODERATOR or ADMIN allowed
   if (
@@ -28,11 +28,7 @@ export default defineEventHandler(async (event) => {
       messages?: unknown[];
     }>(`${config.public.apiUrl}/moderator/incidents/${incidentId}/audit-chat`, {
       method: "GET",
-      headers: {
-        ...(authHeader ? { Authorization: authHeader } : {}),
-        "x-user-role": userRoleHeader,
-        ...(userIdHeader ? { "x-user-id": userIdHeader } : {}),
-      },
+      headers,
     });
 
     if (backendData?.success && Array.isArray(backendData?.messages)) {

@@ -315,7 +315,7 @@
 </template>
 
 <script setup lang="ts">
-import { apiFetch } from "~/composables/useApiClient";
+import { apiFetch, getAuthHeaders } from "~/composables/useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
 
 useSeoMeta({
@@ -813,7 +813,7 @@ const joinAppealAction = async (notif: NotificationItem) => {
     try {
       await $fetch(
         `${config.public.apiUrl}/moderator/organizations/${companyId}/join-appeal`,
-        { method: "POST" },
+        { method: "POST", headers: getAuthHeaders() },
       ).catch(() => {});
     } catch (e) {
       console.error("Error joining appeal:", e);

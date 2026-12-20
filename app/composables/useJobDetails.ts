@@ -2,6 +2,7 @@ import { useJobsStore } from "~/stores/jobs";
 import { useAuth } from "#imports";
 import { useRuntimeConfig } from "#imports";
 import { useAppFeedback } from "#imports";
+import { getAuthHeaders } from "~/composables/useApiClient";
 
 export function useJobDetails(jobId: string) {
   const jobsStore = useJobsStore();
@@ -58,6 +59,7 @@ export function useJobDetails(jobId: string) {
 
       await $fetch(`${config.public.apiUrl}/moderator/incidents`, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           jobId: jobId,
           jobTitle: job.value?.title || "Vacante",

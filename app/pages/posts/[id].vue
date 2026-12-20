@@ -262,6 +262,7 @@
 
 <script setup lang="ts">
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { getAuthHeaders } from "~/composables/useApiClient";
 import { extractApiErrorMessage } from "~/utils/apiError";
 import type { Post, PostComment } from "~/types";
 const { showError } = useAppFeedback();
@@ -450,6 +451,7 @@ const submitComment = async () => {
       `/api/posts/${post.value.uniqueId}/comment`,
       {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           author: username,
           content: newCommentText.value.trim(),
@@ -507,6 +509,7 @@ const submitReply = async (parentId: string) => {
       `/api/posts/${post.value.uniqueId}/comment`,
       {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           author: username,
           content: replyText.value.trim(),
@@ -555,6 +558,7 @@ const deleteComment = async (id: string) => {
         `/api/posts/${post.value.uniqueId}/comment/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
+          headers: getAuthHeaders(),
         },
       );
 

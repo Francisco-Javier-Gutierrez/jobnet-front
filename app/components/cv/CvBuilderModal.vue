@@ -1169,6 +1169,7 @@ import {
   cleanupNativePrintRoot,
 } from "~/composables/useCvGenerator";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { getAuthHeaders } from "~/composables/useApiClient";
 import { calculateCvAtsScore } from "~/utils/cvStarterPacks";
 import TemplateMinimalTech from "./templates/TemplateMinimalTech.vue";
 import TemplateExecutive from "./templates/TemplateExecutive.vue";
@@ -1585,14 +1586,9 @@ const handleSaveToProfile = async () => {
     if (result.success && result.url) {
       // Sincronizar todos los campos editados al perfil en DynamoDB
       try {
-        const idToken = session.value?.idToken;
         await $fetch(`${config.public.apiUrl}/profile/${userId}`, {
           method: "POST",
-          headers: {
-            "x-user-id": userId,
-            "x-user-role": "CANDIDATO",
-            ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
-          },
+          headers: getAuthHeaders(),
           body: {
             tituloProfesional: editableCv.value.title,
             titularProfesional: editableCv.value.title,
