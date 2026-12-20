@@ -1,5 +1,11 @@
 import { useFeedbackStore } from "./useAppFeedback";
 
+export interface ShareableContent {
+  id?: string;
+  uniqueId?: string;
+  sharesCount?: number;
+}
+
 export function useShare() {
   const feedbackStore = useFeedbackStore();
 
@@ -89,14 +95,14 @@ export function useShare() {
    * Shares a publication/post link using the dynamic browser origin.
    * Optimistically increments sharesCount by exactly 1 and registers the share in the backend.
    */
-  const sharePost = async (post: any) => {
+  const sharePost = async (post: ShareableContent | null | undefined) => {
     const id = post?.uniqueId || post?.id;
     if (!id) return;
     const origin = getOrigin();
     const fullUrl = `${origin}/posts/${id}`;
     await shareUrl(fullUrl, "Enlace de la publicación copiado al portapapeles");
 
-    if (post && typeof post === "object") {
+    if (post) {
       post.sharesCount = (post.sharesCount || 0) + 1;
     }
 
@@ -111,14 +117,14 @@ export function useShare() {
    * Shares a vacancy/job link using the dynamic browser origin.
    * Optimistically increments sharesCount by exactly 1 and registers the share in the backend.
    */
-  const shareJob = async (job: any) => {
+  const shareJob = async (job: ShareableContent | null | undefined) => {
     const id = job?.id || job?.uniqueId;
     if (!id) return;
     const origin = getOrigin();
     const fullUrl = `${origin}/jobs/${id}`;
     await shareUrl(fullUrl, "Enlace de la vacante copiado al portapapeles");
 
-    if (job && typeof job === "object") {
+    if (job) {
       job.sharesCount = (job.sharesCount || 0) + 1;
     }
 

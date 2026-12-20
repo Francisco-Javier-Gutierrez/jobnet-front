@@ -206,13 +206,31 @@
 </template>
 
 <script setup lang="ts">
+interface CompanyProfileRecord {
+  id?: string;
+  PK?: string;
+  tipoUsuario?: string;
+  nombreComercial?: string;
+  nombre?: string;
+  name?: string;
+  razonSocial?: string;
+  taxId?: string;
+  fotoPerfil?: string;
+  logo?: string;
+  sector?: string;
+  biografia?: string;
+  about?: string;
+  organizacionVerificada?: boolean;
+  verified?: boolean;
+  ubicacion?: string | { city?: string; pais?: string; estado?: string };
+}
+
 const router = useRouter();
 const loading = ref(true);
 const searchInput = ref("");
 const activeSearchQuery = ref("");
-const searchQuery = ref("");
 const onlyVerified = ref(false);
-const rawProfiles = ref<any[]>([]);
+const rawProfiles = ref<CompanyProfileRecord[]>([]);
 
 // Map API profiles to company structure
 const dbCompanies = computed(() => {
@@ -298,7 +316,7 @@ const fetchProfiles = async (queryTerm = "") => {
     const url = queryTerm
       ? `/api/profiles?tipoUsuario=ORGANIZACION&q=${encodeURIComponent(queryTerm)}`
       : "/api/profiles?tipoUsuario=ORGANIZACION";
-    const data = await $fetch<any[]>(url);
+    const data = await $fetch<CompanyProfileRecord[]>(url);
     rawProfiles.value = data || [];
   } catch (error) {
     console.error("Error fetching companies from server:", error);

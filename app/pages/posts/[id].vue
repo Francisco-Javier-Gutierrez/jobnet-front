@@ -262,7 +262,9 @@
 
 <script setup lang="ts">
 import { useAppFeedback } from "~/composables/useAppFeedback";
-const { showError, showSuccess, showInfo } = useAppFeedback();
+import { extractApiErrorMessage } from "~/utils/apiError";
+import type { Post, PostComment } from "~/types";
+const { showError } = useAppFeedback();
 useSeoMeta({
   title: "Publicación - JobNet",
   description: "Detalle de publicación en la comunidad profesional.",
@@ -273,9 +275,8 @@ const router = useRouter();
 const { data: session, status } = useAuth();
 
 const postId = route.params.id as string;
-const post = ref<any>(null);
+const post = ref<Post | null>(null);
 const loading = ref(true);
-const showPdf = ref(false);
 const showAuthModal = ref(false);
 
 const newCommentText = ref("");
@@ -294,8 +295,8 @@ const loadPost = async () => {
     const config = useRuntimeConfig();
     const baseUrl = config.public.apiUrl || "";
     const targetUrl = baseUrl ? `${baseUrl}/posts` : "/api/posts";
-    const list = await $fetch<any[]>(targetUrl);
-    post.value = list.find((p: any) => p.uniqueId === postId) || null;
+    const list = await $fetch<Post[]>(targetUrl);
+    post.value = list.find((p) => p.uniqueId === postId) || null;
   } catch (error) {
     console.error("Error loading post:", error);
     post.value = null;
@@ -304,7 +305,7 @@ const loadPost = async () => {
   }
 };
 
-const savePosts = (updatedList: any[]) => {
+const savePosts = (updatedList: Post[]) => {
   if (process.client) {
     localStorage.setItem("jobnet-community-posts", JSON.stringify(updatedList));
   }
@@ -312,9 +313,7 @@ const savePosts = (updatedList: any[]) => {
 
 const currentUserId = computed(() => {
   return (
-    (session.value?.user as any)?.id ||
-    session.value?.user?.email ||
-    "anonymous-user"
+    session.value?.user?.id || session.value?.user?.email || "anonymous-user"
   );
 });
 
@@ -326,12 +325,6 @@ const isLiked = computed(() => {
 const isBookmarked = computed(() => {
   if (!post.value?.bookmarksList) return false;
   return post.value.bookmarksList.includes(currentUserId.value);
-});
-
-const likesCount = computed(() => {
-  return post.value?.likesList
-    ? post.value.likesList.length
-    : post.value?.likes || 0;
 });
 
 const { toggleLike: toggleSharedLike, toggleBookmark: toggleSharedBookmark } =
@@ -364,7 +357,7 @@ const updateGlobalPost = () => {
     const saved = localStorage.getItem("jobnet-community-posts");
     if (saved) {
       const list = JSON.parse(saved);
-      const idx = list.findIndex((p: any) => p.uniqueId === postId);
+      const idx = list.findIndex((p: Post) => p.uniqueId === postId);
       if (idx !== -1) {
         list[idx] = post.value;
         savePosts(list);
@@ -405,10 +398,13 @@ const commentTree = computed<CommentNode[]>(() => {
   const nodes = new Map<string, CommentNode>();
   const roots: CommentNode[] = [];
 
-  post.value.comments.forEach((c: any) => {
+  post.value.comments.forEach((c) => {
     // Treat legacy comments without parentId as root comments
     nodes.set(String(c.id), {
       ...c,
+      id: String(c.id),
+      user: c.user || c.author || "Usuario",
+      text: c.text || c.content || "",
       parentId: c.parentId || null,
       children: [],
     });
@@ -450,7 +446,7 @@ const submitComment = async () => {
 
   isSubmittingComment.value = true;
   try {
-    const created = await $fetch<any>(
+    const created = await $fetch<PostComment>(
       `/api/posts/${post.value.uniqueId}/comment`,
       {
         method: "POST",
@@ -462,7 +458,10 @@ const submitComment = async () => {
       },
     );
 
-    const updatedComments = [...(post.value.comments || []), created];
+    const updatedComments: PostComment[] = [
+      ...(post.value.comments || []),
+      created,
+    ];
     post.value = {
       ...post.value,
       comments: updatedComments,
@@ -470,7 +469,10 @@ const submitComment = async () => {
     newCommentText.value = "";
   } catch (e) {
     console.error("Error submitting comment:", e);
-    showError("Error", "Error al guardar el comentario.");
+    showError(
+      "Comentario rechazado",
+      extractApiErrorMessage(e, "Error al guardar el comentario."),
+    );
   } finally {
     isSubmittingComment.value = false;
   }
@@ -501,7 +503,7 @@ const submitReply = async (parentId: string) => {
 
   isSubmittingReply.value = true;
   try {
-    const created = await $fetch<any>(
+    const created = await $fetch<PostComment>(
       `/api/posts/${post.value.uniqueId}/comment`,
       {
         method: "POST",
@@ -513,7 +515,10 @@ const submitReply = async (parentId: string) => {
       },
     );
 
-    const updatedComments = [...(post.value.comments || []), created];
+    const updatedComments: PostComment[] = [
+      ...(post.value.comments || []),
+      created,
+    ];
     post.value = {
       ...post.value,
       comments: updatedComments,
@@ -522,17 +527,20 @@ const submitReply = async (parentId: string) => {
     replyingToId.value = null;
   } catch (e) {
     console.error("Error submitting reply:", e);
-    showError("Error", "Error al guardar la respuesta.");
+    showError(
+      "Respuesta rechazada",
+      extractApiErrorMessage(e, "Error al guardar la respuesta."),
+    );
   } finally {
     isSubmittingReply.value = false;
   }
 };
 
 // Deletion authority check
-const canDeleteComment = (node: any) => {
+const canDeleteComment = (node: CommentNode) => {
   if (status.value !== "authenticated") return false;
   if (node.user === session.value?.user?.name) return true;
-  const role = (session.value?.user as any)?.tipoUsuario?.toUpperCase();
+  const role = session.value?.user?.tipoUsuario?.toUpperCase();
   return role === "ADMIN" || role === "MODERATOR" || role === "MODERADOR";
 };
 
@@ -543,7 +551,7 @@ const deleteComment = async (id: string) => {
   await runDeleteWithLoading(`post-comment-${id}`, async () => {
     if (!post.value?.comments) return;
     try {
-      const res = await $fetch<any>(
+      const res = await $fetch<Record<string, unknown>>(
         `/api/posts/${post.value.uniqueId}/comment/${encodeURIComponent(id)}`,
         {
           method: "DELETE",
@@ -551,13 +559,13 @@ const deleteComment = async (id: string) => {
       );
 
       const targetIndex = post.value.comments.findIndex(
-        (c: any) => String(c.id) === String(id),
+        (c) => String(c.id) === String(id),
       );
 
-      let nextComments = [...post.value.comments];
+      let nextComments: PostComment[] = [...post.value.comments];
 
       if (targetIndex !== -1) {
-        const target = nextComments[targetIndex];
+        const target = nextComments[targetIndex]!;
         const isLevel2 = !!target.parentId;
 
         if (res?.action === "SOFT_DELETED_PARENT" || res?.isDeleted) {
@@ -571,11 +579,11 @@ const deleteComment = async (id: string) => {
           nextComments.splice(targetIndex, 1);
           const parentId = target.parentId;
           const parentIndex = nextComments.findIndex(
-            (c: any) => String(c.id) === String(parentId),
+            (c) => String(c.id) === String(parentId),
           );
-          if (parentIndex !== -1 && nextComments[parentIndex].isDeleted) {
+          if (parentIndex !== -1 && nextComments[parentIndex]?.isDeleted) {
             const parentHasOtherChildren = nextComments.some(
-              (c: any) =>
+              (c) =>
                 String(c.parentId) === String(parentId) && c.id !== target.id,
             );
             if (!parentHasOtherChildren) {
@@ -584,7 +592,7 @@ const deleteComment = async (id: string) => {
           }
         } else {
           const hasChildren = nextComments.some(
-            (c: any) => String(c.parentId) === String(id),
+            (c) => String(c.parentId) === String(id),
           );
           if (hasChildren) {
             nextComments[targetIndex] = {
@@ -598,9 +606,7 @@ const deleteComment = async (id: string) => {
           }
         }
       } else {
-        nextComments = nextComments.filter(
-          (c: any) => String(c.id) !== String(id),
-        );
+        nextComments = nextComments.filter((c) => String(c.id) !== String(id));
       }
 
       // Re-assign object reference to trigger Vue 3 reactivity immediately

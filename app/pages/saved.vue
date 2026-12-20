@@ -51,7 +51,7 @@
 
       <!-- Banner de Privacidad y Protección de Datos -->
       <div
-        class="flex items-center gap-3 p-4 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl text-xs text-indigo-950 dark:text-indigo-200 shadow-sm"
+        class="flex items-center gap-3 p-4 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-primary/20/60 rounded-2xl text-xs text-indigo-950 dark:text-indigo-200 shadow-sm"
       >
         <span
           class="material-symbols-outlined text-indigo-600 text-xl flex-shrink-0"
@@ -191,7 +191,7 @@
             :key="job.id || job.uniqueId"
             :job="job"
             :current-user-id="currentUserId"
-            :is-bookmarked="true"
+            :is-bookmarked="isBookmarked(job)"
             :is-liked="job.isLiked"
             @navigate="(id) => $router.push(`/jobs/${id}`)"
             @like="toggleJobLike"
@@ -226,10 +226,10 @@
         <div class="max-w-xl mx-auto w-full space-y-4">
           <PostCard
             v-for="post in bookmarkedPosts"
-            :key="post.uniqueId"
+            :key="post.uniqueId || post.id"
             :post="post"
             :current-user-id="currentUserId"
-            :is-bookmarked="true"
+            :is-bookmarked="isBookmarked(post)"
             :is-liked="post.isLiked"
             @navigate="(id) => $router.push(`/posts/${id}`)"
             @like="togglePostLike"
@@ -239,18 +239,38 @@
         </div>
       </section>
     </div>
+
+    <AppConfirmModal
+      v-model="isConfirmOpen"
+      :title="confirmTitle"
+      :message="confirmMessage"
+      :confirm-text="confirmConfirmText"
+      :cancel-text="confirmCancelText"
+      :icon="confirmIcon"
+      :variant="confirmVariant"
+      :is-loading="isConfirming"
+      @confirm="handleConfirm"
+      @cancel="closeConfirm"
+    />
   </main>
 </template>
 
 <script setup lang="ts">
-import {
-  useAuth,
-  useRuntimeConfig,
-  useLazyAsyncData,
-  useSeoMeta,
-  useRouter,
-} from "#imports";
+import { useAuth, useLazyAsyncData, useSeoMeta, useRouter } from "#imports";
 import { useShare } from "~/composables/useShare";
+import { useConfirmDialog } from "~/composables/useConfirmDialog";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import {
+  isItemBookmarked,
+  useContentInteractions,
+  type ContentItem,
+  type ContentKind,
+} from "~/composables/useContentInteractions";
+import {
+  getRemoveBookmarkConfirmOptions,
+  useSavedBookmarks,
+} from "~/composables/useSavedBookmarks";
+import type { Job, Post } from "~/types";
 
 useSeoMeta({
   title: "Panel Personal de Favoritos - JobNet",
@@ -260,11 +280,10 @@ useSeoMeta({
 
 const { data: session, status } = useAuth();
 const router = useRouter();
-const config = useRuntimeConfig();
 const { sharePost, shareJob } = useShare();
 
 const currentUserId = computed(() => {
-  return (session.value?.user as any)?.id || session.value?.user?.email || "";
+  return session.value?.user?.id || session.value?.user?.email || "";
 });
 
 // Guard: Redirigir si no está autenticado
@@ -275,21 +294,48 @@ watchEffect(() => {
 });
 
 const activeFilter = ref<"ALL" | "JOBS" | "POSTS">("ALL");
-const bookmarkedPosts = ref<any[]>([]);
-const bookmarkedJobs = ref<any[]>([]);
+
+const { getUserIdentifiers, toggleLike: toggleSharedLike } =
+  useContentInteractions();
 
 const {
-  data: bookmarksData,
-  pending,
-  refresh,
-} = useLazyAsyncData(
+  bookmarkedPosts: savedPosts,
+  bookmarkedJobs: savedJobs,
+  syncBookmarksFromResponse,
+  removeBookmarkedItem,
+} = useSavedBookmarks();
+
+const bookmarkedJobs = computed(() => savedJobs.value as unknown as Job[]);
+const bookmarkedPosts = computed(() => savedPosts.value as unknown as Post[]);
+
+const {
+  isOpen: isConfirmOpen,
+  isConfirming,
+  title: confirmTitle,
+  message: confirmMessage,
+  confirmText: confirmConfirmText,
+  cancelText: confirmCancelText,
+  icon: confirmIcon,
+  variant: confirmVariant,
+  openConfirm,
+  closeConfirm,
+  handleConfirm,
+} = useConfirmDialog();
+
+const userIdentifiers = computed(() => getUserIdentifiers(currentUserId.value));
+
+const isBookmarked = (item: ContentItem) => {
+  return isItemBookmarked(item, userIdentifiers.value);
+};
+
+const { data: bookmarksData, pending } = useLazyAsyncData(
   "user-personal-favorites",
   async () => {
     if (!currentUserId.value) return { data: [], posts: [], jobs: [] };
-    return $fetch<any>(
+    return $fetch<Record<string, unknown>>(
       `/api/profile/${encodeURIComponent(currentUserId.value)}/bookmarks?userId=${encodeURIComponent(currentUserId.value)}`,
       {
-        headers: { "x-user-id": currentUserId.value },
+        headers: getAuthHeaders({ "x-user-id": currentUserId.value }),
       },
     ).catch(() => ({ data: [], posts: [], jobs: [] }));
   },
@@ -297,104 +343,10 @@ const {
 );
 
 watch(
-  bookmarksData,
-  (val: any) => {
-    if (val) {
-      if (Array.isArray(val.posts) && val.posts.length > 0) {
-        bookmarkedPosts.value = val.posts.map((p: any) => ({
-          ...p,
-          isLiked:
-            p.isLiked !== undefined
-              ? Boolean(p.isLiked)
-              : Array.isArray(p.likesList) && currentUserId.value
-                ? p.likesList.includes(currentUserId.value)
-                : false,
-          likesCount:
-            typeof p.likesCount === "number"
-              ? p.likesCount
-              : typeof p.likes === "number"
-                ? p.likes
-                : Array.isArray(p.likesList)
-                  ? p.likesList.length
-                  : 0,
-        }));
-      } else if (Array.isArray(val.data)) {
-        bookmarkedPosts.value = val.data
-          .filter(
-            (i: any) =>
-              (i.PK && i.PK.startsWith("POST#")) ||
-              i.uniqueId ||
-              (i.content && !i.modalidad),
-          )
-          .map((p: any) => ({
-            ...p,
-            isLiked:
-              p.isLiked !== undefined
-                ? Boolean(p.isLiked)
-                : Array.isArray(p.likesList) && currentUserId.value
-                  ? p.likesList.includes(currentUserId.value)
-                  : false,
-            likesCount:
-              typeof p.likesCount === "number"
-                ? p.likesCount
-                : typeof p.likes === "number"
-                  ? p.likes
-                  : Array.isArray(p.likesList)
-                    ? p.likesList.length
-                    : 0,
-          }));
-      } else {
-        bookmarkedPosts.value = [];
-      }
-
-      if (Array.isArray(val.jobs) && val.jobs.length > 0) {
-        bookmarkedJobs.value = val.jobs.map((j: any) => ({
-          ...j,
-          isLiked:
-            j.isLiked !== undefined
-              ? Boolean(j.isLiked)
-              : Array.isArray(j.likesList) && currentUserId.value
-                ? j.likesList.includes(currentUserId.value)
-                : false,
-          likesCount:
-            typeof j.likesCount === "number"
-              ? j.likesCount
-              : typeof j.likes === "number"
-                ? j.likes
-                : Array.isArray(j.likesList)
-                  ? j.likesList.length
-                  : 0,
-        }));
-      } else if (Array.isArray(val.data)) {
-        bookmarkedJobs.value = val.data
-          .filter(
-            (i: any) =>
-              (i.PK && i.PK.startsWith("VACANCY#")) ||
-              i.empresaUuid !== undefined ||
-              i.modalidad !== undefined ||
-              i.salario !== undefined ||
-              i.title !== undefined,
-          )
-          .map((j: any) => ({
-            ...j,
-            isLiked:
-              j.isLiked !== undefined
-                ? Boolean(j.isLiked)
-                : Array.isArray(j.likesList) && currentUserId.value
-                  ? j.likesList.includes(currentUserId.value)
-                  : false,
-            likesCount:
-              typeof j.likesCount === "number"
-                ? j.likesCount
-                : typeof j.likes === "number"
-                  ? j.likes
-                  : Array.isArray(j.likesList)
-                    ? j.likesList.length
-                    : 0,
-          }));
-      } else {
-        bookmarkedJobs.value = [];
-      }
+  [bookmarksData, currentUserId],
+  ([val, uid]) => {
+    if (val && uid) {
+      syncBookmarksFromResponse(val, uid, userIdentifiers.value);
     }
   },
   { immediate: true },
@@ -410,55 +362,35 @@ const displayedCount = computed(() => {
   return totalCount.value;
 });
 
-const { toggleLike: toggleSharedLike } = useContentInteractions();
-
-// Toggle Job Bookmark (Optimistic removal from favorites)
-const toggleJobBookmark = async (job: any) => {
-  const jId = job.id || job.uniqueId;
-  const idx = bookmarkedJobs.value.findIndex(
-    (j) => (j.id || j.uniqueId) === jId,
+const requestRemoveBookmark = (item: ContentItem, kind: ContentKind) => {
+  if (!currentUserId.value || !item) return;
+  openConfirm(
+    getRemoveBookmarkConfirmOptions(item, kind, async () => {
+      await removeBookmarkedItem(item, kind, {
+        userId: currentUserId.value,
+        userIdentifiers: userIdentifiers.value,
+      });
+    }),
   );
-  if (idx !== -1) {
-    bookmarkedJobs.value.splice(idx, 1);
-  }
+};
 
-  try {
-    await $fetch(`/api/jobs/${jId}/bookmark`, {
-      method: "POST",
-      body: { userUuid: currentUserId.value },
-    });
-  } catch (e) {
-    console.error("Error toggling job bookmark:", e);
-  }
+// Toggle Job Bookmark with confirmation & immediate removal across views
+const toggleJobBookmark = (job: Job) => {
+  requestRemoveBookmark(job, "job");
 };
 
 // Toggle Job Like (Optimistic instant like increment/decrement)
-const toggleJobLike = async (job: any) => {
+const toggleJobLike = async (job: Job) => {
   await toggleSharedLike(job, "job", { userId: currentUserId.value });
 };
 
-// Toggle Post Bookmark (Optimistic removal from favorites)
-const togglePostBookmark = async (post: any) => {
-  const pId = post.uniqueId || post.id;
-  const idx = bookmarkedPosts.value.findIndex(
-    (p) => (p.uniqueId || p.id) === pId,
-  );
-  if (idx !== -1) {
-    bookmarkedPosts.value.splice(idx, 1);
-  }
-
-  try {
-    await $fetch(`/api/posts/${pId}/bookmark`, {
-      method: "POST",
-      body: { userUuid: currentUserId.value },
-    });
-  } catch (e) {
-    console.error("Error toggling post bookmark:", e);
-  }
+// Toggle Post Bookmark with confirmation & immediate removal across views
+const togglePostBookmark = (post: Post) => {
+  requestRemoveBookmark(post, "post");
 };
 
 // Toggle Post Like (Optimistic instant like increment/decrement)
-const togglePostLike = async (post: any) => {
+const togglePostLike = async (post: Post) => {
   await toggleSharedLike(post, "post", { userId: currentUserId.value });
 };
 </script>

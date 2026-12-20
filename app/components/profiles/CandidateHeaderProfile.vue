@@ -1,16 +1,18 @@
 <template>
   <section
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] relative z-20"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-soft overflow-hidden relative z-20"
   >
     <!-- Decorative top color bar -->
-    <div class="bg-primary h-2 w-full rounded-t-xl"></div>
+    <div
+      class="h-2 w-full bg-gradient-to-r from-primary via-secondary to-emerald-500"
+    ></div>
 
     <div class="p-lg md:p-xl flex flex-col items-center text-center">
       <!-- Profile Picture -->
       <div class="relative mb-4">
         <img
           :alt="profile.nombre"
-          class="w-32 h-32 rounded-full object-cover shadow-sm border-4 border-surface-container-lowest"
+          class="w-32 h-32 rounded-full object-cover shadow-lift ring-4 ring-primary/15 border-4 border-surface-container-lowest"
           :src="profile.fotoPerfil || defaultAvatar"
         />
       </div>
@@ -51,7 +53,7 @@
         <NuxtLink
           v-if="isOwner"
           to="/settings"
-          class="flex-1 min-w-[140px] bg-primary hover:bg-primary/90 text-on-primary h-12 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm"
+          class="flex-1 min-w-[140px] bg-primary hover:bg-primary/90 text-on-primary h-12 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-glow"
         >
           <span class="material-symbols-outlined text-sm">edit</span>
           Editar Perfil
@@ -71,7 +73,7 @@
         <a
           v-else
           :href="`mailto:${profile.email}`"
-          class="flex-1 bg-primary hover:bg-primary/90 text-on-primary h-12 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm"
+          class="flex-1 bg-primary hover:bg-primary/90 text-on-primary h-12 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-soft"
         >
           <span class="material-symbols-outlined text-sm">mail</span>
           Contactar

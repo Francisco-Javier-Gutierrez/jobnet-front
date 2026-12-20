@@ -3,11 +3,17 @@ import { useAppFeedback } from "~/composables/useAppFeedback";
 import { useAuth } from "#imports";
 import { useShare } from "#imports";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
-import type { Post, Job } from "~/types";
+import type { Post, Job, PostComment } from "~/types";
+import {
+  getItemLikesCount,
+  type ContentItem,
+} from "~/composables/useContentInteractions";
 
 export function useJobFeeds() {
-  const { showError, showSuccess, showInfo } = useAppFeedback();
+  const { showError, showInfo } = useAppFeedback();
   const { data: session, status } = useAuth();
   const { sharePost, shareJob } = useShare();
 
@@ -32,7 +38,7 @@ export function useJobFeeds() {
   const pdfInput = ref<HTMLInputElement | null>(null);
 
   // Unified reactive feed items
-  const feedItems = ref<(Post | Job)[]>([]);
+  const feedItems = ref<ContentItem[]>([]);
   const postsList = ref<Post[]>([]);
 
   const currentUserId = computed(() => {
@@ -41,18 +47,18 @@ export function useJobFeeds() {
     );
   });
 
-  const isLiked = (item: any) => {
+  const isLiked = (item: ContentItem) => {
     if (!item.likesList) return false;
     return item.likesList.includes(currentUserId.value);
   };
 
-  const isBookmarked = (item: any) => {
+  const isBookmarked = (item: ContentItem) => {
     if (!item.bookmarksList) return false;
     return item.bookmarksList.includes(currentUserId.value);
   };
 
-  const likesCount = (item: any) => {
-    return item.likesList ? item.likesList.length : item.likes || 0;
+  const likesCount = (item: ContentItem) => {
+    return item.likesList ? item.likesList.length : getItemLikesCount(item);
   };
 
   // Select image
@@ -63,6 +69,7 @@ export function useJobFeeds() {
     const target = e.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
       const file = target.files[0];
+      if (!file) return;
       selectedImageFile.value = file;
       previewImage.value = URL.createObjectURL(file); // Instant browser local URL!
 
@@ -81,6 +88,7 @@ export function useJobFeeds() {
     const target = e.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
       const file = target.files[0];
+      if (!file) return;
       if (file.type !== "application/pdf") {
         showInfo("Notificación", "Por favor selecciona un archivo PDF.");
         return;
@@ -112,7 +120,7 @@ export function useJobFeeds() {
       const config = useRuntimeConfig();
       const baseUrl = config.public.apiUrl || "";
       const targetUrl = baseUrl ? `${baseUrl}/posts` : "/api/posts";
-      const data = await $fetch<any[]>(targetUrl);
+      const data = await $fetch<Post[]>(targetUrl);
       postsList.value = data;
     } catch (error) {
       console.error("Error loading posts:", error);
@@ -137,7 +145,7 @@ export function useJobFeeds() {
     }));
     if (selectedPost.value) {
       const updatedPost = feedItems.value.find(
-        (p: any) => p.uniqueId === selectedPost.value.uniqueId,
+        (p) => p.uniqueId === selectedPost.value?.uniqueId,
       );
       if (updatedPost) {
         selectedPost.value = updatedPost;
@@ -194,7 +202,7 @@ export function useJobFeeds() {
 
     const author = session.value?.user?.name || "Usuario JobNet";
     let role = "Candidato";
-    const userRole = (session.value?.user as any)?.tipoUsuario;
+    const userRole = session.value?.user?.tipoUsuario;
     if (userRole === "ORGANIZACION") {
       role = "Organización";
     } else if (userRole === "ADMIN") {
@@ -214,18 +222,25 @@ export function useJobFeeds() {
     };
 
     try {
-      const createdPost = await $fetch<any>("/api/posts", {
+      const createdPost = await $fetch<Post>("/api/posts", {
         method: "POST",
+        headers: getAuthHeaders(),
         body: newPostPayload,
       });
       postsList.value.unshift(createdPost);
       buildFeed();
-    } catch (e) {
-      console.error("Error publishing post:", e);
-      showError("Error", "Error al publicar la publicación en el servidor.");
-    } finally {
       newPostContent.value = "";
       clearAttachment();
+    } catch (e) {
+      console.error("Error publishing post:", e);
+      showError(
+        "Publicación rechazada",
+        extractApiErrorMessage(
+          e,
+          "Error al publicar la publicación en el servidor.",
+        ),
+      );
+    } finally {
       isPublishing.value = false;
     }
   };
@@ -233,7 +248,7 @@ export function useJobFeeds() {
   const { toggleLike: toggleSharedLike, toggleBookmark: toggleSharedBookmark } =
     useContentInteractions();
 
-  const toggleLike = async (item: any) => {
+  const toggleLike = async (item: ContentItem) => {
     if (status.value !== "authenticated") {
       showAuthModal.value = true;
       return;
@@ -241,7 +256,7 @@ export function useJobFeeds() {
     await toggleSharedLike(item, undefined, { userId: currentUserId.value });
   };
 
-  const toggleBookmark = async (item: any) => {
+  const toggleBookmark = async (item: ContentItem) => {
     if (status.value !== "authenticated") {
       showAuthModal.value = true;
       return;
@@ -252,7 +267,7 @@ export function useJobFeeds() {
   };
 
   // Bottom Sheet state
-  const selectedPost = ref<any>(null);
+  const selectedPost = ref<ContentItem | null>(null);
   const newCommentText = ref("");
   const replyingToId = ref<string | null>(null);
   const replyText = ref("");
@@ -284,9 +299,9 @@ export function useJobFeeds() {
   };
 
   const onTouchStart = (event: TouchEvent) =>
-    onDragStart(event.touches[0].clientY);
+    onDragStart(event.touches[0]?.clientY ?? 0);
   const onTouchMove = (event: TouchEvent) =>
-    onDragMove(event.touches[0].clientY);
+    onDragMove(event.touches[0]?.clientY ?? 0);
   const onTouchEnd = () => onDragEnd();
 
   const onMouseDown = (event: MouseEvent) => {
@@ -303,7 +318,8 @@ export function useJobFeeds() {
     document.removeEventListener("mouseup", onMouseUp);
   };
 
-  const commentsCount = (postItem: any) => postItem?.comments?.length || 0;
+  const commentsCount = (postItem: ContentItem | null | undefined) =>
+    postItem?.comments?.length || 0;
 
   const closeBottomSheet = () => {
     selectedPost.value = null;
@@ -311,49 +327,25 @@ export function useJobFeeds() {
     replyingToId.value = null;
     replyText.value = "";
     sheetOffset.value = 0;
-    if (process.client) {
-      document.body.style.overflow = "";
-    }
   };
-
-  watch(selectedPost, (newVal) => {
-    if (process.client) {
-      if (newVal) {
-        document.body.style.overflow = "hidden";
-      } else {
-        document.body.style.overflow = "";
-      }
-    }
-  });
-
-  onBeforeUnmount(() => {
-    if (process.client) {
-      document.body.style.overflow = "";
-    }
-  });
 
   const navigateToPost = (postId: string) => {
     selectedPost.value =
-      feedItems.value.find((p: any) => p.uniqueId === postId) || null;
+      feedItems.value.find((p) => p.uniqueId === postId) || null;
   };
 
-  const handleSharePost = async (post: any) => {
+  const handleSharePost = async (post: Post) => {
     await sharePost(post);
   };
 
-  const handleShareJob = async (job: any) => {
+  const handleShareJob = async (job: Job) => {
     await shareJob(job);
   };
 
-  interface CommentItem {
+  interface CommentNode extends PostComment {
     id: string;
-    parentId?: string | null;
-    user: string;
-    text: string;
-    timeAgo?: string;
+    children: CommentNode[];
   }
-
-  type CommentNode = CommentItem & { children: CommentNode[] };
 
   const commentTree = computed<CommentNode[]>(() => {
     if (!selectedPost.value?.comments) return [];
@@ -361,9 +353,10 @@ export function useJobFeeds() {
     const nodes = new Map<string, CommentNode>();
     const roots: CommentNode[] = [];
 
-    selectedPost.value.comments.forEach((c: any) => {
+    selectedPost.value.comments.forEach((c) => {
       nodes.set(String(c.id), {
         ...c,
+        id: String(c.id),
         parentId: c.parentId || null,
         children: [],
       });
@@ -414,8 +407,9 @@ export function useJobFeeds() {
         ? `/api/jobs/${selectedPost.value.id || selectedPost.value.uniqueId}/comment`
         : `/api/posts/${selectedPost.value.uniqueId || selectedPost.value.id}/comment`;
 
-      const created = await $fetch<any>(endpoint, {
+      const created = await $fetch<PostComment>(endpoint, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           author: username,
           content: newCommentText.value.trim(),
@@ -423,7 +417,10 @@ export function useJobFeeds() {
         },
       });
 
-      const updatedComments = [...(selectedPost.value.comments || []), created];
+      const updatedComments: PostComment[] = [
+        ...(selectedPost.value.comments || []),
+        created,
+      ];
       selectedPost.value = {
         ...selectedPost.value,
         comments: updatedComments,
@@ -432,7 +429,7 @@ export function useJobFeeds() {
 
       const selectedId = selectedPost.value.uniqueId || selectedPost.value.id;
       const postInList = postsList.value.find(
-        (p: any) => (p.uniqueId || p.id) === selectedId,
+        (p) => (p.uniqueId || p.id) === selectedId,
       );
       if (postInList) {
         postInList.comments = updatedComments;
@@ -440,7 +437,10 @@ export function useJobFeeds() {
       buildFeed();
     } catch (e) {
       console.error("Error submitting comment:", e);
-      showError("Error", "Error al guardar el comentario.");
+      showError(
+        "Comentario rechazado",
+        extractApiErrorMessage(e, "Error al guardar el comentario."),
+      );
     } finally {
       isSubmittingComment.value = false;
     }
@@ -482,8 +482,9 @@ export function useJobFeeds() {
         ? `/api/jobs/${selectedPost.value.id || selectedPost.value.uniqueId}/comment`
         : `/api/posts/${selectedPost.value.uniqueId || selectedPost.value.id}/comment`;
 
-      const created = await $fetch<any>(endpoint, {
+      const created = await $fetch<PostComment>(endpoint, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           author: username,
           content: replyText.value.trim(),
@@ -491,7 +492,10 @@ export function useJobFeeds() {
         },
       });
 
-      const updatedComments = [...(selectedPost.value.comments || []), created];
+      const updatedComments: PostComment[] = [
+        ...(selectedPost.value.comments || []),
+        created,
+      ];
       selectedPost.value = {
         ...selectedPost.value,
         comments: updatedComments,
@@ -501,7 +505,7 @@ export function useJobFeeds() {
 
       const selectedId = selectedPost.value.uniqueId || selectedPost.value.id;
       const postInList = postsList.value.find(
-        (p: any) => (p.uniqueId || p.id) === selectedId,
+        (p) => (p.uniqueId || p.id) === selectedId,
       );
       if (postInList) {
         postInList.comments = updatedComments;
@@ -509,16 +513,19 @@ export function useJobFeeds() {
       buildFeed();
     } catch (e) {
       console.error("Error submitting reply:", e);
-      showError("Error", "Error al guardar la respuesta.");
+      showError(
+        "Respuesta rechazada",
+        extractApiErrorMessage(e, "Error al guardar la respuesta."),
+      );
     } finally {
       isSubmittingReply.value = false;
     }
   };
 
-  const canDeleteComment = (node: any) => {
+  const canDeleteComment = (node: CommentNode | PostComment) => {
     if (status.value !== "authenticated") return false;
     if (node.user === session.value?.user?.name) return true;
-    const role = (session.value?.user as any)?.tipoUsuario?.toUpperCase();
+    const role = session.value?.user?.tipoUsuario?.toUpperCase();
     return role === "ADMIN" || role === "MODERATOR" || role === "MODERADOR";
   };
 
@@ -535,16 +542,23 @@ export function useJobFeeds() {
           ? `/api/jobs/${selectedPost.value.id || selectedPost.value.uniqueId}/comment/${encodeURIComponent(id)}`
           : `/api/posts/${selectedPost.value.uniqueId || selectedPost.value.id}/comment/${encodeURIComponent(id)}`;
 
-        const res = await $fetch<any>(endpoint, { method: "DELETE" });
-
-        const targetIndex = selectedPost.value.comments.findIndex(
-          (c: any) => String(c.id) === String(id),
+        const res = await $fetch<{ action?: string; isDeleted?: boolean }>(
+          endpoint,
+          {
+            method: "DELETE",
+            headers: getAuthHeaders(),
+          },
         );
 
-        let nextComments = [...selectedPost.value.comments];
+        const targetIndex = selectedPost.value.comments.findIndex(
+          (c) => String(c.id) === String(id),
+        );
+
+        let nextComments: PostComment[] = [...selectedPost.value.comments];
 
         if (targetIndex !== -1) {
           const target = nextComments[targetIndex];
+          if (!target) return;
           const isLevel2 = !!target.parentId;
 
           if (res?.action === "SOFT_DELETED_PARENT" || res?.isDeleted) {
@@ -558,11 +572,16 @@ export function useJobFeeds() {
             nextComments.splice(targetIndex, 1);
             const parentId = target.parentId;
             const parentIndex = nextComments.findIndex(
-              (c: any) => String(c.id) === String(parentId),
+              (c) => String(c.id) === String(parentId),
             );
-            if (parentIndex !== -1 && nextComments[parentIndex].isDeleted) {
+            const parentComment = nextComments[parentIndex];
+            if (
+              parentIndex !== -1 &&
+              parentComment &&
+              parentComment.isDeleted
+            ) {
               const parentHasOtherChildren = nextComments.some(
-                (c: any) =>
+                (c) =>
                   String(c.parentId) === String(parentId) && c.id !== target.id,
               );
               if (!parentHasOtherChildren) {
@@ -571,7 +590,7 @@ export function useJobFeeds() {
             }
           } else {
             const hasChildren = nextComments.some(
-              (c: any) => String(c.parentId) === String(id),
+              (c) => String(c.parentId) === String(id),
             );
             if (hasChildren) {
               nextComments[targetIndex] = {
@@ -586,7 +605,7 @@ export function useJobFeeds() {
           }
         } else {
           nextComments = nextComments.filter(
-            (c: any) => String(c.id) !== String(id),
+            (c) => String(c.id) !== String(id),
           );
         }
 
@@ -597,7 +616,7 @@ export function useJobFeeds() {
 
         const selectedId = selectedPost.value.uniqueId || selectedPost.value.id;
         const postInList = postsList.value.find(
-          (p: any) => (p.uniqueId || p.id) === selectedId,
+          (p) => (p.uniqueId || p.id) === selectedId,
         );
         if (postInList) {
           postInList.comments = nextComments;

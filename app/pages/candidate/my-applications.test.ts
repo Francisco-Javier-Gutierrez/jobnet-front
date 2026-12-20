@@ -70,7 +70,7 @@ describe("Historial de Solicitudes de Candidatos", () => {
         (a) => a.status === "PENDIENTE" || a.status === "EN_CONTACTO",
       );
       expect(activeApps).toHaveLength(1);
-      expect(activeApps[0].jobId).toBe("vac-1");
+      expect(activeApps[0]!.jobId).toBe("vac-1");
     });
 
     it("debe filtrar correctamente solicitudes descartadas", () => {
@@ -88,7 +88,7 @@ describe("Historial de Solicitudes de Candidatos", () => {
           a.companyName.toLowerCase().includes(query.toLowerCase()),
       );
       expect(results).toHaveLength(1);
-      expect(results[0].jobId).toBe("vac-2");
+      expect(results[0]!.jobId).toBe("vac-2");
     });
   });
 

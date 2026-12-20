@@ -183,7 +183,7 @@
               </span>
               <span
                 v-else
-                class="flex items-center gap-1 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 px-2.5 py-0.5 rounded-full font-bold"
+                class="flex items-center gap-1 bg-indigo-500/10 text-indigo-700 dark:text-primary border border-indigo-500/20 px-2.5 py-0.5 rounded-full font-bold"
               >
                 👥 1 plaza
               </span>
@@ -273,6 +273,35 @@
 </template>
 
 <script setup lang="ts">
+import type { Job } from "~/types";
+
+interface RawVacancy extends Job {
+  fechaCierre?: string;
+  diasParaVencer?: number;
+  alertaCaducidadEnviada?: boolean;
+  alertaAltaDemandaEnviada?: boolean;
+  postulantesCount?: number;
+}
+
+interface VacancyListItem {
+  id: string;
+  title: string;
+  type: string;
+  estado: string;
+  location: string;
+  salario?: number;
+  salarioMinimo?: number;
+  salarioMaximo?: number;
+  vacantesDisponibles: number;
+  maxPostulantes: number | null;
+  createdAt: string;
+  postulantesCount: number;
+  fechaCierre?: string;
+  diasParaVencer?: number;
+  alertaCaducidadEnviada?: boolean;
+  alertaAltaDemandaEnviada?: boolean;
+}
+
 useSeoMeta({
   title: "Mis Vacantes Publicadas - JobNet",
   description:
@@ -283,10 +312,10 @@ const config = useRuntimeConfig();
 const { data: session, status } = useAuth();
 const router = useRouter();
 
-const companyId = computed(() => (session.value?.user as any)?.id || "");
+const companyId = computed(() => session.value?.user?.id || "");
 
 const loading = ref(true);
-const vacancies = ref<any[]>([]);
+const vacancies = ref<VacancyListItem[]>([]);
 
 // Appeal State Variables
 const isAppealModalOpen = ref(false);
@@ -307,17 +336,17 @@ const fetchVacancies = async () => {
   loading.value = true;
 
   try {
-    let allJobs = await $fetch<any[]>(
+    const allJobs = await $fetch<RawVacancy[]>(
       `${config.public.apiUrl}/jobs?companyId=${encodeURIComponent(targetCompanyId)}`,
-    ).catch(() => []);
-    let filtered = Array.isArray(allJobs) ? allJobs : [];
+    ).catch(() => [] as RawVacancy[]);
+    const filtered: RawVacancy[] = Array.isArray(allJobs) ? allJobs : [];
 
     // Fetch counts
     const jobsWithCounts = await Promise.all(
       filtered.map(async (j) => {
         let count = 0;
         try {
-          const apps = await $fetch<any[]>(
+          const apps = await $fetch<unknown[]>(
             `${config.public.apiUrl}/jobs/${j.id}/applicants`,
           ).catch(() => []);
           count = apps.length;
@@ -327,7 +356,7 @@ const fetchVacancies = async () => {
     );
 
     vacancies.value = jobsWithCounts.map((j) => ({
-      id: j.id,
+      id: j.id || "",
       title: j.title || "Vacante sin título",
       type: j.modalidad || "Presencial",
       estado: j.estado || "Activa",
@@ -365,14 +394,11 @@ onMounted(() => {
 });
 
 const getAuthHeaders = () => {
-  const token =
-    (session.value as any)?.idToken ||
-    (session.value as any)?.accessToken ||
-    "";
+  const token = session.value?.idToken || session.value?.accessToken || "";
   const userId = companyId.value;
   const headers: Record<string, string> = {
     "x-user-id": userId,
-    "x-user-role": (session.value?.user as any)?.role || "ORGANIZACION",
+    "x-user-role": session.value?.user?.role || "ORGANIZACION",
   };
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;

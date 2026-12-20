@@ -1,16 +1,31 @@
 import { useRuntimeConfig, navigateTo } from "#imports";
 import { useAuth } from "#imports";
 import { useAppFeedback } from "#imports";
+import { extractApiErrorMessage, getApiErrorStatus } from "~/utils/apiError";
 
-export function useJobApplication(jobId: string, jobRef: any) {
+export interface JobApplicationRef {
+  value?: Record<string, unknown> | null;
+}
+
+function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
   const config = useRuntimeConfig();
   const { data: session, status } = useAuth();
-  const { showInfo, showError, showWarning } = useAppFeedback();
+  const { showError, showWarning } = useAppFeedback();
 
   const profileCvUrl = ref("");
   const profileCvName = ref("");
   const showMissingCvModal = ref(false);
-  const candidateProfile = ref<any>(null);
+  const candidateProfile = ref<Record<string, unknown> | null>(null);
   const coverLetterInput = ref("");
   const selectedProfileLinks = ref<string[]>([]);
   const selectedProfileDocs = ref<string[]>([]);
@@ -18,23 +33,36 @@ export function useJobApplication(jobId: string, jobRef: any) {
 
   const isApplying = ref(false);
   const hasApplied = ref(false);
+  const applicationStatus = ref<string | null>(null);
 
   const candidateProfileLinks = computed(() => {
     if (!candidateProfile.value) return [];
     const links: { label: string; url: string }[] = [];
     const p = candidateProfile.value;
-    if (p.linkedin) links.push({ label: "LinkedIn", url: p.linkedin });
-    if (p.github) links.push({ label: "GitHub", url: p.github });
-    if (p.portfolioUrl || p.sitioWeb || p.website) {
+    const linkedin = asString(p.linkedin);
+    const github = asString(p.github);
+    const portfolio =
+      asString(p.portfolioUrl) || asString(p.sitioWeb) || asString(p.website);
+    if (linkedin) links.push({ label: "LinkedIn", url: linkedin });
+    if (github) links.push({ label: "GitHub", url: github });
+    if (portfolio) {
       links.push({
         label: "Portafolio / Web",
-        url: p.portfolioUrl || p.sitioWeb || p.website,
+        url: portfolio,
       });
     }
     if (Array.isArray(p.links)) {
-      p.links.forEach((l: any) => {
-        if (typeof l === "string") links.push({ label: "Enlace", url: l });
-        else if (l.url) links.push({ label: l.nombre || "Enlace", url: l.url });
+      p.links.forEach((l: unknown) => {
+        if (typeof l === "string") {
+          links.push({ label: "Enlace", url: l });
+          return;
+        }
+        const rec = asRecord(l);
+        if (!rec) return;
+        const url = asString(rec.url);
+        if (url) {
+          links.push({ label: asString(rec.nombre) || "Enlace", url });
+        }
       });
     }
     return links;
@@ -45,18 +73,29 @@ export function useJobApplication(jobId: string, jobRef: any) {
     const docs: { name: string; url: string }[] = [];
     const p = candidateProfile.value;
     if (Array.isArray(p.documentosAdicionales)) {
-      p.documentosAdicionales.forEach((d: any) => {
-        if (d.url)
-          docs.push({ name: d.nombre || d.name || "Documento", url: d.url });
+      p.documentosAdicionales.forEach((entry: unknown) => {
+        const d = asRecord(entry);
+        if (!d) return;
+        const url = asString(d.url);
+        if (url) {
+          docs.push({
+            name: asString(d.nombre) || asString(d.name) || "Documento",
+            url,
+          });
+        }
       });
     }
     if (Array.isArray(p.certificados)) {
-      p.certificados.forEach((c: any) => {
-        if (c.url || c.pdfUrl)
+      p.certificados.forEach((entry: unknown) => {
+        const c = asRecord(entry);
+        if (!c) return;
+        const url = asString(c.url) || asString(c.pdfUrl);
+        if (url) {
           docs.push({
-            name: c.titulo || c.name || "Certificado",
-            url: c.url || c.pdfUrl,
+            name: asString(c.titulo) || asString(c.name) || "Certificado",
+            url,
           });
+        }
       });
     }
     return docs;
@@ -66,28 +105,28 @@ export function useJobApplication(jobId: string, jobRef: any) {
     if (status.value !== "authenticated" || !session.value?.user?.id) return;
     try {
       const headers: Record<string, string> = {};
-      if ((session.value as any)?.idToken) {
-        headers.Authorization = `Bearer ${(session.value as any).idToken}`;
-      } else if ((session.value as any)?.accessToken) {
-        headers.Authorization = `Bearer ${(session.value as any).accessToken}`;
+      if (session.value?.idToken) {
+        headers.Authorization = `Bearer ${session.value.idToken}`;
+      } else if (session.value?.accessToken) {
+        headers.Authorization = `Bearer ${session.value.accessToken}`;
       }
-      const profile = await $fetch<any>(
+      const profile = await $fetch<Record<string, unknown>>(
         `${config.public.apiUrl}/profile/${session.value.user.id}`,
         { headers },
       );
       candidateProfile.value = profile;
+      const professionalDocs = asRecord(profile?.documentosProfesionales);
       const foundCv =
-        profile?.cvUrl ||
-        profile?.documentosProfesionales?.cvUrl ||
-        profile?.cvPath ||
-        profile?.curriculumUrl ||
-        "";
+        asString(profile?.cvUrl) ||
+        asString(professionalDocs?.cvUrl) ||
+        asString(profile?.cvPath) ||
+        asString(profile?.curriculumUrl);
 
       if (profile && foundCv) {
         profileCvUrl.value = foundCv;
         profileCvName.value =
-          profile.cvFileName ||
-          profile.documentosProfesionales?.cvFileName ||
+          asString(profile.cvFileName) ||
+          asString(professionalDocs?.cvFileName) ||
           "Mi_Curriculum_Vitae.pdf";
       } else {
         profileCvUrl.value = "";
@@ -110,13 +149,12 @@ export function useJobApplication(jobId: string, jobRef: any) {
       return;
     }
 
-    const screeningQuestions: string[] =
-      jobRef.value?.preguntasFiltro || jobRef.value?.screeningQuestions || [];
-    if (Array.isArray(screeningQuestions) && screeningQuestions.length > 0) {
-      const missing = screeningQuestions.some(
-        (q: string) =>
-          !filterAnswers.value[q] || !filterAnswers.value[q].trim(),
-      );
+    const screeningQuestions = getScreeningQuestions();
+    if (screeningQuestions.length > 0) {
+      const missing = screeningQuestions.some((q: string) => {
+        const answer = filterAnswers.value[q];
+        return !answer || !answer.trim();
+      });
       if (missing) {
         showWarning(
           "Preguntas Obligatorias",
@@ -130,19 +168,24 @@ export function useJobApplication(jobId: string, jobRef: any) {
     submitEasyApplication();
   };
 
+  const getScreeningQuestions = (): string[] => {
+    const raw =
+      jobRef.value?.preguntasFiltro || jobRef.value?.screeningQuestions || [];
+    return Array.isArray(raw) ? raw.map((question) => String(question)) : [];
+  };
+
   const submitEasyApplication = async () => {
     if (!profileCvUrl.value) {
       showMissingCvModal.value = true;
       return;
     }
 
-    const screeningQuestions: string[] =
-      jobRef.value?.preguntasFiltro || jobRef.value?.screeningQuestions || [];
-    if (Array.isArray(screeningQuestions) && screeningQuestions.length > 0) {
-      const missing = screeningQuestions.some(
-        (q: string) =>
-          !filterAnswers.value[q] || !filterAnswers.value[q].trim(),
-      );
+    const screeningQuestions = getScreeningQuestions();
+    if (screeningQuestions.length > 0) {
+      const missing = screeningQuestions.some((q: string) => {
+        const answer = filterAnswers.value[q];
+        return !answer || !answer.trim();
+      });
       if (missing) {
         showWarning(
           "Preguntas Obligatorias",
@@ -157,10 +200,10 @@ export function useJobApplication(jobId: string, jobRef: any) {
 
     try {
       const headers: Record<string, string> = {};
-      if ((session.value as any)?.idToken) {
-        headers.Authorization = `Bearer ${(session.value as any).idToken}`;
-      } else if ((session.value as any)?.accessToken) {
-        headers.Authorization = `Bearer ${(session.value as any).accessToken}`;
+      if (session.value?.idToken) {
+        headers.Authorization = `Bearer ${session.value.idToken}`;
+      } else if (session.value?.accessToken) {
+        headers.Authorization = `Bearer ${session.value.accessToken}`;
       }
 
       const candidateId = session.value?.user?.id;
@@ -168,7 +211,7 @@ export function useJobApplication(jobId: string, jobRef: any) {
 
       let finalMessage = coverLetterInput.value.trim()
         ? coverLetterInput.value.trim()
-        : `Hola, mi nombre es ${candidateName}. Me complace presentar mi candidatura a la vacante de ${jobRef.value?.title || "Empleo"} en ${jobRef.value?.company || "su organización"}. Adjunto mi Currículum Vitae cargado en mi perfil.`;
+        : `Hola, mi nombre es ${candidateName}. Me complace presentar mi candidatura a la vacante de ${asString(jobRef.value?.title) || "Empleo"} en ${asString(jobRef.value?.company) || "su organización"}. Adjunto mi Currículum Vitae cargado en mi perfil.`;
 
       const respuestasFiltro = screeningQuestions.map((q: string) => ({
         pregunta: q,
@@ -210,28 +253,117 @@ export function useJobApplication(jobId: string, jobRef: any) {
       });
 
       hasApplied.value = true;
+      applicationStatus.value = "PENDIENTE";
+      if (jobRef?.value) {
+        jobRef.value.userContext = {
+          ...(asRecord(jobRef.value.userContext) || {}),
+          isApplied: true,
+          applicationStatus: "PENDIENTE",
+        };
+      }
       if (process.client) {
         localStorage.setItem(`job-applied-${jobId}`, "true");
       }
 
       navigateTo(`/messages?jobId=${jobId}&candidateId=${candidateId}`);
-    } catch (e: any) {
+    } catch (e) {
       console.error("Error submitting application:", e);
-      showInfo(
-        "Notificación",
-        "Hubo un inconveniente al registrar la postulación. Intenta nuevamente.",
-      );
+      const statusCode = getApiErrorStatus(e) ?? 0;
+      const backendMessage = extractApiErrorMessage(e, "");
+
+      const isDuplicate =
+        statusCode === 409 ||
+        String(backendMessage).toLowerCase().includes("ya postulaste") ||
+        String(backendMessage).toLowerCase().includes("duplicad");
+
+      if (isDuplicate) {
+        hasApplied.value = true;
+        applicationStatus.value = applicationStatus.value || "PENDIENTE";
+        if (jobRef?.value) {
+          jobRef.value.userContext = {
+            ...(asRecord(jobRef.value.userContext) || {}),
+            isApplied: true,
+          };
+        }
+        if (process.client) {
+          localStorage.setItem(`job-applied-${jobId}`, "true");
+        }
+        showError(
+          "Postulación duplicada",
+          backendMessage || "Ya te has postulado anteriormente a esta vacante.",
+        );
+      } else {
+        showError(
+          "Error al postularse",
+          backendMessage ||
+            "Hubo un inconveniente al registrar la postulación. Intenta nuevamente.",
+        );
+      }
     } finally {
       isApplying.value = false;
     }
   };
 
-  const checkAppliedStatus = () => {
-    if (process.client) {
+  const checkAppliedStatus = async () => {
+    const currentContext = asRecord(jobRef?.value?.userContext);
+    if (currentContext?.isApplied) {
+      hasApplied.value = true;
+      applicationStatus.value =
+        asString(currentContext.applicationStatus) || "PENDIENTE";
+    } else if (process.client) {
       hasApplied.value =
         localStorage.getItem(`job-applied-${jobId}`) === "true";
     }
+
+    const candidateId = session.value?.user?.id;
+    if (status.value !== "authenticated" || !candidateId) return;
+
+    try {
+      const headers: Record<string, string> = {};
+      if (session.value?.idToken) {
+        headers.Authorization = `Bearer ${session.value.idToken}`;
+      } else if (session.value?.accessToken) {
+        headers.Authorization = `Bearer ${session.value.accessToken}`;
+      }
+
+      const jobDetail = await $fetch<Record<string, unknown>>(
+        `${config.public.apiUrl}/jobs/${encodeURIComponent(jobId)}?candidateId=${encodeURIComponent(candidateId)}`,
+        { headers },
+      );
+
+      const userContext = asRecord(jobDetail?.userContext);
+      if (userContext) {
+        if (jobRef?.value) {
+          jobRef.value.userContext = userContext;
+        }
+        if (userContext.isApplied) {
+          hasApplied.value = true;
+          applicationStatus.value =
+            asString(userContext.applicationStatus) || "PENDIENTE";
+          if (process.client) {
+            localStorage.setItem(`job-applied-${jobId}`, "true");
+          }
+        } else {
+          hasApplied.value = false;
+          applicationStatus.value = null;
+          if (process.client) {
+            localStorage.removeItem(`job-applied-${jobId}`);
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Error checking applied status:", e);
+    }
   };
+
+  watch(
+    () => session.value?.user?.id,
+    (newId, oldId) => {
+      if (newId && newId !== oldId) {
+        checkAppliedStatus();
+      }
+    },
+  );
 
   return {
     profileCvUrl,
@@ -246,6 +378,7 @@ export function useJobApplication(jobId: string, jobRef: any) {
     filterAnswers,
     isApplying,
     hasApplied,
+    applicationStatus,
     fetchCandidateProfile,
     handleEasyApplyClick,
     submitEasyApplication,

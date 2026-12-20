@@ -37,32 +37,38 @@
     <!-- Skeleton Loading Detail Page -->
     <div
       v-if="loading"
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 rounded-3xl border border-outline-variant/60 p-8 space-y-6 animate-pulse shadow-sm"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 rounded-3xl border border-outline-variant/60 p-8 space-y-6 shadow-soft"
       role="status"
     >
+      <p
+        class="flex items-center justify-center gap-2 text-xs font-semibold text-on-surface-variant dark:text-slate-400"
+      >
+        <span class="meridian-spinner !h-4 !w-4" aria-hidden="true"></span>
+        Cargando vacante…
+      </p>
       <div class="flex items-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-outline/10 animate-pulse"></div>
+        <div class="w-16 h-16 rounded-2xl skeleton-shimmer"></div>
         <div class="space-y-2 flex-grow">
-          <div class="h-6 w-1/2 bg-outline/20 rounded animate-pulse"></div>
-          <div class="h-4 w-1/4 bg-outline/10 rounded animate-pulse"></div>
+          <div class="h-6 w-1/2 skeleton-shimmer rounded"></div>
+          <div class="h-4 w-1/4 skeleton-shimmer rounded"></div>
         </div>
       </div>
-      <div class="h-4 w-full bg-outline/10 rounded animate-pulse"></div>
-      <div class="h-4 w-5/6 bg-outline/10 rounded animate-pulse"></div>
-      <div class="h-48 bg-outline/10 rounded-2xl animate-pulse"></div>
+      <div class="h-4 w-full skeleton-shimmer rounded"></div>
+      <div class="h-4 w-5/6 skeleton-shimmer rounded"></div>
+      <div class="h-48 skeleton-shimmer rounded-2xl"></div>
     </div>
 
     <!-- Vacancy Not Found State -->
     <div
       v-else-if="!job"
-      class="flex flex-col items-center justify-center py-20 text-center bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl shadow-sm px-6"
+      class="flex flex-col items-center justify-center py-20 text-center bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl shadow-soft px-6"
     >
       <div
         class="w-16 h-16 rounded-full bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mb-4"
       >
         <span class="material-symbols-outlined text-[32px]">work_off</span>
       </div>
-      <h2 class="text-lg font-bold text-on-background mb-2">
+      <h2 class="font-display text-lg font-bold text-on-background mb-2">
         Vacante no encontrada
       </h2>
       <p
@@ -82,7 +88,7 @@
     <!-- Vacancy Suspended State -->
     <div
       v-else-if="job.suspendida || job.estatus === 'Oculta'"
-      class="flex flex-col items-center justify-center py-20 text-center bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl shadow-sm px-6"
+      class="flex flex-col items-center justify-center py-20 text-center bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl shadow-soft px-6"
     >
       <div
         class="w-16 h-16 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900 text-rose-600 flex items-center justify-center mb-4"
@@ -91,7 +97,7 @@
           >visibility_off</span
         >
       </div>
-      <h2 class="text-lg font-bold text-on-background mb-2">
+      <h2 class="font-display text-lg font-bold text-on-background mb-2">
         Vacante no disponible
       </h2>
       <p
@@ -111,7 +117,7 @@
     <!-- UNIFIED MASTER DETAIL CARD -->
     <div
       v-else
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden space-y-8"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl p-6 sm:p-8 shadow-lift relative overflow-hidden space-y-8"
     >
       <div
         class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-secondary to-emerald-500"
@@ -161,7 +167,7 @@
         :jobId="jobId"
         :hasApplied="hasApplied"
         :isApplying="isApplying"
-        :session="session"
+        :session="session || null"
         :profileCvUrl="profileCvUrl"
         :profileCvName="profileCvName"
         v-model:coverLetterInput="coverLetterInput"
@@ -212,17 +218,9 @@
           <span class="material-symbols-outlined text-[13px] text-primary"
             >apartment</span
           >
-          <span>{{
-            job.empresaNombre || (job as any).companyName || "Empresa"
-          }}</span>
-          <span
-            v-if="(job as any).modalidad || (job as any).modality"
-            class="text-outline-variant"
-            >·</span
-          >
-          <span v-if="(job as any).modalidad || (job as any).modality">{{
-            (job as any).modalidad || (job as any).modality
-          }}</span>
+          <span>{{ getCompanyName(job) }}</span>
+          <span v-if="getJobModality(job)" class="text-outline-variant">·</span>
+          <span v-if="getJobModality(job)">{{ getJobModality(job) }}</span>
         </p>
       </div>
 
@@ -235,7 +233,7 @@
           class="w-10 h-10 rounded-xl border border-outline-variant/60 dark:border-slate-800 flex items-center justify-center transition active:scale-95 cursor-pointer"
           :class="[
             isJobBookmarked
-              ? 'bg-primary/10 border-primary/30 text-primary dark:text-indigo-400'
+              ? 'bg-primary/10 border-primary/30 text-primary dark:text-primary'
               : 'bg-surface-container/60 dark:bg-slate-800 text-on-surface-variant dark:text-slate-400 hover:text-primary',
           ]"
           :aria-label="
@@ -248,7 +246,7 @@
           <span
             class="material-symbols-outlined text-[20px]"
             :class="{
-              'font-fill-1 text-primary dark:text-indigo-400': isJobBookmarked,
+              'font-fill-1 text-primary dark:text-primary': isJobBookmarked,
             }"
           >
             {{ isJobBookmarked ? "bookmark" : "bookmark_border" }}
@@ -371,14 +369,24 @@
 import { useJobDetails } from "~/composables/useJobDetails";
 import { useJobApplication } from "~/composables/useJobApplication";
 import { useJobComments } from "~/composables/useJobComments";
+import { getAuthHeaders } from "~/composables/useApiClient";
 import { useRoute } from "#imports";
+import type { Job } from "~/types";
 
 const route = useRoute();
 const jobId = route.params.id as string;
 const { shareJob } = useShare();
 
-const { job, loading, formatSalaryDisplay, showReportModal, loadJob } =
-  useJobDetails(jobId);
+const {
+  job: rawJob,
+  loading,
+  formatSalaryDisplay,
+  showReportModal,
+  loadJob,
+} = useJobDetails(jobId);
+const job = computed<Job | undefined>(
+  () => rawJob.value as unknown as Job | undefined,
+);
 
 const {
   profileCvUrl,
@@ -418,10 +426,19 @@ const {
 const { status } = useAuth();
 const { openProtectedModal } = useProtectedAction();
 
-const currentUserId = computed(() => (session.value?.user as any)?.id || "");
+const getCompanyName = (jobInfo: Job): string =>
+  jobInfo.empresaNombre ||
+  (typeof jobInfo.companyName === "string" ? jobInfo.companyName : "") ||
+  "Empresa";
+
+const getJobModality = (jobInfo: Job): string =>
+  jobInfo.modalidad ||
+  (typeof jobInfo.modality === "string" ? jobInfo.modality : "");
+
+const currentUserId = computed(() => session.value?.user?.id || "");
 const isJobBookmarked = computed(() => {
   if (!job.value || !currentUserId.value) return false;
-  const list = (job.value as any).bookmarksList || [];
+  const list = job.value.bookmarksList || [];
   return list.includes(currentUserId.value);
 });
 
@@ -431,7 +448,7 @@ const toggleJobBookmark = async () => {
     return;
   }
   if (!job.value || !currentUserId.value) return;
-  const j = job.value as any;
+  const j = job.value;
   if (!j.bookmarksList) j.bookmarksList = [];
   const idx = j.bookmarksList.indexOf(currentUserId.value);
   if (idx !== -1) {
@@ -442,6 +459,7 @@ const toggleJobBookmark = async () => {
   try {
     await $fetch(`/api/jobs/${jobId}/bookmark`, {
       method: "POST",
+      headers: getAuthHeaders(),
       body: { userUuid: currentUserId.value },
     });
   } catch (e) {
@@ -469,9 +487,7 @@ useHead({
 });
 
 onMounted(async () => {
-  checkAppliedStatus();
   loadComments();
-  await fetchCandidateProfile();
-  await loadJob();
+  await Promise.all([checkAppliedStatus(), fetchCandidateProfile(), loadJob()]);
 });
 </script>

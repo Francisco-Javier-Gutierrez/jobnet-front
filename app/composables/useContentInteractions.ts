@@ -1,20 +1,71 @@
-import { useAuth } from "#imports";
+import { useAuth, clearNuxtData } from "#imports";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import type { Job, Post } from "~/types";
 
 export type ContentKind = "post" | "job";
+
+/**
+ * Campos de interacción social que comparten publicaciones y vacantes.
+ * El backend los expone con distintos alias históricos; se modelan todos como
+ * opcionales para que las utilidades puedan normalizarlos sin `any`.
+ */
+export interface ContentInteractionFields {
+  id?: string;
+  uniqueId?: string;
+  title?: string;
+  isVacancy?: boolean;
+  tipo?: string;
+  type?: string;
+  liked?: boolean;
+  isLiked?: boolean;
+  likes?: number;
+  likesCount?: number;
+  likesList?: string[];
+  likedBy?: string[];
+  likes_list?: string[];
+  bookmarked?: boolean;
+  isBookmarked?: boolean;
+  bookmarks?: string[];
+  bookmarksList?: string[];
+  bookmarkedBy?: string[];
+  savedBy?: string[];
+  bookmarksCount?: number;
+  comments?: unknown[];
+  commentsCount?: number;
+}
+
+export type ContentItem = (Job | Post) & ContentInteractionFields;
+
+export interface InteractionResponse {
+  likesList?: string[];
+  liked?: boolean;
+  likesCount?: number;
+  bookmarksList?: string[];
+  bookmarked?: boolean;
+  bookmarksCount?: number;
+}
 
 export interface ToggleInteractionOptions {
   userId?: string;
   userIdentifiers?: string[];
-  extraTargets?: any[];
+  extraTargets?: ContentItem[];
   onUnauthenticated?: () => void;
-  onSuccess?: (res: any, item: any) => void;
-  onError?: (err: unknown, item: any) => void;
+  onSuccess?: (res: InteractionResponse, item: ContentItem) => void;
+  onError?: (err: unknown, item: ContentItem) => void;
+}
+
+interface AuthUserLike {
+  id?: string;
+  email?: string | null;
 }
 
 /**
  * Resolves the canonical item ID for posts (`uniqueId || id`) and jobs (`id || uniqueId`).
  */
-export function resolveItemId(item: any, kind: ContentKind): string {
+export function resolveItemId(
+  item: ContentItem | null | undefined,
+  kind: ContentKind,
+): string {
   if (!item) return "";
   if (kind === "job") return String(item.id || item.uniqueId || "");
   return String(item.uniqueId || item.id || "");
@@ -23,7 +74,7 @@ export function resolveItemId(item: any, kind: ContentKind): string {
 /**
  * Infers whether an arbitrary feed item is a job/vacancy or a community post.
  */
-export function inferContentKind(item: any): ContentKind {
+export function inferContentKind(item: ContentItem): ContentKind {
   if (item?.isVacancy || item?.tipo === "VACANTE" || item?.type === "VACANCY") {
     return "job";
   }
@@ -31,7 +82,7 @@ export function inferContentKind(item: any): ContentKind {
 }
 
 function collectUserIdentifiers(
-  authUser: any,
+  authUser: AuthUserLike | null | undefined,
   passedUserId?: string,
   extra?: string[],
 ): string[] {
@@ -48,11 +99,11 @@ function collectUserIdentifiers(
   return Array.from(ids);
 }
 
-function matchesAnyUser(list: unknown[], identifiers: string[]): boolean {
+function matchesAnyUser(list: unknown, identifiers: string[]): boolean {
   if (!Array.isArray(list) || list.length === 0 || identifiers.length === 0) {
     return false;
   }
-  return list.some((entry) =>
+  return list.some((entry: unknown) =>
     identifiers.includes(String(entry).toLowerCase()),
   );
 }
@@ -61,7 +112,7 @@ function matchesAnyUser(list: unknown[], identifiers: string[]): boolean {
  * Standardized check for whether a post or job is liked by the current user.
  */
 export function isItemLiked(
-  item: any,
+  item: ContentItem | null | undefined,
   userIdentifiers: string[] = [],
 ): boolean {
   if (!item) return false;
@@ -74,7 +125,7 @@ export function isItemLiked(
  * Standardized check for whether a post or job is bookmarked by the current user.
  */
 export function isItemBookmarked(
-  item: any,
+  item: ContentItem | null | undefined,
   userIdentifiers: string[] = [],
 ): boolean {
   if (!item) return false;
@@ -92,7 +143,9 @@ export function isItemBookmarked(
  * Standardized likes count resolution prioritizing explicit numeric counters,
  * falling back to list length.
  */
-export function getItemLikesCount(item: any): number {
+export function getItemLikesCount(
+  item: ContentItem | null | undefined,
+): number {
   if (!item) return 0;
   if (typeof item.likesCount === "number") return item.likesCount;
   if (typeof item.likes === "number") return item.likes;
@@ -104,7 +157,9 @@ export function getItemLikesCount(item: any): number {
 /**
  * Standardized bookmarks count resolution.
  */
-export function getItemBookmarksCount(item: any): number {
+export function getItemBookmarksCount(
+  item: ContentItem | null | undefined,
+): number {
   if (!item) return 0;
   const list =
     item.bookmarksList || item.bookmarkedBy || item.savedBy || item.bookmarks;
@@ -116,11 +171,19 @@ export function getItemBookmarksCount(item: any): number {
 /**
  * Standardized comments count resolution.
  */
-export function getItemCommentsCount(item: any): number {
+export function getItemCommentsCount(
+  item: ContentItem | null | undefined,
+): number {
   if (!item) return 0;
   if (typeof item.commentsCount === "number") return item.commentsCount;
   if (Array.isArray(item.comments)) return item.comments.length;
   return 0;
+}
+
+function stripUserFromList(list: string[], identifiers: string[]): string[] {
+  return list.filter(
+    (entry) => !identifiers.includes(String(entry).toLowerCase()),
+  );
 }
 
 /**
@@ -131,7 +194,7 @@ export function useContentInteractions() {
   const { data: session, status } = useAuth();
 
   const currentUserId = computed(() => {
-    const user = session.value?.user as any;
+    const user = session.value?.user;
     return String(user?.id || user?.email || "");
   });
 
@@ -143,7 +206,7 @@ export function useContentInteractions() {
   };
 
   const toggleLike = async (
-    item: any,
+    item: ContentItem | null | undefined,
     kind?: ContentKind,
     options: ToggleInteractionOptions = {},
   ) => {
@@ -161,7 +224,11 @@ export function useContentInteractions() {
 
     const identifiers = getUserIdentifiers(uid, options.userIdentifiers);
     const targets = Array.from(
-      new Set([item, ...(options.extraTargets || [])].filter(Boolean)),
+      new Set<ContentItem>(
+        [item, ...(options.extraTargets || [])].filter(
+          (entry): entry is ContentItem => Boolean(entry),
+        ),
+      ),
     );
 
     const snapshots = targets.map((t) => {
@@ -176,21 +243,22 @@ export function useContentInteractions() {
     });
 
     targets.forEach((t) => {
-      const idx = t.likesList.findIndex((entry: unknown) =>
+      const likesList = t.likesList ?? [];
+      const idx = likesList.findIndex((entry: unknown) =>
         identifiers.includes(String(entry).toLowerCase()),
       );
       const wasLiked = idx !== -1 || Boolean(t.isLiked || t.liked);
       const currentCount = getItemLikesCount(t);
 
       if (wasLiked) {
-        if (idx !== -1) t.likesList.splice(idx, 1);
+        if (idx !== -1) likesList.splice(idx, 1);
         const nextCount = Math.max(0, currentCount - 1);
         t.likesCount = nextCount;
         t.likes = nextCount;
         t.isLiked = false;
         t.liked = false;
       } else {
-        if (idx === -1) t.likesList.push(uid);
+        if (idx === -1) likesList.push(uid);
         const nextCount = currentCount + 1;
         t.likesCount = nextCount;
         t.likes = nextCount;
@@ -205,8 +273,9 @@ export function useContentInteractions() {
         : `/api/posts/${itemId}/like`;
 
     try {
-      const res = await $fetch<any>(endpoint, {
+      const res = await $fetch<InteractionResponse>(endpoint, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: { userUuid: uid, userId: uid },
       });
 
@@ -214,11 +283,13 @@ export function useContentInteractions() {
         if (Array.isArray(res?.likesList)) {
           t.likesList = [...res.likesList];
         } else if (typeof res?.liked === "boolean") {
-          const idxNow = t.likesList.findIndex((entry: unknown) =>
+          const likesList = t.likesList ?? [];
+          if (!Array.isArray(t.likesList)) t.likesList = likesList;
+          const idxNow = likesList.findIndex((entry: unknown) =>
             identifiers.includes(String(entry).toLowerCase()),
           );
-          if (res.liked && idxNow === -1) t.likesList.push(uid);
-          if (!res.liked && idxNow !== -1) t.likesList.splice(idxNow, 1);
+          if (res.liked && idxNow === -1) likesList.push(uid);
+          if (!res.liked && idxNow !== -1) likesList.splice(idxNow, 1);
           t.isLiked = res.liked;
           t.liked = res.liked;
         }
@@ -242,7 +313,7 @@ export function useContentInteractions() {
   };
 
   const toggleBookmark = async (
-    item: any,
+    item: ContentItem | null | undefined,
     kind?: ContentKind,
     options: ToggleInteractionOptions = {},
   ) => {
@@ -260,7 +331,11 @@ export function useContentInteractions() {
 
     const identifiers = getUserIdentifiers(uid, options.userIdentifiers);
     const targets = Array.from(
-      new Set([item, ...(options.extraTargets || [])].filter(Boolean)),
+      new Set<ContentItem>(
+        [item, ...(options.extraTargets || [])].filter(
+          (entry): entry is ContentItem => Boolean(entry),
+        ),
+      ),
     );
 
     const snapshots = targets.map((t) => {
@@ -268,26 +343,42 @@ export function useContentInteractions() {
       return {
         target: t,
         bookmarksList: [...t.bookmarksList],
+        bookmarks: Array.isArray(t.bookmarks) ? [...t.bookmarks] : undefined,
+        bookmarkedBy: Array.isArray(t.bookmarkedBy)
+          ? [...t.bookmarkedBy]
+          : undefined,
+        savedBy: Array.isArray(t.savedBy) ? [...t.savedBy] : undefined,
         bookmarksCount: t.bookmarksCount,
         isBookmarked: t.isBookmarked,
+        bookmarked: t.bookmarked,
       };
     });
 
     targets.forEach((t) => {
-      const idx = t.bookmarksList.findIndex((entry: unknown) =>
-        identifiers.includes(String(entry).toLowerCase()),
-      );
-      const wasBookmarked =
-        idx !== -1 || Boolean(t.isBookmarked || t.bookmarked);
+      const wasBookmarked = isItemBookmarked(t, identifiers);
       const currentCount = getItemBookmarksCount(t);
 
       if (wasBookmarked) {
-        if (idx !== -1) t.bookmarksList.splice(idx, 1);
+        t.bookmarksList = stripUserFromList(t.bookmarksList ?? [], identifiers);
+        if (Array.isArray(t.bookmarks)) {
+          t.bookmarks = stripUserFromList(t.bookmarks, identifiers);
+        }
+        if (Array.isArray(t.bookmarkedBy)) {
+          t.bookmarkedBy = stripUserFromList(t.bookmarkedBy, identifiers);
+        }
+        if (Array.isArray(t.savedBy)) {
+          t.savedBy = stripUserFromList(t.savedBy, identifiers);
+        }
         t.bookmarksCount = Math.max(0, currentCount - 1);
         t.isBookmarked = false;
         t.bookmarked = false;
       } else {
-        if (idx === -1) t.bookmarksList.push(uid);
+        const bookmarksList = t.bookmarksList ?? [];
+        t.bookmarksList = bookmarksList;
+        const alreadyListed = bookmarksList.some((entry: unknown) =>
+          identifiers.includes(String(entry).toLowerCase()),
+        );
+        if (!alreadyListed) bookmarksList.push(uid);
         t.bookmarksCount = currentCount + 1;
         t.isBookmarked = true;
         t.bookmarked = true;
@@ -300,8 +391,9 @@ export function useContentInteractions() {
         : `/api/posts/${itemId}/bookmark`;
 
     try {
-      const res = await $fetch<any>(endpoint, {
+      const res = await $fetch<InteractionResponse>(endpoint, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: { userUuid: uid, userId: uid },
       });
 
@@ -309,12 +401,25 @@ export function useContentInteractions() {
         if (Array.isArray(res?.bookmarksList)) {
           t.bookmarksList = [...res.bookmarksList];
         } else if (typeof res?.bookmarked === "boolean") {
-          const idxNow = t.bookmarksList.findIndex((entry: unknown) =>
+          const bookmarksList = t.bookmarksList ?? [];
+          t.bookmarksList = bookmarksList;
+          const alreadyListed = bookmarksList.some((entry: unknown) =>
             identifiers.includes(String(entry).toLowerCase()),
           );
-          if (res.bookmarked && idxNow === -1) t.bookmarksList.push(uid);
-          if (!res.bookmarked && idxNow !== -1)
-            t.bookmarksList.splice(idxNow, 1);
+          if (res.bookmarked && !alreadyListed) {
+            bookmarksList.push(uid);
+          } else if (!res.bookmarked) {
+            t.bookmarksList = stripUserFromList(bookmarksList, identifiers);
+            if (Array.isArray(t.bookmarks)) {
+              t.bookmarks = stripUserFromList(t.bookmarks, identifiers);
+            }
+            if (Array.isArray(t.bookmarkedBy)) {
+              t.bookmarkedBy = stripUserFromList(t.bookmarkedBy, identifiers);
+            }
+            if (Array.isArray(t.savedBy)) {
+              t.savedBy = stripUserFromList(t.savedBy, identifiers);
+            }
+          }
           t.isBookmarked = res.bookmarked;
           t.bookmarked = res.bookmarked;
         }
@@ -323,13 +428,30 @@ export function useContentInteractions() {
         }
       });
 
+      if (typeof clearNuxtData === "function") {
+        clearNuxtData(
+          (key: string) =>
+            key === "user-personal-favorites" ||
+            key.startsWith("candidate-bookmarks-") ||
+            key.startsWith("candidate-posts-") ||
+            key.startsWith("company-bookmarks-"),
+        );
+      }
+
       options.onSuccess?.(res, item);
     } catch (e) {
       console.error(`Error toggling ${effectiveKind} bookmark:`, e);
       snapshots.forEach((snap) => {
         snap.target.bookmarksList = snap.bookmarksList;
+        if (snap.bookmarks !== undefined)
+          snap.target.bookmarks = snap.bookmarks;
+        if (snap.bookmarkedBy !== undefined) {
+          snap.target.bookmarkedBy = snap.bookmarkedBy;
+        }
+        if (snap.savedBy !== undefined) snap.target.savedBy = snap.savedBy;
         snap.target.bookmarksCount = snap.bookmarksCount;
         snap.target.isBookmarked = snap.isBookmarked;
+        snap.target.bookmarked = snap.bookmarked;
       });
       options.onError?.(e, item);
     }

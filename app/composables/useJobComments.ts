@@ -2,6 +2,8 @@ import { useRuntimeConfig } from "#imports";
 import { useAuth } from "#imports";
 import { useAppFeedback } from "#imports";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 interface CommentData {
   id: string;
@@ -13,7 +15,11 @@ interface CommentData {
 
 type CommentNode = CommentData & { children: CommentNode[] };
 
-export function useJobComments(jobId: string, jobRef: any) {
+export interface JobRefLike {
+  value?: Record<string, unknown> | null;
+}
+
+export function useJobComments(jobId: string, jobRef: JobRefLike) {
   const config = useRuntimeConfig();
   const { data: session, status } = useAuth();
 
@@ -35,7 +41,7 @@ export function useJobComments(jobId: string, jobRef: any) {
       c.user === session.value?.user?.email
     )
       return true;
-    const role = (session.value?.user as any)?.tipoUsuario?.toUpperCase();
+    const role = session.value?.user?.tipoUsuario?.toUpperCase();
     return role === "ADMIN" || role === "MODERATOR" || role === "MODERADOR";
   };
 
@@ -77,10 +83,13 @@ export function useJobComments(jobId: string, jobRef: any) {
 
   const loadComments = async () => {
     try {
-      const fetchedJob = await $fetch<any>(
+      const fetchedJob = await $fetch<Record<string, unknown>>(
         `${config.public.apiUrl}/jobs/${jobId}`,
       );
-      commentsList.value = fetchedJob?.comments || [];
+      const rawComments = fetchedJob?.comments;
+      commentsList.value = Array.isArray(rawComments)
+        ? (rawComments as CommentData[])
+        : [];
       totalComments.value = commentsList.value.length;
     } catch (e) {
       console.error("Error loading comments:", e);
@@ -101,6 +110,7 @@ export function useJobComments(jobId: string, jobRef: any) {
     try {
       const created = await $fetch<CommentData>(`/api/jobs/${jobId}/comment`, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           author: username,
           content: newCommentText.value.trim(),
@@ -115,7 +125,10 @@ export function useJobComments(jobId: string, jobRef: any) {
     } catch (e) {
       console.error("Error submitting comment:", e);
       const { showError } = useAppFeedback();
-      showError("Error", "Error al guardar el comentario.");
+      showError(
+        "Comentario rechazado",
+        extractApiErrorMessage(e, "Error al guardar el comentario."),
+      );
     } finally {
       isCreatingComment.value = false;
     }
@@ -138,6 +151,7 @@ export function useJobComments(jobId: string, jobRef: any) {
     try {
       const created = await $fetch<CommentData>(`/api/jobs/${jobId}/comment`, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: {
           author: username,
           content: replyContentText.value.trim(),
@@ -153,7 +167,10 @@ export function useJobComments(jobId: string, jobRef: any) {
     } catch (e) {
       console.error("Error submitting reply:", e);
       const { showError } = useAppFeedback();
-      showError("Error", "Error al guardar la respuesta.");
+      showError(
+        "Respuesta rechazada",
+        extractApiErrorMessage(e, "Error al guardar la respuesta."),
+      );
     } finally {
       isCreatingComment.value = false;
     }
@@ -167,6 +184,7 @@ export function useJobComments(jobId: string, jobRef: any) {
             `/api/jobs/${jobId}/comment/${encodeURIComponent(commentId)}`,
             {
               method: "DELETE",
+              headers: getAuthHeaders(),
             },
           );
 

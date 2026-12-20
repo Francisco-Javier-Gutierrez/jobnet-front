@@ -233,7 +233,7 @@
               <input
                 type="file"
                 accept=".pdf"
-                :ref="(el) => (state.vacancyFileInput = el)"
+                :ref="setVacancyFileInput"
                 @change="state.handleVacancyFileSelect"
                 class="hidden"
               />
@@ -693,7 +693,7 @@
               <div class="flex flex-col sm:col-span-1">
                 <AppSelect
                   :model-value="state.form.municipio"
-                  @update:model-value="state.setMunicipio($event)"
+                  @update:model-value="state.setMunicipio(String($event))"
                   :options="state.EDO_MEX_MUNICIPALITIES"
                   label="Municipio (EdoMéx)"
                   placeholder="Seleccionar municipio..."
@@ -815,6 +815,7 @@ import { useRouter } from "vue-router";
 
 import { useVacancyForm } from "~/composables/useVacancyForm";
 import { usePreviewStore } from "~/stores/preview";
+import type { Job } from "~/types";
 
 const props = defineProps<{
   isEdit?: boolean;
@@ -836,9 +837,12 @@ const { data: session } = useAuth();
 const router = useRouter();
 const previewStore = usePreviewStore();
 
+const setVacancyFileInput = (el: unknown) => {
+  state.vacancyFileInput = el instanceof HTMLInputElement ? el : null;
+};
+
 const mockJobPreview = computed(() => {
-  const user = session.value?.user as
-    (Record<string, any> & { image?: string }) | undefined;
+  const user = session.value?.user;
   const authorAvatar =
     user?.fotoPerfil ||
     user?.avatarUrl ||
@@ -893,14 +897,16 @@ const goToPreview = () => {
     selectedVacancyFile: state.selectedVacancyFile,
     vacancyPdfPreviewUrl: state.vacancyPdfPreviewUrl,
   };
-  previewStore.setPreviewVacancy(mockJobPreview.value, draft);
+  previewStore.setPreviewVacancy(mockJobPreview.value as unknown as Job, draft);
   router.push("/preview/vacancy");
 };
 
 onMounted(() => {
   if (previewStore.vacancyDraft) {
-    state.selectedVacancyFile = previewStore.vacancyDraft.selectedVacancyFile;
-    state.vacancyPdfPreviewUrl = previewStore.vacancyDraft.vacancyPdfPreviewUrl;
+    state.selectedVacancyFile = previewStore.vacancyDraft
+      .selectedVacancyFile as File | null;
+    state.vacancyPdfPreviewUrl = previewStore.vacancyDraft
+      .vacancyPdfPreviewUrl as string;
   }
 });
 </script>

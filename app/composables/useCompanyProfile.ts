@@ -1,15 +1,45 @@
-import { useRoute, useRouter } from "#app";
-import { useRuntimeConfig, useLazyAsyncData } from "#imports";
-import { useAuth } from "#imports";
+import {
+  useRoute,
+  useRuntimeConfig,
+  useLazyAsyncData,
+  useAuth,
+} from "#imports";
 import { useShare } from "~/composables/useShare";
-import type { Post, Job, CompanyProfile } from "~/types";
+import { useConfirmDialog } from "~/composables/useConfirmDialog";
+import { getAuthHeaders } from "~/composables/useApiClient";
+import {
+  isItemBookmarked,
+  resolveItemId,
+  useContentInteractions,
+  type ContentItem,
+} from "~/composables/useContentInteractions";
+import {
+  clearLocalBookmarkState,
+  getRemoveBookmarkConfirmOptions,
+  useSavedBookmarks,
+} from "~/composables/useSavedBookmarks";
 
 export type CompanyProfileTab =
   "ficha" | "vacancies" | "posts" | "verification" | "bookmarks";
 
+type ContentInput = string | Record<string, unknown> | ContentItem;
+
+function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function asContentItem(value: unknown): ContentItem {
+  return value as unknown as ContentItem;
+}
+
 export const useCompanyProfile = () => {
   const route = useRoute();
-  const router = useRouter();
   const config = useRuntimeConfig();
   const { data: authData } = useAuth();
   const { sharePost, shareJob } = useShare();
@@ -58,7 +88,7 @@ export const useCompanyProfile = () => {
         tipo: "Acreditación Fiscal",
         url: "https://example.com/docs/csf.pdf",
       },
-    ] as any[],
+    ] as Record<string, unknown>[],
     documentosVerificacion: [
       {
         nombre: "Constancia de Situación Fiscal (SAT).pdf",
@@ -72,15 +102,15 @@ export const useCompanyProfile = () => {
         tipo: "Acreditación Legal",
         fecha: "2026-03-10",
       },
-    ] as any[],
-    vacancies: [] as any[],
+    ] as Record<string, unknown>[],
+    vacancies: [] as Record<string, unknown>[],
     suspensionStatus: "",
     estatus: "",
     estadoCuenta: "",
   });
 
   const isOwner = computed(() => {
-    const user = authData.value?.user as any;
+    const user = authData.value?.user;
     if (!user) return false;
     const uid = user.id ? String(user.id).toLowerCase() : "";
     const uemail = user.email ? String(user.email).toLowerCase() : "";
@@ -91,8 +121,10 @@ export const useCompanyProfile = () => {
     const compEmail = company.value.email
       ? String(company.value.email).toLowerCase()
       : "";
-    const compUuid = (company.value as any)?.usuarioUuid
-      ? String((company.value as any).usuarioUuid).toLowerCase()
+    const compUuid = (company.value as Record<string, unknown>)?.usuarioUuid
+      ? String(
+          (company.value as Record<string, unknown>).usuarioUuid,
+        ).toLowerCase()
       : "";
 
     return (
@@ -105,10 +137,10 @@ export const useCompanyProfile = () => {
   });
   const currentUserId = computed(() => authData.value?.user?.id || "");
   const effectiveBookmarkUserId = computed(() => {
-    const user = authData.value?.user as any;
+    const user = authData.value?.user;
     return (
       user?.id ||
-      (company.value as any)?.usuarioUuid ||
+      asString((company.value as Record<string, unknown>)?.usuarioUuid) ||
       company.value.id ||
       companyId
     );
@@ -158,7 +190,7 @@ export const useCompanyProfile = () => {
       return $fetch(
         `/api/profile/${encodeURIComponent(targetId)}/bookmarks?userId=${encodeURIComponent(uid)}`,
         {
-          headers: uid ? { "x-user-id": uid } : {},
+          headers: getAuthHeaders(uid ? { "x-user-id": uid } : undefined),
         },
       )
         .then((res) => (typeof res === "string" ? JSON.parse(res) : res))
@@ -182,7 +214,7 @@ export const useCompanyProfile = () => {
 
   const webLinks = computed(() => {
     const result: Array<{ name: string; url: string; icon: string }> = [];
-    const p = profileData.value as any;
+    const p = profileData.value as Record<string, unknown>;
     if (!p) return result;
 
     const linksArray = p.links;
@@ -198,13 +230,16 @@ export const useCompanyProfile = () => {
     };
 
     if (Array.isArray(linksArray) && linksArray.length > 0) {
-      linksArray.forEach((item: any) => {
-        const name = item.label || item.nombre || "Red Oficial";
-        if (item.url)
+      linksArray.forEach((entry: unknown) => {
+        const item = asRecord(entry);
+        const name =
+          asString(item.label) || asString(item.nombre) || "Red Oficial";
+        const url = asString(item.url);
+        if (url)
           result.push({
             name,
-            url: item.url,
-            icon: getIcon(name + " " + item.url),
+            url,
+            icon: getIcon(name + " " + url),
           });
       });
     } else if (linksObj && typeof linksObj === "object") {
@@ -225,43 +260,60 @@ export const useCompanyProfile = () => {
     [profileData, vacanciesData],
     () => {
       if (profileData.value) {
-        const p = profileData.value as any;
+        const p = profileData.value as Record<string, unknown>;
+        const ubicacion = asRecord(p.ubicacion);
+        const enlacesWeb = asRecord(p.enlacesWeb);
         company.value.id = companyId;
         company.value.companyId = companyId;
         company.value.name =
-          p.nombre || p.nombreComercial || p.name || "Sin Nombre";
+          asString(p.nombre) ||
+          asString(p.nombreComercial) ||
+          asString(p.name) ||
+          "Sin Nombre";
         company.value.nombre = company.value.name;
         company.value.nombreComercial =
-          p.nombreComercial ||
-          p.nombre ||
-          p.name ||
+          asString(p.nombreComercial) ||
+          asString(p.nombre) ||
+          asString(p.name) ||
           company.value.nombreComercial;
         company.value.razonSocial =
-          p.razonSocial || company.value.razonSocial || company.value.name;
-        company.value.rfc = p.rfc || company.value.rfc || "No registrado";
+          asString(p.razonSocial) ||
+          company.value.razonSocial ||
+          company.value.name;
+        company.value.rfc =
+          asString(p.rfc) || company.value.rfc || "No registrado";
         company.value.telefono =
-          p.telefono || company.value.telefono || "No especificado";
+          asString(p.telefono) || company.value.telefono || "No especificado";
         company.value.email =
-          p.email || p.correoContacto || company.value.email || "";
+          asString(p.email) ||
+          asString(p.correoContacto) ||
+          company.value.email ||
+          "";
         company.value.tamanoEmpresa =
-          p.tamanoEmpresa ||
+          asString(p.tamanoEmpresa) ||
           company.value.tamanoEmpresa ||
           "50 - 200 colaboradores";
-        company.value.suspensionStatus = p.suspensionStatus || "";
-        company.value.estatus = p.estatus || "";
-        company.value.estadoCuenta = p.estadoCuenta || "";
-        company.value.logo = p.fotoPerfil || p.logo || company.value.logo;
+        company.value.suspensionStatus = asString(p.suspensionStatus) || "";
+        company.value.estatus = asString(p.estatus) || "";
+        company.value.estadoCuenta = asString(p.estadoCuenta) || "";
+        company.value.logo =
+          asString(p.fotoPerfil) || asString(p.logo) || company.value.logo;
         company.value.sector =
-          p.sector || company.value.sector || "Sector no especificado";
+          asString(p.sector) ||
+          company.value.sector ||
+          "Sector no especificado";
         company.value.about =
-          p.biografia ||
-          p.descripcion ||
+          asString(p.biografia) ||
+          asString(p.descripcion) ||
           company.value.about ||
           "Sin descripción corporativa.";
-        company.value.mision = p.mision || company.value.mision || "";
-        company.value.vision = p.vision || company.value.vision || "";
+        company.value.mision = asString(p.mision) || company.value.mision || "";
+        company.value.vision = asString(p.vision) || company.value.vision || "";
         company.value.beneficios =
-          p.beneficios || p.culturaLaboral || company.value.beneficios || "";
+          asString(p.beneficios) ||
+          asString(p.culturaLaboral) ||
+          company.value.beneficios ||
+          "";
         company.value.documents =
           Array.isArray(p.documentosCorporativos) &&
           p.documentosCorporativos.length > 0
@@ -275,9 +327,9 @@ export const useCompanyProfile = () => {
         company.value.location =
           typeof p.ubicacion === "string"
             ? p.ubicacion
-            : p.ubicacion?.name ||
-              p.ubicacion?.city ||
-              p.ubicacion?.pais ||
+            : asString(ubicacion.name) ||
+              asString(ubicacion.city) ||
+              asString(ubicacion.pais) ||
               company.value.location;
         company.value.verified =
           p.organizacionVerificada !== undefined
@@ -285,145 +337,218 @@ export const useCompanyProfile = () => {
             : company.value.verified;
         company.value.organizacionVerificada = company.value.verified;
         company.value.estatusVerificacion =
-          p.estatusVerificacion ||
+          asString(p.estatusVerificacion) ||
           (company.value.verified ? "VERIFICADA" : "PENDIENTE");
         company.value.metodoVerificacion =
-          p.metodoVerificacion ||
+          asString(p.metodoVerificacion) ||
           (p.rfc ? "VALIDACION_SAT" : "DOMINIO_CORPORATIVO");
         company.value.website =
-          p.enlacesWeb?.website || p.website || company.value.website;
+          asString(enlacesWeb.website) ||
+          asString(p.website) ||
+          company.value.website;
         company.value.websiteDisplay =
           company.value.website
             .replace("https://", "")
             .replace("http://", "")
             .split("/")[0] || "Sitio web";
 
-        const rawJobs = (vacanciesData.value?.data || []) as any[];
-        company.value.vacancies = rawJobs.map((j: any) => ({
-          ...j,
-          id: j.id || j.uniqueId,
-          uniqueId: j.uniqueId || j.id,
-          title: j.title || j.titulo || "Vacante",
-          modalidad: j.modalidad || j.type || "Presencial",
-          type: j.type || j.modalidad || "Presencial",
-          schedule: j.schedule || "Tiempo Completo",
-          salario: j.salario,
-          salary: j.salary || j.salario,
-          salarioFormatted:
-            typeof j.salario === "number"
-              ? `$${(j.salario / 1000).toFixed(0)}k MXN`
-              : j.salario || "No especificado",
-          company: j.company || j.empresaNombre || company.value.name,
-          empresaNombre: j.empresaNombre || j.company || company.value.name,
-          companyLogo: j.companyLogo || j.empresaLogo || company.value.avatar,
-          empresaLogo: j.empresaLogo || j.companyLogo || company.value.avatar,
-          empresaUuid: j.empresaUuid || companyId,
-          companyId: j.companyId || j.empresaUuid || companyId,
-          descripcion: j.descripcion || j.description || "",
-          description: j.description || j.descripcion || "",
-          location:
-            typeof j.ubicacion === "string"
-              ? j.ubicacion
-              : j.ubicacion?.name ||
-                j.ubicacion?.city ||
-                j.location ||
-                company.value.location,
-          sector: j.sector || company.value.sector,
-          createdAt: j.createdAt,
-          tags: j.tags || j.skills || [],
-          skills: j.skills || j.tags || [],
-          vacantesDisponibles: j.vacantesDisponibles || 1,
-          likesCount:
-            typeof j.likesCount === "number"
-              ? j.likesCount
-              : Array.isArray(j.likesList)
-                ? j.likesList.length
-                : 0,
-          likesList: Array.isArray(j.likesList) ? j.likesList : [],
-          isLiked:
-            j.isLiked !== undefined
-              ? Boolean(j.isLiked)
-              : Array.isArray(j.likesList) && currentUserId.value
-                ? j.likesList.includes(currentUserId.value)
-                : false,
-          bookmarksCount:
-            typeof j.bookmarksCount === "number"
-              ? j.bookmarksCount
-              : Array.isArray(j.bookmarksList)
-                ? j.bookmarksList.length
-                : 0,
-          bookmarksList: Array.isArray(j.bookmarksList) ? j.bookmarksList : [],
-          isBookmarked:
-            j.isBookmarked !== undefined
-              ? Boolean(j.isBookmarked)
-              : Array.isArray(j.bookmarksList) && currentUserId.value
-                ? j.bookmarksList.includes(currentUserId.value)
-                : false,
-          commentsCount:
-            typeof j.commentsCount === "number" ? j.commentsCount : 0,
-          sharesCount: typeof j.sharesCount === "number" ? j.sharesCount : 0,
-        }));
+        const rawJobs = (vacanciesData.value?.data || []) as Record<
+          string,
+          unknown
+        >[];
+        const companyAvatar = asString(
+          (company.value as Record<string, unknown>).avatar,
+        );
+        company.value.vacancies = rawJobs.map((j: Record<string, unknown>) => {
+          const jobLocation = asRecord(j.ubicacion);
+          return {
+            ...j,
+            id: j.id || j.uniqueId,
+            uniqueId: j.uniqueId || j.id,
+            title: asString(j.title) || asString(j.titulo) || "Vacante",
+            modalidad:
+              asString(j.modalidad) || asString(j.type) || "Presencial",
+            type: asString(j.type) || asString(j.modalidad) || "Presencial",
+            schedule: asString(j.schedule) || "Tiempo Completo",
+            salario: j.salario,
+            salary: j.salary || j.salario,
+            salarioFormatted:
+              typeof j.salario === "number"
+                ? `$${(j.salario / 1000).toFixed(0)}k MXN`
+                : asString(j.salario) || "No especificado",
+            company:
+              asString(j.company) ||
+              asString(j.empresaNombre) ||
+              company.value.name,
+            empresaNombre:
+              asString(j.empresaNombre) ||
+              asString(j.company) ||
+              company.value.name,
+            companyLogo:
+              asString(j.companyLogo) ||
+              asString(j.empresaLogo) ||
+              companyAvatar,
+            empresaLogo:
+              asString(j.empresaLogo) ||
+              asString(j.companyLogo) ||
+              companyAvatar,
+            empresaUuid: j.empresaUuid || companyId,
+            companyId: j.companyId || j.empresaUuid || companyId,
+            descripcion:
+              asString(j.descripcion) || asString(j.description) || "",
+            description:
+              asString(j.description) || asString(j.descripcion) || "",
+            location:
+              typeof j.ubicacion === "string"
+                ? j.ubicacion
+                : asString(jobLocation.name) ||
+                  asString(jobLocation.city) ||
+                  asString(j.location) ||
+                  company.value.location,
+            sector: asString(j.sector) || company.value.sector,
+            createdAt: j.createdAt,
+            tags: j.tags || j.skills || [],
+            skills: j.skills || j.tags || [],
+            vacantesDisponibles: j.vacantesDisponibles || 1,
+            likesCount:
+              typeof j.likesCount === "number"
+                ? j.likesCount
+                : Array.isArray(j.likesList)
+                  ? j.likesList.length
+                  : 0,
+            likesList: Array.isArray(j.likesList) ? j.likesList : [],
+            isLiked:
+              j.isLiked !== undefined
+                ? Boolean(j.isLiked)
+                : Array.isArray(j.likesList) && currentUserId.value
+                  ? j.likesList.includes(currentUserId.value)
+                  : false,
+            bookmarksCount:
+              typeof j.bookmarksCount === "number"
+                ? j.bookmarksCount
+                : Array.isArray(j.bookmarksList)
+                  ? j.bookmarksList.length
+                  : 0,
+            bookmarksList: Array.isArray(j.bookmarksList)
+              ? j.bookmarksList
+              : [],
+            isBookmarked:
+              j.isBookmarked !== undefined
+                ? Boolean(j.isBookmarked)
+                : Array.isArray(j.bookmarksList) && currentUserId.value
+                  ? j.bookmarksList.includes(currentUserId.value)
+                  : false,
+            commentsCount:
+              typeof j.commentsCount === "number" ? j.commentsCount : 0,
+            sharesCount: typeof j.sharesCount === "number" ? j.sharesCount : 0,
+          };
+        });
       }
     },
     { immediate: true },
   );
 
   const companyTab = ref<CompanyProfileTab>("vacancies");
-  const allCompanyPosts = ref<any[]>([]);
-  const allCompanyBookmarkedPosts = ref<any[]>([]);
-  const allCompanyBookmarkedJobs = ref<any[]>([]);
+  const allCompanyPosts = ref<Record<string, unknown>[]>([]);
+
+  const {
+    bookmarkedPosts: sharedBookmarkedPosts,
+    bookmarkedJobs: sharedBookmarkedJobs,
+    lastRemovedBookmark,
+    syncBookmarksFromResponse,
+    addBookmarkedItem,
+    removeBookmarkedItem,
+  } = useSavedBookmarks();
+
+  const {
+    isOpen: isConfirmOpen,
+    isConfirming,
+    title: confirmTitle,
+    message: confirmMessage,
+    confirmText: confirmConfirmText,
+    cancelText: confirmCancelText,
+    icon: confirmIcon,
+    variant: confirmVariant,
+    openConfirm,
+    closeConfirm,
+    handleConfirm,
+  } = useConfirmDialog();
+
+  const {
+    getUserIdentifiers,
+    toggleLike: toggleSharedLike,
+    toggleBookmark: toggleSharedBookmark,
+  } = useContentInteractions();
+
+  const bookmarkUserIdentifiers = computed(() => {
+    const user = authData.value?.user;
+    const extras = [
+      companyId,
+      company.value.id,
+      (company.value as Record<string, unknown>)?.usuarioUuid,
+      company.value.email,
+      user?.email,
+    ]
+      .filter(Boolean)
+      .map(String);
+    return getUserIdentifiers(currentUserId.value, extras);
+  });
 
   watch(
     postsData,
-    (val: any) => {
-      if (val?.data) {
-        allCompanyPosts.value = val.data;
+    (val) => {
+      const data = asRecord(val).data;
+      if (Array.isArray(data)) {
+        allCompanyPosts.value = data as Record<string, unknown>[];
       }
     },
     { immediate: true },
   );
 
   watch(
-    bookmarksData,
-    (val: any) => {
-      if (val) {
-        if (Array.isArray(val.posts) && val.posts.length > 0) {
-          allCompanyBookmarkedPosts.value = val.posts;
-        } else if (Array.isArray(val.data)) {
-          allCompanyBookmarkedPosts.value = val.data.filter(
-            (i: any) =>
-              (i.PK && i.PK.startsWith("POST#")) ||
-              i.uniqueId ||
-              (i.content && !i.modalidad),
-          );
-        } else {
-          allCompanyBookmarkedPosts.value = [];
-        }
-
-        if (Array.isArray(val.jobs) && val.jobs.length > 0) {
-          allCompanyBookmarkedJobs.value = val.jobs;
-        } else if (Array.isArray(val.data)) {
-          allCompanyBookmarkedJobs.value = val.data.filter(
-            (i: any) =>
-              (i.PK && i.PK.startsWith("VACANCY#")) ||
-              i.empresaUuid !== undefined ||
-              i.modalidad !== undefined ||
-              i.salario !== undefined ||
-              i.title !== undefined,
-          );
-        } else {
-          allCompanyBookmarkedJobs.value = [];
-        }
+    [bookmarksData, isOwner],
+    ([val, owner]) => {
+      if (owner && val) {
+        syncBookmarksFromResponse(
+          val,
+          effectiveBookmarkUserId.value,
+          bookmarkUserIdentifiers.value,
+        );
       }
     },
     { immediate: true },
   );
 
+  watch(lastRemovedBookmark, (removed) => {
+    if (!removed) return;
+    if (removed.kind === "post") {
+      const match = allCompanyPosts.value.find(
+        (p) => resolveItemId(p, "post") === removed.id,
+      );
+      if (match) {
+        clearLocalBookmarkState(match, bookmarkUserIdentifiers.value);
+      }
+    } else if (removed.kind === "job") {
+      const match = (company.value.vacancies || []).find(
+        (j: Record<string, unknown>) => resolveItemId(j, "job") === removed.id,
+      );
+      if (match) {
+        clearLocalBookmarkState(match, bookmarkUserIdentifiers.value);
+      }
+    }
+  });
+
   const companyPosts = computed(() => allCompanyPosts.value);
-  const companyBookmarkedPosts = computed(
-    () => allCompanyBookmarkedPosts.value,
+  const companyBookmarkedPosts = computed(() =>
+    isOwner.value ? sharedBookmarkedPosts.value : [],
   );
-  const companyBookmarkedJobs = computed(() => allCompanyBookmarkedJobs.value);
+  const companyBookmarkedJobs = computed(() =>
+    isOwner.value ? sharedBookmarkedJobs.value : [],
+  );
+
+  const isBookmarked = (item: Record<string, unknown> | ContentItem) => {
+    return isItemBookmarked(asContentItem(item), bookmarkUserIdentifiers.value);
+  };
 
   // UI State Modals
   const showReportCompanyModal = ref(false);
@@ -431,105 +556,187 @@ export const useCompanyProfile = () => {
   const activePreviewUrl = ref("");
   const activePreviewName = ref("");
 
-  const previewCompanyDoc = (doc: any) => {
-    activePreviewUrl.value = doc.url;
-    activePreviewName.value = doc.nombre || doc.tipo;
+  const previewCompanyDoc = (doc: Record<string, unknown>) => {
+    activePreviewUrl.value = asString(doc.url);
+    activePreviewName.value = asString(doc.nombre) || asString(doc.tipo);
     isPdfModalOpen.value = true;
   };
 
-  const { toggleLike: toggleSharedLike, toggleBookmark: toggleSharedBookmark } =
-    useContentInteractions();
-
-  const toggleLike = async (itemOrId: any) => {
+  const toggleLike = async (itemOrId: ContentInput) => {
     if (!currentUserId.value) return;
 
     const postId =
       typeof itemOrId === "string"
         ? itemOrId
-        : itemOrId?.uniqueId || itemOrId?.id;
+        : asString(itemOrId?.uniqueId) || asString(itemOrId?.id);
     if (!postId) return;
 
     const targetPost = allCompanyPosts.value.find(
       (p) => (p.uniqueId || p.id) === postId,
     );
-    const targetBookmark = allCompanyBookmarkedPosts.value.find(
+    const targetBookmark = sharedBookmarkedPosts.value.find(
       (p) => (p.uniqueId || p.id) === postId,
     );
     const primary =
       typeof itemOrId === "object" ? itemOrId : targetPost || targetBookmark;
     if (!primary) return;
 
-    await toggleSharedLike(primary, "post", {
+    const extraTargets: ContentItem[] = [targetPost, targetBookmark]
+      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+      .map(asContentItem);
+    await toggleSharedLike(asContentItem(primary), "post", {
       userId: currentUserId.value,
-      extraTargets: [targetPost, targetBookmark],
+      extraTargets,
     });
   };
 
-  const toggleBookmark = async (itemOrId: any) => {
-    if (!currentUserId.value) return;
+  const toggleBookmark = async (itemOrId: ContentInput) => {
+    const uid = currentUserId.value || companyId;
+    if (!uid) return;
 
     const postId =
       typeof itemOrId === "string"
         ? itemOrId
-        : itemOrId?.uniqueId || itemOrId?.id;
+        : resolveItemId(asContentItem(itemOrId), "post");
     if (!postId) return;
 
     const targetPost = allCompanyPosts.value.find(
-      (p) => (p.uniqueId || p.id) === postId,
+      (p) => resolveItemId(asContentItem(p), "post") === postId,
     );
-    const targetBookmark = allCompanyBookmarkedPosts.value.find(
-      (p) => (p.uniqueId || p.id) === postId,
+    const targetBookmark = sharedBookmarkedPosts.value.find(
+      (p) => resolveItemId(asContentItem(p), "post") === postId,
     );
     const primary =
       typeof itemOrId === "object" ? itemOrId : targetPost || targetBookmark;
     if (!primary) return;
 
-    await toggleSharedBookmark(primary, "post", {
-      userId: currentUserId.value,
-      extraTargets: [targetPost, targetBookmark],
+    const extraTargets: ContentItem[] = [targetPost, targetBookmark]
+      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+      .map(asContentItem);
+    const currentlyBookmarked =
+      isBookmarked(primary) || Boolean(targetBookmark);
+    const contentPrimary = asContentItem(primary);
+
+    if (companyTab.value === "bookmarks" && currentlyBookmarked) {
+      openConfirm(
+        getRemoveBookmarkConfirmOptions(contentPrimary, "post", async () => {
+          await removeBookmarkedItem(contentPrimary, "post", {
+            userId: uid,
+            userIdentifiers: bookmarkUserIdentifiers.value,
+            extraTargets,
+          });
+        }),
+      );
+      return;
+    }
+
+    if (currentlyBookmarked) {
+      await removeBookmarkedItem(contentPrimary, "post", {
+        userId: uid,
+        userIdentifiers: bookmarkUserIdentifiers.value,
+        extraTargets,
+      });
+      return;
+    }
+
+    await toggleSharedBookmark(contentPrimary, "post", {
+      userId: uid,
+      userIdentifiers: bookmarkUserIdentifiers.value,
+      extraTargets,
+      onSuccess: () => {
+        if (contentPrimary.isBookmarked) {
+          addBookmarkedItem(
+            contentPrimary,
+            "post",
+            bookmarkUserIdentifiers.value,
+          );
+        }
+      },
     });
   };
 
-  const toggleJobLike = async (itemOrJob: any) => {
+  const toggleJobLike = async (itemOrJob: ContentInput) => {
     if (!currentUserId.value) return;
     const jobId =
       typeof itemOrJob === "string"
         ? itemOrJob
-        : itemOrJob?.id || itemOrJob?.uniqueId;
+        : asString(itemOrJob?.id) || asString(itemOrJob?.uniqueId);
 
     const job =
       typeof itemOrJob === "object"
         ? itemOrJob
         : (company.value.vacancies || []).find(
-            (j: any) => (j.id || j.uniqueId) === jobId,
+            (j) => (j.id || j.uniqueId) === jobId,
           ) ||
-          allCompanyBookmarkedJobs.value.find(
-            (j: any) => (j.id || j.uniqueId) === jobId,
+          sharedBookmarkedJobs.value.find(
+            (j) => (j.id || j.uniqueId) === jobId,
           );
 
     if (!job) return;
-    await toggleSharedLike(job, "job", { userId: currentUserId.value });
+    await toggleSharedLike(asContentItem(job), "job", {
+      userId: currentUserId.value,
+    });
   };
 
-  const toggleJobBookmark = async (itemOrJob: any) => {
-    if (!currentUserId.value) return;
+  const toggleJobBookmark = async (itemOrJob: ContentInput) => {
+    const uid = currentUserId.value || companyId;
+    if (!uid) return;
     const jobId =
       typeof itemOrJob === "string"
         ? itemOrJob
-        : itemOrJob?.id || itemOrJob?.uniqueId;
+        : resolveItemId(asContentItem(itemOrJob), "job");
+    if (!jobId) return;
 
+    const targetVacancy = (company.value.vacancies || []).find(
+      (j) => resolveItemId(asContentItem(j), "job") === jobId,
+    );
+    const targetBookmark = sharedBookmarkedJobs.value.find(
+      (j) => resolveItemId(asContentItem(j), "job") === jobId,
+    );
     const job =
       typeof itemOrJob === "object"
         ? itemOrJob
-        : (company.value.vacancies || []).find(
-            (j: any) => (j.id || j.uniqueId) === jobId,
-          ) ||
-          allCompanyBookmarkedJobs.value.find(
-            (j: any) => (j.id || j.uniqueId) === jobId,
-          );
+        : targetVacancy || targetBookmark;
 
     if (!job) return;
-    await toggleSharedBookmark(job, "job", { userId: currentUserId.value });
+    const contentJob = asContentItem(job);
+    const extraTargets: ContentItem[] = [targetVacancy, targetBookmark]
+      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+      .map(asContentItem);
+    const currentlyBookmarked = isBookmarked(job) || Boolean(targetBookmark);
+
+    if (companyTab.value === "bookmarks" && currentlyBookmarked) {
+      openConfirm(
+        getRemoveBookmarkConfirmOptions(contentJob, "job", async () => {
+          await removeBookmarkedItem(contentJob, "job", {
+            userId: uid,
+            userIdentifiers: bookmarkUserIdentifiers.value,
+            extraTargets,
+          });
+        }),
+      );
+      return;
+    }
+
+    if (currentlyBookmarked) {
+      await removeBookmarkedItem(contentJob, "job", {
+        userId: uid,
+        userIdentifiers: bookmarkUserIdentifiers.value,
+        extraTargets,
+      });
+      return;
+    }
+
+    await toggleSharedBookmark(contentJob, "job", {
+      userId: uid,
+      userIdentifiers: bookmarkUserIdentifiers.value,
+      extraTargets,
+      onSuccess: () => {
+        if (contentJob.isBookmarked) {
+          addBookmarkedItem(contentJob, "job", bookmarkUserIdentifiers.value);
+        }
+      },
+    });
   };
 
   const refresh = async () => {
@@ -557,6 +764,7 @@ export const useCompanyProfile = () => {
     activePreviewUrl,
     activePreviewName,
     previewCompanyDoc,
+    isBookmarked,
     toggleLike,
     toggleBookmark,
     toggleJobLike,
@@ -564,5 +772,15 @@ export const useCompanyProfile = () => {
     sharePost,
     shareJob,
     refresh,
+    isConfirmOpen,
+    isConfirming,
+    confirmTitle,
+    confirmMessage,
+    confirmConfirmText,
+    confirmCancelText,
+    confirmIcon,
+    confirmVariant,
+    closeConfirm,
+    handleConfirm,
   };
 };

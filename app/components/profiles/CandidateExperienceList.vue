@@ -3,8 +3,7 @@
     <h2
       class="font-headline-md text-headline-md text-on-background dark:text-slate-100 mb-md flex items-center gap-sm border-b border-surface-container dark:border-slate-800 pb-sm"
     >
-      <span
-        class="material-symbols-outlined text-indigo-600 dark:text-indigo-400"
+      <span class="material-symbols-outlined text-indigo-600 dark:text-primary"
         >work</span
       >
       Trayectoria Laboral
@@ -23,14 +22,12 @@
             >
               {{ exp.puesto || "Cargo no especificado" }}
             </h3>
-            <p
-              class="text-xs font-semibold text-indigo-600 dark:text-indigo-400"
-            >
+            <p class="text-xs font-semibold text-indigo-600 dark:text-primary">
               {{ exp.organización || "Organización" }}
             </p>
           </div>
           <span
-            class="text-[11px] font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-800"
+            class="text-[11px] font-medium bg-indigo-50 dark:bg-primary/15 text-indigo-700 dark:text-primary px-2.5 py-1 rounded-full border border-indigo-200 dark:border-primary/20"
           >
             {{ exp.fechaInicio || "Inicio" }} —
             {{ exp.actualmente ? "Presente" : exp.fechaFin || "Fin" }}

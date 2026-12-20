@@ -14,6 +14,7 @@ const mockFetch = vi.fn();
 (globalThis as any).$fetch = mockFetch;
 
 const mockSession = ref<any>({
+  idToken: "mock-id-token",
   user: { id: "user-123", email: "dev@jobnet.test" },
 });
 const mockStatus = ref("authenticated");
@@ -25,7 +26,10 @@ const mockStatus = ref("authenticated");
 describe("useContentInteractions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockSession.value = { user: { id: "user-123", email: "dev@jobnet.test" } };
+    mockSession.value = {
+      idToken: "mock-id-token",
+      user: { id: "user-123", email: "dev@jobnet.test" },
+    };
     mockStatus.value = "authenticated";
   });
 
@@ -61,6 +65,11 @@ describe("useContentInteractions", () => {
     await promise;
     expect(mockFetch).toHaveBeenCalledWith("/api/jobs/job-100/like", {
       method: "POST",
+      headers: {
+        Authorization: "Bearer mock-id-token",
+        "x-user-id": "user-123",
+        "x-user-email": "dev@jobnet.test",
+      },
       body: { userUuid: "user-123", userId: "user-123" },
     });
     expect(job.likesCount).toBe(5);
@@ -114,12 +123,80 @@ describe("useContentInteractions", () => {
 
     expect(mockFetch).toHaveBeenCalledWith("/api/posts/post-200/bookmark", {
       method: "POST",
+      headers: {
+        Authorization: "Bearer mock-id-token",
+        "x-user-id": "user-123",
+        "x-user-email": "dev@jobnet.test",
+      },
       body: { userUuid: "user-123", userId: "user-123" },
     });
     expect(post.isBookmarked).toBe(true);
     expect(post.bookmarksCount).toBe(2);
     expect(duplicatePostRef.isBookmarked).toBe(true);
     expect(duplicatePostRef.bookmarksCount).toBe(2);
+  });
+
+  it("strips all matching user identifiers and alias bookmark arrays when toggling bookmark off", async () => {
+    const clearSpy = vi.fn();
+    (globalThis as any).clearNuxtData = clearSpy;
+    mockFetch.mockResolvedValue({ bookmarked: false, bookmarksCount: 1 });
+    const { toggleBookmark } = useContentInteractions();
+
+    const post: any = {
+      uniqueId: "post-300",
+      bookmarksList: ["user-123", "dev@jobnet.test", "other-user"],
+      bookmarks: ["USER-123"],
+      bookmarkedBy: ["dev@jobnet.test"],
+      savedBy: ["user-123"],
+      bookmarksCount: 2,
+      isBookmarked: true,
+      bookmarked: true,
+    };
+    const extraCopy: any = {
+      uniqueId: "post-300",
+      bookmarksList: ["user-123"],
+      bookmarksCount: 2,
+      isBookmarked: true,
+      bookmarked: true,
+    };
+
+    await toggleBookmark(post, "post", { extraTargets: [extraCopy] });
+
+    expect(post.isBookmarked).toBe(false);
+    expect(post.bookmarked).toBe(false);
+    expect(post.bookmarksList).toEqual(["other-user"]);
+    expect(post.bookmarks).toEqual([]);
+    expect(post.bookmarkedBy).toEqual([]);
+    expect(post.savedBy).toEqual([]);
+    expect(post.bookmarksCount).toBe(1);
+    expect(extraCopy.isBookmarked).toBe(false);
+    expect(extraCopy.bookmarked).toBe(false);
+    expect(extraCopy.bookmarksList).toEqual([]);
+    expect(isItemBookmarked(post, ["user-123", "dev@jobnet.test"])).toBe(false);
+    expect(isItemBookmarked(extraCopy, ["user-123"])).toBe(false);
+    expect(clearSpy).toHaveBeenCalled();
+
+    delete (globalThis as any).clearNuxtData;
+  });
+
+  it("reverts optimistic bookmark state including bookmarked flag on API failure", async () => {
+    mockFetch.mockRejectedValue(new Error("Bookmark network error"));
+    const { toggleBookmark } = useContentInteractions();
+
+    const post: any = {
+      uniqueId: "post-err",
+      bookmarksList: ["user-123"],
+      bookmarksCount: 1,
+      isBookmarked: true,
+      bookmarked: true,
+    };
+
+    await toggleBookmark(post, "post");
+
+    expect(post.isBookmarked).toBe(true);
+    expect(post.bookmarked).toBe(true);
+    expect(post.bookmarksList).toEqual(["user-123"]);
+    expect(post.bookmarksCount).toBe(1);
   });
 
   it("computes helper predicates and counts consistently", () => {

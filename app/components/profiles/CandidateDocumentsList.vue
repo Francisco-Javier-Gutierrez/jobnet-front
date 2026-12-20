@@ -127,9 +127,9 @@ defineEmits<{
   (e: "open", url: string, title: string): void;
 }>();
 
-const isCvDoc = (doc: any) => {
-  const name = (doc.name || "").toLowerCase();
-  const meta = (doc.meta || "").toLowerCase();
+const isCvDoc = (doc: Record<string, unknown>) => {
+  const name = (typeof doc.name === "string" ? doc.name : "").toLowerCase();
+  const meta = (typeof doc.meta === "string" ? doc.meta : "").toLowerCase();
   return (
     name.includes("cv") ||
     name.includes("curriculum") ||
@@ -138,14 +138,14 @@ const isCvDoc = (doc: any) => {
   );
 };
 
-const handleDownload = (doc: any) => {
+const handleDownload = (doc: Record<string, unknown>) => {
   if (!props.isOwner && props.candidateId && isCvDoc(doc)) {
     const { notifyCvInteraction } = useCvInteraction();
     notifyCvInteraction(props.candidateId, { action: "DOWNLOAD" });
   }
 };
 
-const handleExternalOpen = (doc: any) => {
+const handleExternalOpen = (doc: Record<string, unknown>) => {
   if (!props.isOwner && props.candidateId && isCvDoc(doc)) {
     const { notifyCvInteraction } = useCvInteraction();
     notifyCvInteraction(props.candidateId, { action: "OPEN" });

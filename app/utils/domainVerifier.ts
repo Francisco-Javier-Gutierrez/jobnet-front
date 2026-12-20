@@ -57,7 +57,7 @@ export function extractEmailDomain(email: string): string {
     return "";
   }
   const parts = email.split("@");
-  return parts[parts.length - 1].toLowerCase().trim();
+  return (parts[parts.length - 1] ?? "").toLowerCase().trim();
 }
 
 /**
