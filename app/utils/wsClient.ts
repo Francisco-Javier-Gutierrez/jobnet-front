@@ -3,7 +3,7 @@ export type WebSocketStatus =
 
 export interface WebSocketClientOptions {
   url: string;
-  onMessage?: (payload: any) => void;
+  onMessage?: (payload: Record<string, unknown>) => void;
   onStatusChange?: (status: WebSocketStatus) => void;
   reconnect?: boolean;
   maxReconnectAttempts?: number;
@@ -14,7 +14,7 @@ export class WebSocketClient {
   private socket: WebSocket | null = null;
   private options: WebSocketClientOptions;
   private reconnectAttempts = 0;
-  private reconnectTimeout: any = null;
+  private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private currentStatus: WebSocketStatus = "disconnected";
 
   constructor(options: WebSocketClientOptions) {
@@ -69,7 +69,7 @@ export class WebSocketClient {
     }
   }
 
-  public send(payload: any): boolean {
+  public send(payload: Record<string, unknown>): boolean {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
       this.socket.send(
         typeof payload === "string" ? payload : JSON.stringify(payload),

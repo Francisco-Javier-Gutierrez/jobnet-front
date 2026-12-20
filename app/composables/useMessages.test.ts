@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ref } from "vue";
 import { setActivePinia, createPinia } from "pinia";
-import { useMessages } from "./useMessages";
+import {
+  useMessages,
+  getMessageDateKey,
+  formatChatDayLabel,
+  formatFullDateTime,
+} from "./useMessages";
 
 const { mockGetSecureViewUrl } = vi.hoisted(() => ({
   mockGetSecureViewUrl: vi.fn(),
@@ -56,12 +61,26 @@ describe("useMessages composable", () => {
   });
 
   it("should format timestamps correctly", () => {
-    const { formatTime } = useMessages();
+    const { formatTime, formatChatListTime } = useMessages();
     expect(formatTime("")).toBe("");
     expect(formatTime("invalid-date")).toBe("");
     const valid = formatTime("2026-11-06T15:30:00.000Z");
     expect(typeof valid).toBe("string");
     expect(valid.length).toBeGreaterThan(0);
+
+    const now = new Date(2026, 10, 27, 14, 0, 0); // Nov 27, 2026 local
+    const todayIso = new Date(2026, 10, 27, 10, 15, 0).toISOString();
+    const yesterdayIso = new Date(2026, 10, 26, 18, 0, 0).toISOString();
+    const olderIso = new Date(2026, 9, 12, 9, 0, 0).toISOString();
+
+    expect(formatChatDayLabel(todayIso, now)).toBe("Hoy");
+    expect(formatChatDayLabel(yesterdayIso, now)).toBe("Ayer");
+    expect(formatChatDayLabel(olderIso, now).length).toBeGreaterThan(0);
+    expect(formatChatListTime(yesterdayIso, now)).toBe("Ayer");
+    expect(formatChatListTime(todayIso, now)).toBe(formatTime(todayIso));
+    expect(getMessageDateKey(todayIso)).toBe("2026-11-27");
+    expect(getMessageDateKey("bad-date")).toBe("");
+    expect(formatFullDateTime(todayIso).length).toBeGreaterThan(0);
   });
 
   it("should validate and identify image extensions accurately", () => {

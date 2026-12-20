@@ -4,8 +4,14 @@
   >
     <div class="mb-6 flex justify-between items-center">
       <div>
+        <span
+          class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
+        >
+          <span class="material-symbols-outlined text-[15px]">forum</span>
+          Mensajería
+        </span>
         <h1
-          class="text-2xl font-bold text-on-background dark:text-slate-100 mb-2"
+          class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-on-background dark:text-slate-100 mb-2"
         >
           Mensajes y Chat Privado
         </h1>
@@ -44,7 +50,7 @@
 
     <!-- Main Chat/ATS Workspace Grid -->
     <div
-      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-sm animate-fadeIn"
+      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fadeIn"
     >
       <ChatList
         v-model:searchQuery="searchQuery"
@@ -70,6 +76,9 @@
         :downloadAttachment="downloadAttachment"
         :isDownloadingAttachment="isDownloadingAttachment"
         :formatTime="formatTime"
+        :formatDayLabel="formatDayLabel"
+        :formatFullDateTime="formatFullDateTime"
+        :getMessageDateKey="getMessageDateKey"
         @back-to-list="activeChat = null"
         @handle-send="handleSend"
         @handle-file-upload="handleFileUpload"
@@ -109,7 +118,6 @@ const {
   handleSend,
   handleFileUpload,
   cancelStagedFile,
-  triggerFileInput,
   isImageUrl,
   openImagePreview,
   openPdfViewer,
@@ -117,5 +125,8 @@ const {
   downloadAttachment,
   isDownloadingAttachment,
   formatTime,
+  formatDayLabel,
+  formatFullDateTime,
+  getMessageDateKey,
 } = useMessages();
 </script>

@@ -5,6 +5,11 @@ import { useActionLoading } from "~/composables/useActionLoading";
 import { getAuthHeaders } from "~/composables/useApiClient";
 import { WebSocketClient, type WebSocketStatus } from "~/utils/wsClient";
 import type { ChatConversation, ChatMessage } from "~/types";
+import { extractApiErrorMessage } from "~/utils/apiError";
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
 
 export interface StagedFile {
   file: File;
@@ -23,16 +28,60 @@ export interface FilePreviewModalState {
   isLoading: boolean;
 }
 
+export function getMessageDateKey(isoString?: string): string {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (isNaN(d.getTime())) return "";
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function formatChatDayLabel(
+  isoString?: string,
+  now: Date = new Date(),
+): string {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (isNaN(d.getTime())) return "";
+
+  const msgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round(
+    (today.getTime() - msgDay.getTime()) / (1000 * 60 * 60 * 24),
+  );
+
+  if (diffDays === 0) return "Hoy";
+  if (diffDays === 1) return "Ayer";
+
+  const options: Intl.DateTimeFormatOptions =
+    d.getFullYear() === now.getFullYear()
+      ? { day: "numeric", month: "short" }
+      : { day: "numeric", month: "short", year: "numeric" };
+
+  return d.toLocaleDateString("es-MX", options);
+}
+
+export function formatFullDateTime(isoString?: string): string {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleString("es-MX", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export const useMessages = () => {
-  const { showError, showSuccess, showInfo } = useAppFeedback();
+  const { showError, showInfo } = useAppFeedback();
   const route = useRoute();
   const config = useRuntimeConfig();
   const { data: session, status } = useAuth();
-  const {
-    uploadFile,
-    uploadError: s3UploadError,
-    getSecureViewUrl,
-  } = useS3Upload();
+  const { uploadFile, getSecureViewUrl } = useS3Upload();
 
   const fileInput = ref<HTMLInputElement | null>(null);
   const isUploading = ref(false);
@@ -110,6 +159,17 @@ export const useMessages = () => {
     }
   };
 
+  const formatChatListTime = (isoString?: string, now: Date = new Date()) => {
+    if (!isoString) return "";
+    const msgKey = getMessageDateKey(isoString);
+    if (!msgKey) return "";
+    const todayKey = getMessageDateKey(now.toISOString());
+    if (msgKey === todayKey) {
+      return formatTime(isoString);
+    }
+    return formatChatDayLabel(isoString, now);
+  };
+
   // Select and load chat messages with AbortController to prevent race conditions
   const selectChat = async (chat: ChatConversation) => {
     // 1. Cancel previous in-flight chat request
@@ -124,16 +184,13 @@ export const useMessages = () => {
     messages.value = [];
 
     try {
-      const token =
-        (session.value as any)?.idToken ||
-        (session.value as any)?.accessToken ||
-        "";
+      const token = session.value?.idToken || session.value?.accessToken || "";
       const headers: Record<string, string> = {};
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
 
-      const data = await $fetch<any[]>(
+      const data = await $fetch<Record<string, unknown>[]>(
         `${config.public.apiUrl}/chats/${chat.jobId}/${chat.candidateId}/messages`,
         {
           headers,
@@ -150,19 +207,27 @@ export const useMessages = () => {
         return;
       }
 
-      messages.value = Array.isArray(data) ? data : [];
+      messages.value = Array.isArray(data)
+        ? (data as unknown as ChatMessage[])
+        : [];
 
       // Update last message in sidebar
       if (messages.value.length > 0) {
         const last = messages.value[messages.value.length - 1];
-        chat.lastMessage =
-          last.text || last.attachmentName || "Archivo adjunto";
-        chat.time = formatTime(last.createdAt);
+        if (last) {
+          chat.lastMessage =
+            last.text || last.attachmentName || "Archivo adjunto";
+          chat.time = formatChatListTime(last.createdAt);
+        }
       }
 
       await scrollToBottom();
-    } catch (e: any) {
-      if (e?.name !== "AbortError") {
+    } catch (e) {
+      const errorName =
+        typeof e === "object" && e !== null
+          ? (e as { name?: unknown }).name
+          : undefined;
+      if (errorName !== "AbortError") {
         console.error("Error loading chat messages:", e);
         messages.value = [];
       }
@@ -185,29 +250,39 @@ export const useMessages = () => {
 
     try {
       const [jobDetail, profile] = await Promise.all([
-        $fetch<any>(`${config.public.apiUrl}/jobs/${jobId}`).catch(() => ({})),
-        $fetch<any>(`${config.public.apiUrl}/profile/${candidateId}`).catch(
-          () => ({}),
-        ),
+        $fetch<Record<string, unknown>>(
+          `${config.public.apiUrl}/jobs/${jobId}`,
+        ).catch((): Record<string, unknown> => ({})),
+        $fetch<Record<string, unknown>>(
+          `${config.public.apiUrl}/profile/${candidateId}`,
+        ).catch((): Record<string, unknown> => ({})),
       ]);
 
       const isCand = !isCompanyRole.value;
       const conversationName = isCand
-        ? jobDetail?.company || jobDetail?.nombreEmpresa || "Organización"
-        : profile?.nombre ||
-          profile?.name ||
+        ? asString(jobDetail?.company) ||
+          asString(jobDetail?.nombreEmpresa) ||
+          "Organización"
+        : asString(profile?.nombre) ||
+          asString(profile?.name) ||
           `Candidato (${candidateId.substring(0, 8)})`;
 
       const newConv: ChatConversation = {
         id: targetId,
         jobId,
         candidateId,
-        companyId: jobDetail?.empresaUuid || jobDetail?.companyId || "",
+        companyId:
+          asString(jobDetail?.empresaUuid) ||
+          asString(jobDetail?.companyId) ||
+          "",
         name: conversationName,
-        jobTitle: jobDetail?.title || jobDetail?.titulo || "Vacante",
+        jobTitle:
+          asString(jobDetail?.title) ||
+          asString(jobDetail?.titulo) ||
+          "Vacante",
         status: "En Contacto",
         lastMessage: lastMsg,
-        time: formatTime(timeIso),
+        time: formatChatListTime(timeIso),
       };
 
       chats.value.unshift(newConv);
@@ -228,20 +303,26 @@ export const useMessages = () => {
       const headers = getAuthHeaders();
 
       const list: ChatConversation[] = [];
-      const allJobs = await $fetch<any[]>(`${config.public.apiUrl}/jobs`, {
-        headers,
-      }).catch(() => []);
+      const allJobs = await $fetch<Record<string, unknown>[]>(
+        `${config.public.apiUrl}/jobs`,
+        {
+          headers,
+        },
+      ).catch(() => []);
 
       const role = (userRole.value || "").toUpperCase();
 
       if (role === "CANDIDATO" || role === "CANDIDATE") {
-        const apps = await $fetch<any[]>(
+        const apps = await $fetch<Record<string, unknown>[]>(
           `${config.public.apiUrl}/applications?candidateId=${userId.value}`,
           { headers },
         ).catch(() => []);
 
         for (const app of apps) {
-          const job = allJobs.find((j) => j.id === app.jobId);
+          const appJobId = asString(app.jobId);
+          const appStatus = asString(app.status);
+          const appliedAt = asString(app.appliedAt);
+          const job = allJobs.find((j) => asString(j.id) === appJobId);
           const statusMap: Record<string, string> = {
             PENDIENTE: "Pendiente",
             EN_CONTACTO: "En Contacto",
@@ -250,15 +331,20 @@ export const useMessages = () => {
             RECHAZADO: "Rechazado",
           };
           list.push({
-            id: `${app.jobId}#${userId.value}`,
-            jobId: app.jobId,
+            id: `${appJobId}#${userId.value}`,
+            jobId: appJobId,
             candidateId: userId.value,
-            companyId: job?.empresaUuid || job?.companyId || "",
-            name: job?.company || job?.nombreEmpresa || "Organización",
-            jobTitle: job?.title || job?.titulo || "Vacante",
-            status: statusMap[app.status] || app.status || "Pendiente",
+            companyId:
+              asString(job?.empresaUuid) || asString(job?.companyId) || "",
+            name:
+              asString(job?.company) ||
+              asString(job?.nombreEmpresa) ||
+              "Organización",
+            jobTitle:
+              asString(job?.title) || asString(job?.titulo) || "Vacante",
+            status: statusMap[appStatus] || appStatus || "Pendiente",
             lastMessage: "",
-            time: new Date(app.appliedAt || Date.now()).toLocaleDateString(),
+            time: new Date(appliedAt || Date.now()).toLocaleDateString(),
           });
         }
       } else {
@@ -268,16 +354,20 @@ export const useMessages = () => {
         );
 
         for (const job of myCompanyJobs) {
-          const apps = await $fetch<any[]>(
-            `${config.public.apiUrl}/jobs/${job.id}/applicants`,
+          const jobIdStr = asString(job.id);
+          const apps = await $fetch<Record<string, unknown>[]>(
+            `${config.public.apiUrl}/jobs/${jobIdStr}/applicants`,
             { headers },
           ).catch(() => []);
 
           for (const app of apps) {
-            const profile = await $fetch<any>(
-              `${config.public.apiUrl}/profile/${app.candidateId}`,
+            const appCandidateId = asString(app.candidateId);
+            const appStatus = asString(app.status);
+            const appliedAt = asString(app.appliedAt);
+            const profile = await $fetch<Record<string, unknown>>(
+              `${config.public.apiUrl}/profile/${appCandidateId}`,
               { headers },
-            ).catch(() => ({}));
+            ).catch((): Record<string, unknown> => ({}));
 
             const statusMap: Record<string, string> = {
               PENDIENTE: "Pendiente",
@@ -288,18 +378,22 @@ export const useMessages = () => {
             };
 
             list.push({
-              id: `${job.id}#${app.candidateId}`,
-              jobId: job.id,
-              candidateId: app.candidateId,
-              companyId: job.empresaUuid || job.companyId || userId.value,
+              id: `${jobIdStr}#${appCandidateId}`,
+              jobId: jobIdStr,
+              candidateId: appCandidateId,
+              companyId:
+                asString(job.empresaUuid) ||
+                asString(job.companyId) ||
+                userId.value,
               name:
-                profile.nombre ||
-                profile.name ||
-                `Candidato (${app.candidateId.substring(0, 8)})`,
-              jobTitle: job.title || job.titulo || "Vacante",
-              status: statusMap[app.status] || app.status || "Pendiente",
+                asString(profile.nombre) ||
+                asString(profile.name) ||
+                `Candidato (${appCandidateId.substring(0, 8)})`,
+              jobTitle:
+                asString(job.title) || asString(job.titulo) || "Vacante",
+              status: statusMap[appStatus] || appStatus || "Pendiente",
               lastMessage: "",
-              time: new Date(app.appliedAt || Date.now()).toLocaleDateString(),
+              time: new Date(appliedAt || Date.now()).toLocaleDateString(),
             });
           }
         }
@@ -329,7 +423,10 @@ export const useMessages = () => {
           await selectChat(found);
         }
       } else if (chats.value.length > 0 && !activeChat.value) {
-        await selectChat(chats.value[0]);
+        const firstChat = chats.value[0];
+        if (firstChat) {
+          await selectChat(firstChat);
+        }
       }
     } catch (e) {
       console.error("Error fetching conversations:", e);
@@ -339,7 +436,7 @@ export const useMessages = () => {
   };
 
   // Handle incoming real-time WebSocket messages
-  const handleWsMessage = (payload: any) => {
+  const handleWsMessage = (payload: Record<string, unknown>) => {
     if (payload.action === "receiveMessage") {
       const {
         messageId,
@@ -377,14 +474,14 @@ export const useMessages = () => {
 
         if (!isDuplicate) {
           messages.value.push({
-            messageId: messageId || null,
-            senderId,
-            text: text || "",
-            attachmentUrl: attachmentUrl || null,
-            attachmentType: attachmentType || null,
-            attachmentName: attachmentName || null,
-            createdAt,
-          });
+            messageId: asString(messageId) || null,
+            senderId: asString(senderId),
+            text: asString(text) || "",
+            attachmentUrl: asString(attachmentUrl) || null,
+            attachmentType: asString(attachmentType) || null,
+            attachmentName: asString(attachmentName) || null,
+            createdAt: asString(createdAt),
+          } as unknown as ChatMessage);
           scrollToBottom();
         }
       }
@@ -392,8 +489,11 @@ export const useMessages = () => {
       // Update sidebar
       const existingChat = chats.value.find((c) => c.id === targetChatId);
       if (existingChat) {
-        existingChat.lastMessage = text || attachmentName || "Archivo adjunto";
-        existingChat.time = formatTime(createdAt);
+        existingChat.lastMessage =
+          asString(text) || asString(attachmentName) || "Archivo adjunto";
+        existingChat.time = formatChatListTime(
+          typeof createdAt === "string" ? createdAt : undefined,
+        );
         // Bump conversation to the top
         chats.value = [
           existingChat,
@@ -402,10 +502,10 @@ export const useMessages = () => {
       } else {
         // Conversation not yet in list; fetch metadata and insert
         fetchNewChatDetails(
-          jobId,
-          candidateId,
-          text || attachmentName || "Archivo adjunto",
-          createdAt,
+          asString(jobId),
+          asString(candidateId),
+          asString(text) || asString(attachmentName) || "Archivo adjunto",
+          asString(createdAt),
         );
       }
     }
@@ -414,10 +514,7 @@ export const useMessages = () => {
   // Connect to WebSocket using resilient WebSocketClient
   const connectWebSocket = () => {
     if (status.value !== "authenticated") return;
-    const token =
-      (session.value as any)?.idToken ||
-      (session.value as any)?.accessToken ||
-      "";
+    const token = session.value?.idToken || session.value?.accessToken || "";
 
     if (!token) return;
 
@@ -506,7 +603,7 @@ export const useMessages = () => {
 
   const isImageUrl = (url?: string) => {
     if (!url) return false;
-    const cleanUrl = url.split("?")[0];
+    const cleanUrl = url.split("?")[0] ?? url;
     return /\.(jpg|jpeg|png|webp|gif)$/i.test(cleanUrl);
   };
 
@@ -590,7 +687,7 @@ export const useMessages = () => {
     const text = newMessage.value.trim();
     const timestamp = new Date().toISOString();
     const messageId = crypto.randomUUID();
-    let attachmentData: any = null;
+    let attachmentData: Record<string, unknown> | null = null;
 
     // 1. If a file is staged, upload to S3 first
     if (stagedFile.value) {
@@ -615,10 +712,10 @@ export const useMessages = () => {
           isUploading.value = false;
           return;
         }
-      } catch (err: any) {
+      } catch (err) {
         showError(
           "Error al adjuntar",
-          `Error al subir archivo: ${err.message || err}`,
+          `Error al subir archivo: ${extractApiErrorMessage(err, "Error desconocido")}`,
         );
         isUploading.value = false;
         return;
@@ -635,9 +732,9 @@ export const useMessages = () => {
       createdAt: timestamp,
       ...(attachmentData
         ? {
-            attachmentUrl: attachmentData.url,
-            attachmentType: attachmentData.type,
-            attachmentName: attachmentData.name,
+            attachmentUrl: asString(attachmentData.url) || null,
+            attachmentType: asString(attachmentData.type) || null,
+            attachmentName: asString(attachmentData.name) || null,
           }
         : {}),
     };
@@ -645,8 +742,8 @@ export const useMessages = () => {
     // Optimistically push to local UI
     messages.value.push(msgPayload);
     activeChat.value.lastMessage =
-      text || attachmentData?.name || "Archivo adjunto";
-    activeChat.value.time = formatTime(timestamp);
+      text || asString(attachmentData?.name) || "Archivo adjunto";
+    activeChat.value.time = formatChatListTime(timestamp);
 
     newMessage.value = "";
     await scrollToBottom();
@@ -675,15 +772,12 @@ export const useMessages = () => {
 
   const sendRestHttpFallback = async (
     text: string,
-    attachment: any,
+    attachment: Record<string, unknown> | null,
     messageId: string,
   ) => {
     if (!activeChat.value) return;
     try {
-      const token =
-        (session.value as any)?.idToken ||
-        (session.value as any)?.accessToken ||
-        "";
+      const token = session.value?.idToken || session.value?.accessToken || "";
       const headers: Record<string, string> = {};
       if (token) {
         headers.Authorization = `Bearer ${token}`;
@@ -755,5 +849,9 @@ export const useMessages = () => {
     downloadAttachment,
     isDownloadingAttachment,
     formatTime,
+    formatChatListTime,
+    formatDayLabel: formatChatDayLabel,
+    formatFullDateTime,
+    getMessageDateKey,
   };
 };

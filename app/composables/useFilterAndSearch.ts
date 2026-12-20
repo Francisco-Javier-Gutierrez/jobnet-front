@@ -3,13 +3,13 @@ export interface FilterOptions<T> {
   debounceMs?: number;
 }
 
-export function useFilterAndSearch<T extends Record<string, any>>(
+export function useFilterAndSearch<T extends Record<string, unknown>>(
   items: Ref<T[]> | T[],
   options: FilterOptions<T> = {},
 ) {
   const searchQuery = ref("");
   const debouncedQuery = ref("");
-  const activeFilters = ref<Record<string, any>>({});
+  const activeFilters = ref<Record<string, unknown>>({});
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   const debounceMs = options.debounceMs ?? 250;
@@ -70,7 +70,7 @@ export function useFilterAndSearch<T extends Record<string, any>>(
     return result;
   });
 
-  function setFilter(key: string, value: any) {
+  function setFilter(key: string, value: Record<string, unknown>) {
     activeFilters.value = {
       ...activeFilters.value,
       [key]: value,
@@ -89,13 +89,15 @@ export function useFilterAndSearch<T extends Record<string, any>>(
     activeFilters.value = {};
   }
 
-  function getNestedValue(obj: any, path: string): any {
-    return path
-      .split(".")
-      .reduce(
-        (acc, part) => (acc && acc[part] !== undefined ? acc[part] : null),
-        obj,
-      );
+  function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
+    let current: unknown = obj;
+    for (const part of path.split(".")) {
+      if (typeof current !== "object" || current === null) return null;
+      const record = current as Record<string, unknown>;
+      if (record[part] === undefined) return null;
+      current = record[part];
+    }
+    return current ?? null;
   }
 
   return {

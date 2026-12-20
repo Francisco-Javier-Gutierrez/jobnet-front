@@ -1,5 +1,6 @@
 import { useS3Upload } from "~/composables/useS3Upload";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export interface PendingAttachment {
   url: string;
@@ -21,7 +22,7 @@ export const useChatAttachments = (folderName: string = "chat") => {
 
   const isImageUrl = (url?: string) => {
     if (!url) return false;
-    const cleanUrl = url.split("?")[0];
+    const cleanUrl = url.split("?")[0] ?? url;
     return /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(cleanUrl);
   };
 
@@ -86,9 +87,12 @@ export const useChatAttachments = (folderName: string = "chat") => {
       } else if (s3UploadError.value) {
         showError("Error", `Error al subir archivo: ${s3UploadError.value}`);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error(`Error uploading file to S3 (${folderName}):`, err);
-      showError("Error", `Error al subir el archivo: ${err.message || err}`);
+      showError(
+        "Error",
+        `Error al subir el archivo: ${extractApiErrorMessage(err, "Error desconocido")}`,
+      );
     } finally {
       isUploading.value = false;
       if (fileInput.value) fileInput.value.value = "";

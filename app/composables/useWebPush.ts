@@ -1,4 +1,5 @@
 import { ref, computed, onMounted, getCurrentInstance } from "vue";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 export type PushPermissionState =
   "default" | "granted" | "denied" | "unsupported";
@@ -26,9 +27,7 @@ export const useWebPush = () => {
   const loading = ref(false);
   const error = ref<string | null>(null);
 
-  const currentUserId = computed(
-    () => (authSession.value?.user as any)?.id || null,
-  );
+  const currentUserId = computed(() => authSession.value?.user?.id || null);
 
   const checkSupportAndState = async () => {
     if (typeof window === "undefined") return;
@@ -58,9 +57,12 @@ export const useWebPush = () => {
       await navigator.serviceWorker.ready;
       const existingSub = await registration.pushManager.getSubscription();
       isSubscribed.value = !!existingSub;
-    } catch (err: any) {
+    } catch (err) {
       console.error("[useWebPush] Error checking push state:", err);
-      error.value = err?.message || "Error al verificar suscripción push";
+      error.value = extractApiErrorMessage(
+        err,
+        "Error al verificar suscripción push",
+      );
     }
   };
 
@@ -99,9 +101,12 @@ export const useWebPush = () => {
       const registration = await navigator.serviceWorker.ready;
 
       // 3. Obtener o crear la suscripción Push con la clave VAPID pública
+      const configuredVapidKey = (config.public as Record<string, unknown>)
+        .vapidPublicKey;
       const vapidKey =
-        (config.public as any).vapidPublicKey ||
-        "BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok";
+        typeof configuredVapidKey === "string" && configuredVapidKey
+          ? configuredVapidKey
+          : "BOIrktuQCHHiOWcKICA7YEwdKJf8WNYCmBS_PI338wnaB9VqXPQfCRwTN5NLYokujXBp5pdD83av6DACG2rAYok";
 
       const convertedKey = urlBase64ToUint8Array(vapidKey);
 
@@ -109,7 +114,7 @@ export const useWebPush = () => {
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: convertedKey,
+          applicationServerKey: convertedKey as unknown as BufferSource,
         });
       }
 
@@ -136,10 +141,12 @@ export const useWebPush = () => {
 
       isSubscribed.value = true;
       return true;
-    } catch (err: any) {
+    } catch (err) {
       console.error("[useWebPush] Subscription error:", err);
-      error.value =
-        err?.message || "Error al suscribirse a notificaciones push";
+      error.value = extractApiErrorMessage(
+        err,
+        "Error al suscribirse a notificaciones push",
+      );
       return false;
     } finally {
       loading.value = false;
@@ -184,9 +191,12 @@ export const useWebPush = () => {
 
       isSubscribed.value = false;
       return true;
-    } catch (err: any) {
+    } catch (err) {
       console.error("[useWebPush] Unsubscribe error:", err);
-      error.value = err?.message || "Error al desactivar notificaciones";
+      error.value = extractApiErrorMessage(
+        err,
+        "Error al desactivar notificaciones",
+      );
       return false;
     } finally {
       loading.value = false;
