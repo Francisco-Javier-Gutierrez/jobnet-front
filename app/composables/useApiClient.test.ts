@@ -5,6 +5,7 @@ import {
   apiFetch,
   apiClient,
   useApiClient,
+  setAuthSessionSnapshot,
 } from "./useApiClient";
 
 describe("useApiClient Composable", () => {
@@ -42,6 +43,7 @@ describe("useApiClient Composable", () => {
   });
 
   afterEach(() => {
+    setAuthSessionSnapshot(null);
     (globalThis as any).$fetch = originalFetch;
     (globalThis as any).useAuth = originalUseAuth;
     (globalThis as any).useRuntimeConfig = originalUseRuntimeConfig;
@@ -137,6 +139,26 @@ describe("useApiClient Composable", () => {
 
       (globalThis as any).useAuth = vi.fn(() => ({}));
       expect(getAuthHeaders()).toEqual({});
+    });
+
+    it("should fall back to the cached session snapshot outside setup context", () => {
+      setAuthSessionSnapshot({
+        idToken: "cached-id-token",
+        user: {
+          id: "usr-org-1",
+          tipoUsuario: "ORGANIZACION",
+          email: "org@jobnet.com",
+        },
+      });
+      (globalThis as any).useAuth = () => {
+        throw new Error("Nuxt instance unavailable");
+      };
+
+      const headers = getAuthHeaders();
+      expect(headers.Authorization).toBe("Bearer cached-id-token");
+      expect(headers["x-user-id"]).toBe("usr-org-1");
+      expect(headers["x-user-role"]).toBe("ORGANIZACION");
+      expect(headers["x-user-email"]).toBe("org@jobnet.com");
     });
   });
 

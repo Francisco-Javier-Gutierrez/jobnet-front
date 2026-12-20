@@ -1,10 +1,11 @@
+import { createError } from "h3";
 import { getErrorDebugMessage } from "../../utils/proxyError";
+import { getBackendAuthHeaders } from "../../utils/backendAuth";
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
-  const authHeader = getHeader(event, "authorization");
-  const userRoleHeader = (
-    getHeader(event, "x-user-role") || "MODERATOR"
-  ).toUpperCase();
+  const headers = await getBackendAuthHeaders(event);
+  const userRoleHeader = (headers["x-user-role"] || "").toUpperCase();
 
   // 1. Role verification: ONLY MODERATOR or ADMIN allowed
   if (
@@ -26,10 +27,7 @@ export default defineEventHandler(async (event) => {
       anomalies?: unknown[];
     }>(`${config.public.apiUrl}/moderator/concurrency-alerts`, {
       method: "GET",
-      headers: {
-        ...(authHeader ? { Authorization: authHeader } : {}),
-        "x-user-role": userRoleHeader,
-      },
+      headers,
     });
 
     if (backendData?.success && backendData?.anomalies) {

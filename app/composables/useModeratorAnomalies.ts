@@ -1,5 +1,6 @@
 import { ref, computed } from "vue";
 import { useFetch, useAuth } from "#imports";
+import { getAuthHeaders } from "~/composables/useApiClient";
 import type { AnomalyAlert } from "./useAdminAnalytics";
 
 export function useModeratorAnomalies() {
@@ -21,9 +22,7 @@ export function useModeratorAnomalies() {
     error: fetchError,
     refresh,
   } = useFetch<Record<string, unknown>>("/api/moderator/concurrency-alerts", {
-    headers: computed(() => ({
-      "x-user-role": userRole.value || "MODERATOR",
-    })),
+    headers: computed(() => getAuthHeaders()),
     lazy: false,
   });
 

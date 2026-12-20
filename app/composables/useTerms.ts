@@ -1,6 +1,7 @@
 import { ref } from "vue";
-import { useRuntimeConfig, useAuth } from "#imports";
+import { useRuntimeConfig } from "#imports";
 import { extractApiErrorMessage } from "~/utils/apiError";
+import { getAuthHeaders } from "~/composables/useApiClient";
 
 export interface TermsVersionData {
   version: string;
@@ -29,25 +30,6 @@ interface TermsHistoryResponse {
 export function useTerms() {
   const config = useRuntimeConfig();
   const apiUrl = config.public.apiUrl;
-  let auth: ReturnType<typeof useAuth> | null = null;
-  try {
-    auth = useAuth();
-  } catch {
-    // In test environment useAuth might not be defined
-  }
-
-  const getAuthHeaders = (): Record<string, string> => {
-    const session = auth?.data?.value;
-    const token = session?.idToken || session?.accessToken;
-    const role = session?.user?.tipoUsuario || session?.tipoUsuario || "ADMIN";
-    const headers: Record<string, string> = {
-      "x-user-role": role,
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-    return headers;
-  };
 
   const currentTerms = ref<TermsVersionData>({
     version: "1.0.0",

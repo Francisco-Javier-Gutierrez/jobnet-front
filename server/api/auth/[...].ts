@@ -540,6 +540,7 @@ export default NuxtAuthHandler({
               {
                 method: "POST",
                 headers: {
+                  Authorization: `Bearer ${idToken}`,
                   "x-user-id": effectiveUserId,
                   "x-user-role": "CANDIDATO",
                 },
@@ -580,6 +581,7 @@ export default NuxtAuthHandler({
                 await $fetch(`${config.public.apiUrl}/profile/${userId}`, {
                   method: "POST",
                   headers: {
+                    Authorization: `Bearer ${idToken}`,
                     "x-user-id": userId,
                     "x-user-role": cognitoRole || "CANDIDATO",
                   },
@@ -602,6 +604,7 @@ export default NuxtAuthHandler({
               await $fetch(`${config.public.apiUrl}/profile/${userId}`, {
                 method: "POST",
                 headers: {
+                  Authorization: `Bearer ${idToken}`,
                   "x-user-id": userId,
                   "x-user-role": cognitoRole,
                 },

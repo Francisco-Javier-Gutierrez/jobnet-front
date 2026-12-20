@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { extractApiErrorMessage } from "~/utils/apiError";
+import { getAuthHeaders } from "~/composables/useApiClient";
 
 export interface CatalogItem {
   id: string;
@@ -31,6 +32,7 @@ export const useCatalogStore = defineStore("catalog", {
       try {
         const data = await $fetch<CatalogItem[]>(
           `${config.public.apiUrl}/catalog`,
+          { headers: getAuthHeaders() },
         );
         if (Array.isArray(data)) {
           this.items = data;
@@ -73,6 +75,7 @@ export const useCatalogStore = defineStore("catalog", {
           `${config.public.apiUrl}/catalog`,
           {
             method: "POST",
+            headers: getAuthHeaders(),
             body: { name: cleanName, category },
           },
         );
@@ -126,6 +129,7 @@ export const useCatalogStore = defineStore("catalog", {
         try {
           await $fetch(`${config.public.apiUrl}/moderator/skills/suggestions`, {
             method: "POST",
+            headers: getAuthHeaders(),
             body: item,
           });
           this.pendingSuggestionsQueue.shift();
@@ -182,6 +186,7 @@ export const useCatalogStore = defineStore("catalog", {
           `${config.public.apiUrl}/catalog/${id}`,
           {
             method: "PUT",
+            headers: getAuthHeaders(),
             body: { name: cleanName },
           },
         );
@@ -203,6 +208,7 @@ export const useCatalogStore = defineStore("catalog", {
       try {
         await $fetch(`${config.public.apiUrl}/catalog/${id}`, {
           method: "DELETE",
+          headers: getAuthHeaders(),
         });
         this.items = this.items.filter((item) => item.id !== id);
         return true;

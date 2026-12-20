@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { extractApiErrorMessage } from "~/utils/apiError";
+import { getAuthHeaders } from "~/composables/useApiClient";
 
 export const useUploadStore = defineStore("upload", {
   state: () => ({
@@ -115,6 +116,7 @@ export const useUploadStore = defineStore("upload", {
               userId: userId || "anonymous",
               size: file.size,
             },
+            headers: getAuthHeaders(),
           },
         );
 
@@ -192,6 +194,7 @@ export const useUploadStore = defineStore("upload", {
             params: {
               url: keyOrUrl,
             },
+            headers: getAuthHeaders(),
           },
         );
         return res?.url || keyOrUrl;

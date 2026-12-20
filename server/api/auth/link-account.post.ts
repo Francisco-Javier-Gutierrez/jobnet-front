@@ -47,11 +47,20 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  const idToken = authResult?.IdToken || "";
+  if (!idToken) {
+    throw createError({
+      statusCode: 401,
+      statusMessage:
+        "No se pudo completar la autenticación nativa para vincular las cuentas. Si la cuenta tiene MFA, inicia sesión con tu correo y contraseña e inténtalo de nuevo.",
+    });
+  }
+
   // 2. Extraer el UUID nativo del usuario a partir del IdToken
   let nativeUserId = "";
-  if (authResult?.IdToken) {
+  if (idToken) {
     try {
-      const payloadBase64 = authResult.IdToken.split(".")[1] || "";
+      const payloadBase64 = idToken.split(".")[1] || "";
       const payload = JSON.parse(
         Buffer.from(payloadBase64, "base64").toString("ascii"),
       );
@@ -93,6 +102,7 @@ export default defineEventHandler(async (event) => {
     {
       method: "POST",
       headers: {
+        Authorization: `Bearer ${idToken}`,
         "x-user-id": nativeUserId,
         "x-user-role": "CANDIDATO",
       },

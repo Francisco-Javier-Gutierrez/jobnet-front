@@ -274,6 +274,7 @@
 
 <script setup lang="ts">
 import type { Job } from "~/types";
+import { getAuthHeaders } from "~/composables/useApiClient";
 
 interface RawVacancy extends Job {
   fechaCierre?: string;
@@ -338,6 +339,7 @@ const fetchVacancies = async () => {
   try {
     const allJobs = await $fetch<RawVacancy[]>(
       `${config.public.apiUrl}/jobs?companyId=${encodeURIComponent(targetCompanyId)}`,
+      { headers: getAuthHeaders() },
     ).catch(() => [] as RawVacancy[]);
     const filtered: RawVacancy[] = Array.isArray(allJobs) ? allJobs : [];
 
@@ -348,6 +350,7 @@ const fetchVacancies = async () => {
         try {
           const apps = await $fetch<unknown[]>(
             `${config.public.apiUrl}/jobs/${j.id}/applicants`,
+            { headers: getAuthHeaders() },
           ).catch(() => []);
           count = apps.length;
         } catch (e) {}
@@ -392,17 +395,6 @@ const fetchVacancies = async () => {
 onMounted(() => {
   fetchVacancies();
 });
-
-const getAuthHeaders = () => {
-  const token = session.value?.idToken || session.value?.accessToken || "";
-  const userId = companyId.value;
-  const headers: Record<string, string> = {
-    "x-user-id": userId,
-    "x-user-role": session.value?.user?.role || "ORGANIZACION",
-  };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  return headers;
-};
 
 const { isPending: isJobPending, runWithLoading: runJobWithLoading } =
   useActionLoading();
