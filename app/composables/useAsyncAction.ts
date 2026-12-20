@@ -1,17 +1,26 @@
+import { extractApiErrorMessage } from "~/utils/apiError";
+
+function toErrorRecord(error: unknown): Record<string, unknown> {
+  if (typeof error === "object" && error !== null) {
+    return error as Record<string, unknown>;
+  }
+  return { message: typeof error === "string" ? error : String(error ?? "") };
+}
+
 export interface AsyncActionOptions<T> {
   successTitle?: string;
   successMessage?: string | ((result: T) => string);
   errorTitle?: string;
-  errorMessage?: string | ((error: any) => string);
+  errorMessage?: string | ((error: Record<string, unknown>) => string);
   showSuccessFeedback?: boolean;
   showErrorFeedback?: boolean;
   onSuccess?: (result: T) => void;
-  onError?: (error: any) => void;
+  onError?: (error: Record<string, unknown>) => void;
 }
 
-export function useAsyncAction<T = any>() {
+export function useAsyncAction<T = unknown>() {
   const isLoading = ref(false);
-  const error = ref<any>(null);
+  const error = ref<Record<string, unknown> | null>(null);
   const data = ref<T | null>(null);
 
   async function execute(
@@ -36,7 +45,7 @@ export function useAsyncAction<T = any>() {
 
     try {
       const res = await asyncFn();
-      data.value = res as any;
+      data.value = res;
 
       if (showSuccessFeedback && (successMessage || successTitle)) {
         const msg =
@@ -51,22 +60,25 @@ export function useAsyncAction<T = any>() {
       }
 
       return res;
-    } catch (err: any) {
-      error.value = err;
+    } catch (err) {
+      const errorRecord = toErrorRecord(err);
+      error.value = errorRecord;
       console.error("Async Action Error:", err);
 
       if (showErrorFeedback) {
         const msg =
           typeof errorMessage === "function"
-            ? errorMessage(err)
+            ? errorMessage(errorRecord)
             : errorMessage ||
-              err.message ||
-              "Ocurrió un error al procesar la solicitud";
+              extractApiErrorMessage(
+                err,
+                "Ocurrió un error al procesar la solicitud",
+              );
         showError(errorTitle, msg);
       }
 
       if (onError) {
-        onError(err);
+        onError(errorRecord);
       }
 
       return null;

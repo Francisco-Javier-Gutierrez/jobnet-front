@@ -15,7 +15,7 @@ const route = useRoute();
 const { data: sessionData } = useAuth();
 
 const userRole = computed(() => {
-  return ((sessionData.value?.user as any)?.tipoUsuario || "").toUpperCase();
+  return (sessionData.value?.user?.tipoUsuario || "").toUpperCase();
 });
 
 const targetPath =

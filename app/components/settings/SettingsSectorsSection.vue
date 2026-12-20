@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
     <h2
       class="text-base font-bold text-on-background mb-1 flex items-center gap-2"
@@ -23,7 +23,7 @@
       <span
         v-for="sector in sectors"
         :key="sector"
-        class="bg-tertiary/10 dark:bg-tertiary/20 text-tertiary dark:text-inverse-primary border border-tertiary/20 dark:border-tertiary/40 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 font-bold shadow-sm"
+        class="bg-tertiary/10 dark:bg-tertiary/20 text-tertiary dark:text-inverse-primary border border-tertiary/20 dark:border-tertiary/40 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 font-bold shadow-soft"
       >
         {{ sector }}
         <button

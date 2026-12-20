@@ -5,8 +5,7 @@
     <h2
       class="text-base font-bold text-on-background flex items-center gap-2 border-b border-outline-variant/40 pb-3"
     >
-      <span
-        class="material-symbols-outlined text-indigo-600 dark:text-indigo-400"
+      <span class="material-symbols-outlined text-indigo-600 dark:text-primary"
         >business</span
       >
       Edición de Perfil Corporativo
@@ -109,14 +108,14 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   descripcion: string;
   mision: string;
   vision: string;
   beneficios: string;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
   (e: "update:descripcion", value: string): void;
   (e: "update:mision", value: string): void;
   (e: "update:vision", value: string): void;

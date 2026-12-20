@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-5 shadow-sm"
+    class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-5 shadow-soft"
   >
     <!-- Header with Dynamic Counter -->
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -44,7 +44,7 @@
         @click="activeMode = 'pdf'"
         :class="
           activeMode === 'pdf'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'text-on-surface-variant hover:text-on-background font-medium'
         "
         class="flex-1 py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-2 cursor-pointer"
@@ -58,7 +58,7 @@
         @click="activeMode = 'verifiable_link'"
         :class="
           activeMode === 'verifiable_link'
-            ? 'bg-primary text-white shadow-sm font-bold'
+            ? 'bg-primary text-white shadow-soft font-bold'
             : 'text-on-surface-variant hover:text-on-background font-medium'
         "
         class="flex-1 py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-2 cursor-pointer"
@@ -181,7 +181,7 @@
             type="button"
             @click="uploadAndAddFile"
             :disabled="!selectedFile || isUploading"
-            class="bg-primary hover:bg-primary-container disabled:bg-primary/40 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+            class="bg-primary hover:bg-primary-container disabled:bg-primary/40 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-soft active:scale-95 cursor-pointer"
           >
             <span
               v-if="isUploading"
@@ -265,7 +265,7 @@
           type="button"
           @click="addVerifiableLink"
           :disabled="!externalTitle.trim() || !externalUrl.trim()"
-          class="bg-primary hover:bg-primary-container disabled:bg-primary/40 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+          class="bg-primary hover:bg-primary-container disabled:bg-primary/40 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-soft active:scale-95 cursor-pointer"
         >
           <span class="material-symbols-outlined text-sm">verified</span>
           <span>Registrar Enlace Verificable</span>
@@ -445,6 +445,7 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
 import { useS3Upload } from "~/composables/useS3Upload";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import { useActionLoading } from "~/composables/useActionLoading";
@@ -455,7 +456,7 @@ const MAX_ADDITIONAL_PDFS = 5;
 
 const props = withDefaults(
   defineProps<{
-    documentosAdicionales?: AdditionalDoc[] | Record<string, any>;
+    documentosAdicionales?: AdditionalDoc[] | Record<string, unknown>;
   }>(),
   {
     documentosAdicionales: () => [],
@@ -506,14 +507,23 @@ const docList = computed<AdditionalDoc[]>(() => {
   const raw = props.documentosAdicionales;
   if (Array.isArray(raw)) return raw;
   if (raw && typeof raw === "object") {
-    return Object.entries(raw).map(([name, item]: [string, any]) => ({
-      name,
-      nombre: name,
-      url: typeof item === "string" ? item : item?.url || "",
-      type: (typeof item === "string" ? item : item?.url || "").includes(".pdf")
-        ? "pdf"
-        : "link",
-    }));
+    return Object.entries(raw).map(([name, item]) => {
+      const url =
+        typeof item === "string"
+          ? item
+          : item &&
+              typeof item === "object" &&
+              "url" in item &&
+              typeof item.url === "string"
+            ? item.url
+            : "";
+      return {
+        name,
+        nombre: name,
+        url,
+        type: url.includes(".pdf") ? "pdf" : "link",
+      };
+    });
   }
   return [];
 });
@@ -556,14 +566,16 @@ function onFileDrop(e: DragEvent) {
   isDragging.value = false;
   if (isUploading.value || isPdfLimitReached.value) return;
   const files = e.dataTransfer?.files;
-  if (!files || files.length === 0) return;
-  validateAndSelectFile(files[0]);
+  const file = files?.[0];
+  if (!file) return;
+  validateAndSelectFile(file);
 }
 
 function handleFileSelected(e: Event) {
   const target = e.target as HTMLInputElement;
-  if (!target.files || target.files.length === 0) return;
-  validateAndSelectFile(target.files[0]);
+  const file = target.files?.[0];
+  if (!file) return;
+  validateAndSelectFile(file);
 }
 
 function validateAndSelectFile(file: File) {
@@ -658,8 +670,11 @@ async function uploadAndAddFile() {
     } else {
       docError.value = "Error al completar la carga segura a S3.";
     }
-  } catch (err: any) {
-    docError.value = err.message || "Error al subir el documento.";
+  } catch (err) {
+    docError.value = extractApiErrorMessage(
+      err,
+      "Error al subir el documento.",
+    );
   } finally {
     uploadProgress.value = "";
   }

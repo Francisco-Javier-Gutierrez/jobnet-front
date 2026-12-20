@@ -42,7 +42,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span
-                class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800"
+                class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-primary/15 text-indigo-700 dark:text-primary px-2 py-0.5 rounded-md border border-indigo-200 dark:border-primary/20"
               >
                 {{ doc.tipo || "Certificación Corporativa" }}
               </span>
@@ -60,7 +60,7 @@
           <button
             type="button"
             @click="$emit('previewDoc', doc)"
-            class="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 font-bold text-xs rounded-lg transition flex items-center gap-1 shadow-sm active:scale-95"
+            class="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-indigo-600 dark:text-primary font-bold text-xs rounded-lg transition flex items-center gap-1 shadow-sm active:scale-95"
           >
             <span class="material-symbols-outlined text-sm">visibility</span>
             Visualizar
@@ -117,7 +117,7 @@
       </div>
 
       <div
-        @click="$refs.docFileInput.click()"
+        @click="triggerDocFileSelect"
         @dragover.prevent="docDragOver = true"
         @dragleave.prevent="docDragOver = false"
         @drop.prevent="handleDocDrop"
@@ -130,7 +130,7 @@
       >
         <div v-if="uploadStore.uploading" class="w-full max-w-xs space-y-2">
           <div
-            class="flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400"
+            class="flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-primary"
           >
             <span>{{ uploadStore.uploadProgress }}</span>
           </div>
@@ -204,6 +204,10 @@ const nuevoDocNombre = ref("");
 const docDragOver = ref(false);
 const docError = ref("");
 const docFileInput = ref<HTMLInputElement | null>(null);
+
+const triggerDocFileSelect = () => {
+  docFileInput.value?.click();
+};
 
 const removeDoc = (index: number) => {
   const newDocs = [...props.documentosCorporativos];
