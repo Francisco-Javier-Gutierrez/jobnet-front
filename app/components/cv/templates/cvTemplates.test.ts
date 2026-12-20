@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
+import type { Component } from "vue";
 import type { CvData, CvOptions } from "~/types/cv";
 import TemplateCompactOnePage from "./TemplateCompactOnePage.vue";
 import TemplateCreative from "./TemplateCreative.vue";
@@ -58,7 +59,11 @@ function makeOptions(fontSize: CvOptions["fontSize"]): CvOptions {
   };
 }
 
-const TEMPLATES = [
+const TEMPLATES: ReadonlyArray<{
+  name: string;
+  component: Component;
+  compact: boolean;
+}> = [
   {
     name: "TemplateCompactOnePage",
     component: TemplateCompactOnePage,
@@ -82,7 +87,7 @@ const TEMPLATES = [
     compact: false,
   },
   { name: "TemplateStandard", component: TemplateStandard, compact: false },
-] as const;
+];
 
 describe("CV Templates Typography & US Letter Layout Consistency", () => {
   it.each(TEMPLATES)(
