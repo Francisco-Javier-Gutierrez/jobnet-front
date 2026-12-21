@@ -69,27 +69,57 @@
           Verificando método de autenticación de tu cuenta...
         </div>
 
-        <div v-else-if="needsPassword" class="pt-1 space-y-2">
-          <label
-            for="delete-account-password"
-            class="block text-xs font-bold tracking-wider text-on-background dark:text-slate-200"
+        <div v-else-if="needsPassword" class="pt-1 space-y-3">
+          <div class="space-y-2">
+            <label
+              for="delete-account-password"
+              class="block text-xs font-bold tracking-wider text-on-background dark:text-slate-200"
+            >
+              Contraseña actual de JobNet
+            </label>
+            <AppPasswordInput
+              id="delete-account-password"
+              v-model="password"
+              autocomplete="current-password"
+              :disabled="loading"
+              input-class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 pr-11 text-sm text-on-background dark:text-slate-100 outline-none focus:border-red-500 transition"
+            />
+            <p
+              v-if="effectiveIsLinkedAccount"
+              class="text-[11px] text-amber-700 dark:text-amber-300"
+            >
+              Tu cuenta está vinculada con Google, pero conserva contraseña
+              local en JobNet y es obligatorio validarla.
+            </p>
+          </div>
+
+          <div
+            v-if="mfaRequired"
+            data-testid="delete-account-mfa-section"
+            class="space-y-2"
           >
-            Contraseña actual de JobNet
-          </label>
-          <AppPasswordInput
-            id="delete-account-password"
-            v-model="password"
-            autocomplete="current-password"
-            :disabled="loading"
-            input-class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 pr-11 text-sm text-on-background dark:text-slate-100 outline-none focus:border-red-500 transition"
-          />
-          <p
-            v-if="effectiveIsLinkedAccount"
-            class="text-[11px] text-amber-700 dark:text-amber-300"
-          >
-            Tu cuenta está vinculada con Google, pero conserva contraseña local
-            en JobNet y es obligatorio validarla.
-          </p>
+            <label
+              for="delete-account-mfa-code"
+              class="block text-xs font-bold tracking-wider text-on-background dark:text-slate-200"
+            >
+              Código de verificación MFA
+            </label>
+            <input
+              id="delete-account-mfa-code"
+              v-model="mfaCode"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="8"
+              :disabled="loading"
+              placeholder="123456"
+              class="w-full bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/40 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-on-background dark:text-slate-100 outline-none focus:border-red-500 transition tracking-[0.3em]"
+            />
+            <p class="text-[11px] text-amber-700 dark:text-amber-300">
+              Tu cuenta tiene MFA activo. Ingresa el código de tu aplicación de
+              autenticación o SMS para confirmar la eliminación.
+            </p>
+          </div>
         </div>
 
         <div
@@ -178,6 +208,8 @@ const { data: sessionData, signOut } = useAuth();
 const isModalOpen = ref(false);
 const confirmText = ref("");
 const password = ref("");
+const mfaCode = ref("");
+const mfaRequired = ref(false);
 const loading = ref(false);
 const checkingRequirements = ref(false);
 const errorMessage = ref("");
@@ -227,12 +259,35 @@ const canConfirm = computed(() => {
   const phraseValid = confirmText.value.trim().toUpperCase() === "ELIMINAR";
   const passwordValid =
     !needsPassword.value || password.value.trim().length > 0;
-  return phraseValid && passwordValid;
+  const mfaValid = !mfaRequired.value || mfaCode.value.trim().length >= 6;
+  return phraseValid && passwordValid && mfaValid;
 });
+
+const isMfaRequiredError = (err: unknown): boolean => {
+  const record = err as Record<string, unknown> | null | undefined;
+  const candidates = [
+    (record?.data as Record<string, unknown> | undefined)?.data,
+    record?.data,
+    (record as { response?: { _data?: Record<string, unknown> } } | undefined)
+      ?.response?._data,
+    (
+      (record as { response?: { _data?: { data?: Record<string, unknown> } } })
+        ?.response?._data as Record<string, unknown> | undefined
+    )?.data,
+  ];
+  return candidates.some(
+    (candidate) =>
+      typeof candidate === "object" &&
+      candidate !== null &&
+      (candidate as Record<string, unknown>).code === "MFA_REQUIRED",
+  );
+};
 
 const openModal = async () => {
   confirmText.value = "";
   password.value = "";
+  mfaCode.value = "";
+  mfaRequired.value = false;
   errorMessage.value = "";
   remoteRequirements.value = null;
   isModalOpen.value = true;
@@ -261,6 +316,8 @@ const closeModal = () => {
   isModalOpen.value = false;
   confirmText.value = "";
   password.value = "";
+  mfaCode.value = "";
+  mfaRequired.value = false;
   errorMessage.value = "";
 };
 
@@ -275,7 +332,14 @@ const handleDeleteAccount = async () => {
       farewellEmailWarning?: string;
     }>("/api/account/delete", {
       method: "POST",
-      body: needsPassword.value ? { password: password.value } : {},
+      body: needsPassword.value
+        ? {
+            password: password.value,
+            ...(mfaRequired.value && mfaCode.value.trim()
+              ? { mfaCode: mfaCode.value.trim() }
+              : {}),
+          }
+        : {},
     });
 
     if (typeof window !== "undefined") {
@@ -293,6 +357,16 @@ const handleDeleteAccount = async () => {
         : "/login?deleted=1";
     await signOut({ callbackUrl });
   } catch (err) {
+    if (isMfaRequiredError(err)) {
+      mfaRequired.value = true;
+      mfaCode.value = "";
+      errorMessage.value =
+        extractApiErrorMessage(
+          err,
+          "Tu cuenta requiere un código MFA para confirmar la eliminación.",
+        ) || "Tu cuenta requiere un código MFA para confirmar la eliminación.";
+      return;
+    }
     errorMessage.value = extractApiErrorMessage(
       err,
       "No se pudo eliminar la cuenta. Por favor, inténtalo más tarde.",

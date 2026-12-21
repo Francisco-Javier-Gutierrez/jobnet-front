@@ -43,7 +43,11 @@ export default defineEventHandler(async (event) => {
     try {
       const config = useRuntimeConfig();
       const profiles = await $fetch<Array<Record<string, unknown>>>(
-        `${config.public.apiUrl}/profiles`,
+        `${config.public.apiUrl}/profiles/lookup`,
+        {
+          method: "POST",
+          body: { email },
+        },
       ).catch(() => [] as Array<Record<string, unknown>>);
       const matching = profiles.filter(
         (p) =>

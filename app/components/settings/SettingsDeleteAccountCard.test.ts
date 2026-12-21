@@ -220,6 +220,57 @@ describe("SettingsDeleteAccountCard", () => {
     expect(mockSignOut).not.toHaveBeenCalled();
   });
 
+  it("prompts for an MFA code when the backend responds MFA_REQUIRED and resubmits it", async () => {
+    mockFetch
+      .mockRejectedValueOnce({
+        statusCode: 401,
+        data: {
+          statusMessage:
+            "Tu cuenta requiere un código MFA para eliminar tu cuenta.",
+          data: { code: "MFA_REQUIRED" },
+        },
+      })
+      .mockResolvedValueOnce({ message: "Cuenta eliminada" });
+    mockSignOut.mockResolvedValueOnce(undefined);
+
+    const wrapper = mount(SettingsDeleteAccountCard, {
+      props: { requiresPassword: true },
+      global: { stubs: { Teleport: true } },
+    });
+
+    await wrapper
+      .find('[data-testid="open-delete-account-btn"]')
+      .trigger("click");
+    await wrapper.find("#delete-account-password").setValue("MiClave123!");
+    await wrapper.find("#confirm-delete-account").setValue("ELIMINAR");
+    await wrapper
+      .find('[data-testid="confirm-delete-account-btn"]')
+      .trigger("click");
+    await flushPromises();
+
+    expect(
+      wrapper.find('[data-testid="delete-account-mfa-section"]').exists(),
+    ).toBe(true);
+    expect(mockSignOut).not.toHaveBeenCalled();
+    const confirmBtn = wrapper.find(
+      '[data-testid="confirm-delete-account-btn"]',
+    );
+    expect((confirmBtn.element as HTMLButtonElement).disabled).toBe(true);
+
+    await wrapper.find("#delete-account-mfa-code").setValue("123456");
+    expect((confirmBtn.element as HTMLButtonElement).disabled).toBe(false);
+    await confirmBtn.trigger("click");
+    await flushPromises();
+
+    expect(mockFetch).toHaveBeenLastCalledWith("/api/account/delete", {
+      method: "POST",
+      body: { password: "MiClave123!", mfaCode: "123456" },
+    });
+    expect(mockSignOut).toHaveBeenCalledWith({
+      callbackUrl: "/login?deleted=1",
+    });
+  });
+
   it("appends email_warning=1 when backend reports farewellEmailSent is false", async () => {
     mockFetch.mockResolvedValueOnce({
       message: "Cuenta eliminada",

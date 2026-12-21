@@ -275,7 +275,11 @@ export default NuxtAuthHandler({
                 try {
                   const config = useRuntimeConfig();
                   const profiles = await $fetch<Array<Record<string, unknown>>>(
-                    `${config.public.apiUrl}/profiles`,
+                    `${config.public.apiUrl}/profiles/lookup`,
+                    {
+                      method: "POST",
+                      body: { email: credentials?.email },
+                    },
                   ).catch(() => [] as Array<Record<string, unknown>>);
                   const matching = profiles.filter(
                     (p) =>
@@ -470,7 +474,11 @@ export default NuxtAuthHandler({
           // que no ha sido vinculada, interceptamos el flujo y redirigimos a /link-account
           if (isGoogleFederated && userEmail) {
             const allProfiles = await $fetch<Array<Record<string, unknown>>>(
-              `${config.public.apiUrl}/profiles`,
+              `${config.public.apiUrl}/profiles/lookup`,
+              {
+                method: "POST",
+                body: { email: userEmail, googleSub: userId },
+              },
             ).catch(() => [] as Array<Record<string, unknown>>);
 
             const matching = allProfiles.filter(
@@ -745,9 +753,10 @@ export default NuxtAuthHandler({
                 const config = useRuntimeConfig();
                 const allProfiles = await $fetch<
                   Array<Record<string, unknown>>
-                >(`${config.public.apiUrl}/profiles`).catch(
-                  () => [] as Array<Record<string, unknown>>,
-                );
+                >(`${config.public.apiUrl}/profiles/lookup`, {
+                  method: "POST",
+                  body: { email: token.email, googleSub: payload.sub },
+                }).catch(() => [] as Array<Record<string, unknown>>);
                 const linked = allProfiles.find(
                   (p) =>
                     p.linkedGoogleSub === payload.sub ||
