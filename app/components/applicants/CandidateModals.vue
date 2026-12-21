@@ -3,7 +3,7 @@
   <!-- Mobile Candidate Detail Modal Overlay -->
   <div
     v-if="isMobileDetailModalOpen && selectedCandidate"
-    class="lg:hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn"
+    class="lg:hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
     @click="isMobileDetailModalOpen = false"
   >
     <div

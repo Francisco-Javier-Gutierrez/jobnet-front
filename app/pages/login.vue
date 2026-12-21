@@ -48,7 +48,7 @@
             type="button"
             @click="handleGoogleSignIn"
             :disabled="loadingGoogle"
-            class="w-full py-2.5 bg-white dark:bg-slate-800 border border-amber-500/40 rounded-lg font-semibold text-xs text-on-surface dark:text-slate-100 flex items-center justify-center gap-2 hover:bg-amber-50 dark:hover:bg-slate-750 transition shadow-sm"
+            class="w-full py-2.5 bg-white dark:bg-slate-800 border border-amber-500/40 rounded-lg font-semibold text-xs text-on-surface dark:text-slate-100 flex items-center justify-center gap-2 hover:bg-amber-50 dark:hover:bg-slate-700 transition shadow-sm"
           >
             <span
               v-if="loadingGoogle"

@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="modelValue && incident"
-    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-labelledby="audit-modal-title"

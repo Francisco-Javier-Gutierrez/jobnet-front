@@ -57,7 +57,7 @@
 
     <!-- Main Grid / Workspace -->
     <div
-      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fadeIn"
+      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fade-in"
     >
       <!-- Left Panel: Tickets List (5 Cols) -->
       <div
@@ -524,7 +524,7 @@
             <!-- Staged File Pre-send Preview Bar -->
             <div
               v-if="stagedAttachment"
-              class="px-4 py-2 bg-primary/5 dark:bg-slate-800/80 border-b border-outline-variant/40 flex items-center justify-between gap-3 animate-fadeIn"
+              class="px-4 py-2 bg-primary/5 dark:bg-slate-800/80 border-b border-outline-variant/40 flex items-center justify-between gap-3 animate-fade-in"
             >
               <div class="flex items-center gap-2.5 min-w-0">
                 <div

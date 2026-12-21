@@ -51,7 +51,7 @@
 
       <!-- Banner de Privacidad y Protección de Datos -->
       <div
-        class="flex items-center gap-3 p-4 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-primary/20/60 rounded-2xl text-xs text-indigo-950 dark:text-indigo-200 shadow-sm"
+        class="flex items-center gap-3 p-4 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-primary/20 rounded-2xl text-xs text-indigo-950 dark:text-indigo-200 shadow-sm"
       >
         <span
           class="material-symbols-outlined text-indigo-600 text-xl flex-shrink-0"

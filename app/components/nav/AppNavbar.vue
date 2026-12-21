@@ -150,12 +150,12 @@
 
     <!-- Slide-Down Desplegable Mobile Navigation Menu -->
     <Transition
-      enter-active-class="transition duration-250 ease-out transform"
-      enter-from-class="-translate-y-4 opacity-0 scale-98"
+      enter-active-class="transition duration-200 ease-out transform"
+      enter-from-class="-translate-y-4 opacity-0 scale-[0.98]"
       enter-to-class="translate-y-0 opacity-100 scale-100"
       leave-active-class="transition duration-200 ease-in transform"
       leave-from-class="translate-y-0 opacity-100 scale-100"
-      leave-to-class="-translate-y-4 opacity-0 scale-98"
+      leave-to-class="-translate-y-4 opacity-0 scale-[0.98]"
     >
       <nav
         v-if="isMobileMenuOpen"
