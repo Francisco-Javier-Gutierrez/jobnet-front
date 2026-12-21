@@ -206,7 +206,7 @@
             <button
               v-if="job.estado === 'EVALUACION'"
               @click="openAppealModal(job.id)"
-              class="bg-amber-600 hover:bg-amber-750 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition active:scale-95 duration-100 flex items-center gap-1 shadow-sm"
+              class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition active:scale-95 duration-100 flex items-center gap-1 shadow-sm"
             >
               <span class="material-symbols-outlined text-sm flex items-center"
                 >gavel</span
@@ -269,12 +269,25 @@
       reason="Apelación de vacante pausada para evaluación"
       @close="isAppealModalOpen = false"
     />
+
+    <AppConfirmModal
+      v-model="confirmOpen"
+      :title="confirmTitle"
+      :message="confirmMessage"
+      :confirm-text="confirmText"
+      :cancel-text="cancelText"
+      :variant="confirmVariant"
+      :is-loading="isConfirming"
+      @confirm="handleConfirm"
+      @cancel="closeConfirm"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { Job } from "~/types";
 import { getAuthHeaders } from "~/composables/useApiClient";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 interface RawVacancy extends Job {
   fechaCierre?: string;
@@ -317,6 +330,19 @@ const companyId = computed(() => session.value?.user?.id || "");
 
 const loading = ref(true);
 const vacancies = ref<VacancyListItem[]>([]);
+const { showError } = useAppFeedback();
+const {
+  isOpen: confirmOpen,
+  isConfirming,
+  title: confirmTitle,
+  message: confirmMessage,
+  confirmText,
+  cancelText,
+  variant: confirmVariant,
+  openConfirm,
+  closeConfirm,
+  handleConfirm,
+} = useConfirmDialog();
 
 // Appeal State Variables
 const isAppealModalOpen = ref(false);
@@ -351,9 +377,11 @@ const fetchVacancies = async () => {
           const apps = await $fetch<unknown[]>(
             `${config.public.apiUrl}/jobs/${j.id}/applicants`,
             { headers: getAuthHeaders() },
-          ).catch(() => []);
-          count = apps.length;
-        } catch (e) {}
+          );
+          count = Array.isArray(apps) ? apps.length : 0;
+        } catch (e) {
+          console.warn(`No se pudieron contar postulantes de ${j.id}:`, e);
+        }
         return { ...j, postulantesCount: count };
       }),
     );
@@ -405,26 +433,31 @@ const isJobBusy = (id: string) =>
   isJobActionPending(id, "resume") ||
   isJobActionPending(id, "delete");
 
-const deleteJob = async (id: string) => {
-  if (
-    !confirm(
+const deleteJob = (id: string) => {
+  openConfirm({
+    title: "Eliminar vacante",
+    message:
       "¿Estás seguro de que deseas eliminar y cerrar esta vacante? Ya no recibirá postulaciones.",
-    )
-  ) {
-    return;
-  }
-  await runJobWithLoading(`vacancy-delete-${id}`, async () => {
-    try {
-      await $fetch(`${config.public.apiUrl}/jobs/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
+    confirmText: "Eliminar",
+    cancelText: "Cancelar",
+    variant: "danger",
+    onConfirm: async () => {
+      await runJobWithLoading(`vacancy-delete-${id}`, async () => {
+        try {
+          await $fetch(`${config.public.apiUrl}/jobs/${id}`, {
+            method: "DELETE",
+            headers: getAuthHeaders(),
+          });
+          vacancies.value = vacancies.value.filter((j) => j.id !== id);
+        } catch (e) {
+          console.error("Error deleting job:", e);
+          showError(
+            "Error al eliminar",
+            extractApiErrorMessage(e, "Hubo un error al eliminar la vacante."),
+          );
+        }
       });
-      // Remove from local list
-      vacancies.value = vacancies.value.filter((j) => j.id !== id);
-    } catch (e) {
-      console.error("Error deleting job:", e);
-      alert("Hubo un error al eliminar la vacante.");
-    }
+    },
   });
 };
 
@@ -441,7 +474,10 @@ const togglePause = async (id: string, nuevoEstado: string) => {
       if (job) job.estado = nuevoEstado;
     } catch (e) {
       console.error("Error toggling pause:", e);
-      alert("Error al actualizar estado de la vacante.");
+      showError(
+        "Error al actualizar",
+        extractApiErrorMessage(e, "Error al actualizar estado de la vacante."),
+      );
     }
   });
 };

@@ -300,6 +300,18 @@
     @close="showReportModal = false"
   />
 
+  <AppConfirmModal
+    v-model="confirmOpen"
+    :title="confirmTitle"
+    :message="confirmMessage"
+    :confirm-text="confirmText"
+    :cancel-text="cancelText"
+    :variant="confirmVariant"
+    :is-loading="isConfirming"
+    @confirm="handleConfirm"
+    @cancel="closeConfirm"
+  />
+
   <!-- Modal de Perfil Desactualizado (Falta CV) -->
   <div
     v-if="showMissingCvModal"
@@ -421,6 +433,15 @@ const {
   isDeletingComment,
   canDeleteComment,
   formatDate,
+  confirmOpen,
+  isConfirming,
+  confirmTitle,
+  confirmMessage,
+  confirmText,
+  cancelText,
+  confirmVariant,
+  closeConfirm,
+  handleConfirm,
 } = useJobComments(jobId, job);
 
 const { status } = useAuth();

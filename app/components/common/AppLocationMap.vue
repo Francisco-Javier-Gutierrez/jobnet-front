@@ -200,11 +200,16 @@ function renderExtraMarkers() {
         title: m.title || "",
       });
       if (m.title) {
+        const safeTitle = escapeHtml(m.title);
+        const safeSubtitle = m.subtitle ? escapeHtml(m.subtitle) : "";
+        const safeHref = m.id
+          ? `/jobs/${encodeURIComponent(String(m.id))}`
+          : "";
         extraMarker.bindPopup(`
           <div style="font-family: inherit; font-size: 12px; line-height: 1.4; padding: 2px;">
-            <strong style="color: #2563eb; display: block; margin-bottom: 2px;">${m.title}</strong>
-            ${m.subtitle ? `<div style="color: #64748b; font-size: 11px; margin-bottom: 4px;">${m.subtitle}</div>` : ""}
-            ${m.id ? `<a href="/vacancies/${m.id}" style="color: #2563eb; font-weight: bold; font-size: 11px; text-decoration: underline;">Ver vacante &rarr;</a>` : ""}
+            <strong style="color: #2563eb; display: block; margin-bottom: 2px;">${safeTitle}</strong>
+            ${safeSubtitle ? `<div style="color: #64748b; font-size: 11px; margin-bottom: 4px;">${safeSubtitle}</div>` : ""}
+            ${safeHref ? `<a href="${safeHref}" style="color: #2563eb; font-weight: bold; font-size: 11px; text-decoration: underline;">Ver vacante &rarr;</a>` : ""}
           </div>
         `);
       }
@@ -217,6 +222,7 @@ function renderExtraMarkers() {
   layer.addTo(map);
 }
 
+import { escapeHtml } from "~/utils/html";
 import {
   getNativeLocationName,
   isInsideEdoMex,

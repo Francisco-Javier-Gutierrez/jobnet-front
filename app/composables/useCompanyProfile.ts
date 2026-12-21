@@ -46,63 +46,33 @@ export const useCompanyProfile = () => {
 
   const companyId = route.params.id as string;
 
-  // State
+  // State (neutral defaults; real data comes from the profile endpoint)
   const company = ref({
     id: companyId,
     companyId,
-    name: "TechSolutions Inc.",
-    nombre: "TechSolutions Inc.",
-    nombreComercial: "TechSolutions Inc.",
-    razonSocial: "TechSolutions S.A. de C.V.",
-    rfc: "TSI210315AB1",
-    telefono: "+52 55 4160 8900",
-    email: "contacto@techsolutions.mx",
-    tamanoEmpresa: "250 - 500 colaboradores",
-    logo: "https://lh3.googleusercontent.com/aida-public/AB6AXuDSzjpaT0Ede7QLy3zl1zft4f4V9csQyhGIsAyNHyyg4lmk54ha7yMkfDw5hbVoBOME8PTGFax9iKrHHZjAmqwMRA4i1UpqhgebzJGIkwq1DS6PKK1G5jxCNSxxPjHi_ezhM-ik2qaFtqa9JYp6ruPrCozHQM4UvsZpk2HUAg07aFTdAk58De2NTtSjHaO49ddhrtHPFA-trQm7WZbFMHwS-NZ7jyJ7ZrGaZD9yxWogET6EbwJ_H8Tk0g",
-    verified: true,
-    organizacionVerificada: true,
-    estatusVerificacion: "VERIFICADA",
-    metodoVerificacion: "DOMINIO_CORPORATIVO",
-    sector: "Desarrollo de Software y Cloud Computing",
-    website: "https://techsolutions.com",
-    websiteDisplay: "techsolutions.com",
-    location: "Ciudad de México, CDMX",
-    about:
-      "Somos una organización líder en innovación tecnológica, dedicada a construir soluciones de software escalables que transforman industrias.",
-    mision:
-      "Impulsar la transformación digital empresarial a través de arquitecturas en la nube seguras, eficientes y de alto impacto.",
-    vision:
-      "Ser el referente tecnológico preferido en América Latina por nuestra excelencia técnica y compromiso con el talento humano.",
-    beneficios:
-      "• Seguro de Gastos Médicos Mayores\n• Esquema de trabajo flexible / remoto\n• Presupuesto anual para certificaciones cloud\n• Fondo de ahorro y vales de despensa",
-    documents: [
-      {
-        id: "doc-iso",
-        nombre: "Certificación ISO 27001 - Seguridad de la Información.pdf",
-        tipo: "Seguridad y Calidad",
-        url: "https://example.com/docs/iso-27001.pdf",
-      },
-      {
-        id: "doc-sat",
-        nombre: "Constancia de Situación Fiscal Acreditada.pdf",
-        tipo: "Acreditación Fiscal",
-        url: "https://example.com/docs/csf.pdf",
-      },
-    ] as Record<string, unknown>[],
-    documentosVerificacion: [
-      {
-        nombre: "Constancia de Situación Fiscal (SAT).pdf",
-        url: "https://example.com/docs/csf-verificacion.pdf",
-        tipo: "Validación Fiscal",
-        fecha: "2026-03-15",
-      },
-      {
-        nombre: "Acta Constitutiva Notariada.pdf",
-        url: "https://example.com/docs/acta-constitutiva.pdf",
-        tipo: "Acreditación Legal",
-        fecha: "2026-03-10",
-      },
-    ] as Record<string, unknown>[],
+    name: "",
+    nombre: "",
+    nombreComercial: "",
+    razonSocial: "",
+    rfc: "",
+    telefono: "",
+    email: "",
+    tamanoEmpresa: "",
+    logo: "",
+    verified: false,
+    organizacionVerificada: false,
+    estatusVerificacion: "",
+    metodoVerificacion: "",
+    sector: "",
+    website: "",
+    websiteDisplay: "",
+    location: "",
+    about: "",
+    mision: "",
+    vision: "",
+    beneficios: "",
+    documents: [] as Record<string, unknown>[],
+    documentosVerificacion: [] as Record<string, unknown>[],
     vacancies: [] as Record<string, unknown>[],
     suspensionStatus: "",
     estatus: "",
@@ -275,66 +245,44 @@ export const useCompanyProfile = () => {
           asString(p.nombreComercial) ||
           asString(p.nombre) ||
           asString(p.name) ||
-          company.value.nombreComercial;
+          "Sin Nombre";
         company.value.razonSocial =
-          asString(p.razonSocial) ||
-          company.value.razonSocial ||
-          company.value.name;
-        company.value.rfc =
-          asString(p.rfc) || company.value.rfc || "No registrado";
-        company.value.telefono =
-          asString(p.telefono) || company.value.telefono || "No especificado";
+          asString(p.razonSocial) || company.value.name;
+        company.value.rfc = asString(p.rfc) || "No registrado";
+        company.value.telefono = asString(p.telefono) || "No especificado";
         company.value.email =
-          asString(p.email) ||
-          asString(p.correoContacto) ||
-          company.value.email ||
-          "";
+          asString(p.email) || asString(p.correoContacto) || "";
         company.value.tamanoEmpresa =
-          asString(p.tamanoEmpresa) ||
-          company.value.tamanoEmpresa ||
-          "50 - 200 colaboradores";
+          asString(p.tamanoEmpresa) || "No especificado";
         company.value.suspensionStatus = asString(p.suspensionStatus) || "";
         company.value.estatus = asString(p.estatus) || "";
         company.value.estadoCuenta = asString(p.estadoCuenta) || "";
-        company.value.logo =
-          asString(p.fotoPerfil) || asString(p.logo) || company.value.logo;
-        company.value.sector =
-          asString(p.sector) ||
-          company.value.sector ||
-          "Sector no especificado";
+        company.value.logo = asString(p.fotoPerfil) || asString(p.logo) || "";
+        company.value.sector = asString(p.sector) || "Sector no especificado";
         company.value.about =
           asString(p.biografia) ||
           asString(p.descripcion) ||
-          company.value.about ||
           "Sin descripción corporativa.";
-        company.value.mision = asString(p.mision) || company.value.mision || "";
-        company.value.vision = asString(p.vision) || company.value.vision || "";
+        company.value.mision = asString(p.mision) || "";
+        company.value.vision = asString(p.vision) || "";
         company.value.beneficios =
-          asString(p.beneficios) ||
-          asString(p.culturaLaboral) ||
-          company.value.beneficios ||
-          "";
-        company.value.documents =
-          Array.isArray(p.documentosCorporativos) &&
-          p.documentosCorporativos.length > 0
-            ? p.documentosCorporativos
-            : company.value.documents;
-        company.value.documentosVerificacion =
-          Array.isArray(p.documentosVerificacion) &&
-          p.documentosVerificacion.length > 0
-            ? p.documentosVerificacion
-            : company.value.documentosVerificacion;
+          asString(p.beneficios) || asString(p.culturaLaboral) || "";
+        company.value.documents = Array.isArray(p.documentosCorporativos)
+          ? p.documentosCorporativos
+          : [];
+        company.value.documentosVerificacion = Array.isArray(
+          p.documentosVerificacion,
+        )
+          ? p.documentosVerificacion
+          : [];
         company.value.location =
           typeof p.ubicacion === "string"
             ? p.ubicacion
             : asString(ubicacion.name) ||
               asString(ubicacion.city) ||
               asString(ubicacion.pais) ||
-              company.value.location;
-        company.value.verified =
-          p.organizacionVerificada !== undefined
-            ? Boolean(p.organizacionVerificada)
-            : company.value.verified;
+              "Ubicación no especificada";
+        company.value.verified = Boolean(p.organizacionVerificada);
         company.value.organizacionVerificada = company.value.verified;
         company.value.estatusVerificacion =
           asString(p.estatusVerificacion) ||
@@ -343,9 +291,7 @@ export const useCompanyProfile = () => {
           asString(p.metodoVerificacion) ||
           (p.rfc ? "VALIDACION_SAT" : "DOMINIO_CORPORATIVO");
         company.value.website =
-          asString(enlacesWeb.website) ||
-          asString(p.website) ||
-          company.value.website;
+          asString(enlacesWeb.website) || asString(p.website) || "";
         company.value.websiteDisplay =
           company.value.website
             .replace("https://", "")

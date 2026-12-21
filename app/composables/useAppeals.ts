@@ -75,6 +75,8 @@ export const useAppeals = () => {
 
   const socket = ref<WebSocket | null>(null);
   const wsConnected = ref(false);
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let shouldReconnect = false;
 
   const chatContainer = ref<HTMLDivElement | null>(null);
 
@@ -151,7 +153,14 @@ export const useAppeals = () => {
   };
 
   const connectWebSocket = async () => {
+    shouldReconnect = true;
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
     if (socket.value) {
+      socket.value.onopen = null;
+      socket.value.onmessage = null;
       socket.value.onclose = null;
       socket.value.close();
       socket.value = null;
@@ -162,6 +171,7 @@ export const useAppeals = () => {
     const token = s?.idToken || s?.accessToken || "";
 
     if (!token) {
+      shouldReconnect = false;
       console.warn("No token found for moderator WebSocket connection.");
       return;
     }
@@ -172,7 +182,6 @@ export const useAppeals = () => {
 
       socket.value.onopen = () => {
         wsConnected.value = true;
-        console.log("Moderator WebSocket connected successfully.");
       };
 
       socket.value.onmessage = (event) => {
@@ -249,11 +258,11 @@ export const useAppeals = () => {
 
       socket.value.onclose = () => {
         wsConnected.value = false;
-        console.log(
-          "Moderator WebSocket closed. Attempting reconnect in 3s...",
-        );
-        setTimeout(() => {
-          connectWebSocket();
+        if (!shouldReconnect) return;
+        reconnectTimer = setTimeout(() => {
+          if (shouldReconnect) {
+            connectWebSocket();
+          }
         }, 3000);
       };
     } catch (err) {
@@ -502,9 +511,19 @@ export const useAppeals = () => {
   };
 
   const closeWebSocket = () => {
-    if (socket.value) {
-      socket.value.close();
+    shouldReconnect = false;
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
     }
+    if (socket.value) {
+      socket.value.onopen = null;
+      socket.value.onmessage = null;
+      socket.value.onclose = null;
+      socket.value.close();
+      socket.value = null;
+    }
+    wsConnected.value = false;
   };
 
   return {

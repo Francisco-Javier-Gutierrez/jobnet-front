@@ -22,10 +22,7 @@
           <img
             alt="Logotipo Corporativo"
             class="w-full h-full object-contain rounded-xl"
-            :src="
-              fotoPerfil ||
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBv7ieXvxtMvK4Bf5kvEuqFTPF59k2wFj0FOiA-v1xXN5VHCH9_ZcdYzKj6xGbyBIeLHVW5FuXPuhZ8ghouEp8A22nMpZV0iW6Zvg_YQ0avpohEqle9p-AR9bgPXdnJadM20BCP6_nuDkNCMnR9ywHb5fxRNfK1sAIL6bXl7qjeDQaRa5J--hkEcazv-m8Brqe_BbKSdIGlVhXvuRzLzSM3HSd57GyjW2Ueeh0XvBP7u4bT3o0EWgnO0Q'
-            "
+            :src="fotoPerfil || '/logotipo.svg'"
           />
         </div>
 

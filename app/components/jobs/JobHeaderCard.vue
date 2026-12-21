@@ -17,7 +17,8 @@
           </h1>
           <span
             v-if="job.estadoBadge"
-            :class="`px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-${job.estadoBadge.badgeColor}-500/10 text-${job.estadoBadge.badgeColor}-700 border border-${job.estadoBadge.badgeColor}-500/20`"
+            class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
+            :class="estadoBadgeClass"
           >
             {{ job.estadoBadge.label }}
           </span>
@@ -75,11 +76,25 @@
 <script setup lang="ts">
 import type { Job } from "~/types";
 
-defineProps<{
+const props = defineProps<{
   job: Job & {
     estadoBadge?: { badgeColor: string; label: string };
     ubicacionFormatted?: string;
   };
   formatSalaryDisplay?: (jobInfo: Job) => string | null;
 }>();
+
+const ESTADO_BADGE_CLASSES: Record<string, string> = {
+  amber: "bg-amber-500/10 text-amber-700 border-amber-500/20",
+  emerald: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
+  rose: "bg-rose-500/10 text-rose-700 border-rose-500/20",
+  sky: "bg-sky-500/10 text-sky-700 border-sky-500/20",
+  indigo: "bg-indigo-500/10 text-indigo-700 border-indigo-500/20",
+};
+
+const estadoBadgeClass = computed(
+  () =>
+    ESTADO_BADGE_CLASSES[props.job.estadoBadge?.badgeColor || ""] ||
+    ESTADO_BADGE_CLASSES.amber,
+);
 </script>

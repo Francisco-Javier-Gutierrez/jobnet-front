@@ -27,7 +27,13 @@ export class WebSocketClient {
   }
 
   public connect() {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) return;
+    if (
+      this.socket &&
+      (this.socket.readyState === WebSocket.OPEN ||
+        this.socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
 
     this.updateStatus("connecting");
 

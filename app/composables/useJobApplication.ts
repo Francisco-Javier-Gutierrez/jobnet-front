@@ -197,6 +197,10 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
     }
 
     isApplying.value = true;
+    const candidateId = session.value?.user?.id;
+    const appliedStorageKey = candidateId
+      ? `job-applied-${candidateId}-${jobId}`
+      : "";
 
     try {
       const headers: Record<string, string> = {};
@@ -206,7 +210,6 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
         headers.Authorization = `Bearer ${session.value.accessToken}`;
       }
 
-      const candidateId = session.value?.user?.id;
       const candidateName = session.value?.user?.name || "Candidato";
 
       let finalMessage = coverLetterInput.value.trim()
@@ -261,8 +264,8 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
           applicationStatus: "PENDIENTE",
         };
       }
-      if (process.client) {
-        localStorage.setItem(`job-applied-${jobId}`, "true");
+      if (process.client && appliedStorageKey) {
+        localStorage.setItem(appliedStorageKey, "true");
       }
 
       navigateTo(`/messages?jobId=${jobId}&candidateId=${candidateId}`);
@@ -285,8 +288,8 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
             isApplied: true,
           };
         }
-        if (process.client) {
-          localStorage.setItem(`job-applied-${jobId}`, "true");
+        if (process.client && appliedStorageKey) {
+          localStorage.setItem(appliedStorageKey, "true");
         }
         showError(
           "Postulación duplicada",
@@ -305,17 +308,19 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
   };
 
   const checkAppliedStatus = async () => {
+    const candidateId = session.value?.user?.id;
+    const appliedStorageKey = candidateId
+      ? `job-applied-${candidateId}-${jobId}`
+      : "";
     const currentContext = asRecord(jobRef?.value?.userContext);
     if (currentContext?.isApplied) {
       hasApplied.value = true;
       applicationStatus.value =
         asString(currentContext.applicationStatus) || "PENDIENTE";
-    } else if (process.client) {
-      hasApplied.value =
-        localStorage.getItem(`job-applied-${jobId}`) === "true";
+    } else if (process.client && appliedStorageKey) {
+      hasApplied.value = localStorage.getItem(appliedStorageKey) === "true";
     }
 
-    const candidateId = session.value?.user?.id;
     if (status.value !== "authenticated" || !candidateId) return;
 
     try {
@@ -340,14 +345,14 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
           hasApplied.value = true;
           applicationStatus.value =
             asString(userContext.applicationStatus) || "PENDIENTE";
-          if (process.client) {
-            localStorage.setItem(`job-applied-${jobId}`, "true");
+          if (process.client && appliedStorageKey) {
+            localStorage.setItem(appliedStorageKey, "true");
           }
         } else {
           hasApplied.value = false;
           applicationStatus.value = null;
-          if (process.client) {
-            localStorage.removeItem(`job-applied-${jobId}`);
+          if (process.client && appliedStorageKey) {
+            localStorage.removeItem(appliedStorageKey);
           }
         }
       }
