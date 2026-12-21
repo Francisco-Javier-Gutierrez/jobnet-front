@@ -497,16 +497,6 @@ const scrollToApplySection = () => {
   }
 };
 
-useHead({
-  link: [
-    {
-      rel: "stylesheet",
-      href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-      crossorigin: "",
-    },
-  ],
-});
-
 onMounted(async () => {
   loadComments();
   await Promise.all([checkAppliedStatus(), fetchCandidateProfile(), loadJob()]);
