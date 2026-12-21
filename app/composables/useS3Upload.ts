@@ -27,6 +27,34 @@ export function useS3Upload() {
 
       const maxAllowedSize = 5 * 1024 * 1024;
       const limitMb = 5;
+      const blockedMimeTypes = [
+        "image/svg+xml",
+        "text/html",
+        "application/xhtml+xml",
+        "text/javascript",
+        "application/javascript",
+      ];
+      const blockedExtensions = [
+        "svg",
+        "html",
+        "htm",
+        "xhtml",
+        "php",
+        "js",
+        "exe",
+        "bat",
+        "cmd",
+        "sh",
+      ];
+      const extension = file.name.toLowerCase().split(".").pop() || "";
+      if (
+        blockedMimeTypes.includes((file.type || "").toLowerCase()) ||
+        blockedExtensions.includes(extension)
+      ) {
+        throw new Error(
+          "Tipo de archivo no permitido por motivos de seguridad.",
+        );
+      }
 
       if (file.size > maxAllowedSize) {
         const { showError } = useAppFeedback();
