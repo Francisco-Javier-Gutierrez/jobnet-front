@@ -8,17 +8,13 @@ export interface CvInteractionOptions {
 }
 
 export function useCvInteraction() {
-  const config =
-    typeof useRuntimeConfig === "function"
-      ? useRuntimeConfig()
-      : { public: { apiUrl: "" } };
   const auth = typeof useAuth === "function" ? useAuth() : { data: ref(null) };
   const session = auth.data;
 
   const notifyCvInteraction = async (
     candidateId: string,
     options: CvInteractionOptions = {},
-  ): Promise<{ success: boolean; sentPush?: boolean; notifId?: string }> => {
+  ): Promise<{ success: boolean; sentPush?: boolean }> => {
     if (!candidateId) return { success: false };
 
     const recruiterUser = session.value?.user;
@@ -68,26 +64,18 @@ export function useCvInteraction() {
     const authHeaders = getAuthHeaders();
 
     try {
-      // 1. Invocar endpoint local Nitro con cabeceras de autorización
-      await $fetch(`/api/candidates/${candidateId}/cv-interaction`, {
-        method: "POST",
-        body: payload,
-        headers: authHeaders,
-      }).catch(() => null);
-
-      // 2. Invocar backend en AWS Lambda / DynamoDB con cabeceras de autorización
-      if (config.public?.apiUrl) {
-        await $fetch(
-          `${config.public.apiUrl}/profile/${candidateId}/cv-interaction`,
-          {
-            method: "POST",
-            body: payload,
-            headers: authHeaders,
-          },
-        ).catch(() => null);
-      }
-
-      return { success: true, sentPush: true };
+      // El proxy Nitro es la única ruta autorizada: autentica la sesión,
+      // reenvía al backend y propaga errores reales sin fabricar éxito.
+      const response = await $fetch<{ success?: boolean; sentPush?: boolean }>(
+        `/api/candidates/${encodeURIComponent(candidateId)}/cv-interaction`,
+        {
+          method: "POST",
+          body: payload,
+          headers: authHeaders,
+        },
+      );
+      if (!response?.success) return { success: false };
+      return { success: true, sentPush: Boolean(response.sentPush) };
     } catch (e) {
       console.warn(
         "[useCvInteraction] Error dispatching interaction notification:",

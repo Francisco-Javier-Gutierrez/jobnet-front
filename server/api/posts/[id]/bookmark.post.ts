@@ -1,13 +1,12 @@
 import { defineEventHandler, readBody } from "h3";
 import { throwBackendProxyError } from "../../../utils/proxyError";
-import { getBackendAuthHeaders } from "../../../utils/backendAuth";
+import { requireBackendAuthContext } from "../../../utils/backendAuth";
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const id = event.context.params?.id;
   const body = await readBody(event);
-  const userUuid = body?.userUuid || body?.userId || body?.user_id;
-  const headers = await getBackendAuthHeaders(event);
+  const { headers, userId } = await requireBackendAuthContext(event);
   try {
     const data = await $fetch<unknown>(
       `${config.public.apiUrl}/posts/${id}/bookmark`,
@@ -16,8 +15,8 @@ export default defineEventHandler(async (event) => {
         headers,
         body: {
           ...body,
-          userUuid,
-          userId: userUuid,
+          userUuid: userId,
+          userId,
         },
       },
     );
