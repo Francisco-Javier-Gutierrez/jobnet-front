@@ -1,4 +1,13 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// next-auth 4.24.15 still ships core/index.js but removed the "./core" entry
+// from its package exports map, which @sidebase/nuxt-auth imports. Point the
+// subpath to the real file so Nitro bundles it instead of externalizing it.
+const nextAuthCorePath = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "node_modules/next-auth/core/index.js",
+);
 
 export default defineNuxtConfig({
   components: [
@@ -24,6 +33,7 @@ export default defineNuxtConfig({
   ],
   alias: {
     "vue-demi": "vue",
+    "next-auth/core": nextAuthCorePath,
     "@panva/hkdf": path.resolve("./server/shims/hkdf.cjs"),
     "@babel/runtime/helpers/interopRequireDefault": path.resolve(
       "./server/shims/interopRequireDefault.cjs",
@@ -43,7 +53,13 @@ export default defineNuxtConfig({
       include: ["leaflet"],
     },
   },
-  modules: ["@nuxtjs/tailwindcss", "@pinia/nuxt", "@sidebase/nuxt-auth"],
+  postcss: {
+    plugins: {
+      tailwindcss: {},
+      autoprefixer: {},
+    },
+  },
+  modules: ["@pinia/nuxt", "@sidebase/nuxt-auth"],
   runtimeConfig: {
     public: {
       apiUrl:
@@ -126,6 +142,7 @@ export default defineNuxtConfig({
   nitro: {
     preset: "aws-lambda",
     alias: {
+      "next-auth/core": nextAuthCorePath,
       "@panva/hkdf": path.resolve("./server/shims/hkdf.cjs"),
       "@babel/runtime/helpers/interopRequireDefault": path.resolve(
         "./server/shims/interopRequireDefault.cjs",
