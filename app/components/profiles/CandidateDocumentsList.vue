@@ -64,7 +64,7 @@
           <div class="flex gap-3">
             <template v-if="doc.esEnlaceExterno || doc.type === 'link'">
               <a
-                :href="doc.url"
+                :href="resolveDocumentUrl(doc.url)"
                 target="_blank"
                 rel="noopener noreferrer"
                 @click="handleExternalOpen(doc)"
@@ -79,7 +79,7 @@
             <template v-else>
               <button
                 type="button"
-                @click="$emit('open', doc.url, doc.name)"
+                @click="$emit('open', resolveDocumentUrl(doc.url), doc.name)"
                 class="text-primary hover:underline font-label-sm text-xs font-bold flex items-center gap-0.5 cursor-pointer"
               >
                 <span class="material-symbols-outlined text-[15px]"
@@ -88,7 +88,7 @@
                 <span>Ver</span>
               </button>
               <a
-                :href="doc.url"
+                :href="resolveDocumentUrl(doc.url)"
                 download
                 target="_blank"
                 rel="noopener noreferrer"
@@ -109,7 +109,9 @@
 </template>
 
 <script setup lang="ts">
+import { watch } from "vue";
 import { useCvInteraction } from "~/composables/useCvInteraction";
+import { useSecureFileMap } from "~/composables/useSecureFile";
 
 const props = defineProps<{
   documents: Array<{
@@ -126,6 +128,17 @@ const props = defineProps<{
 defineEmits<{
   (e: "open", url: string, title: string): void;
 }>();
+
+const { get: getSecureDocumentUrl, prefetch } = useSecureFileMap();
+const resolveDocumentUrl = (url: string) => getSecureDocumentUrl(url) || url;
+
+watch(
+  () => props.documents,
+  (docs) => {
+    void prefetch((docs || []).map((doc) => doc.url));
+  },
+  { immediate: true, deep: true },
+);
 
 const isCvDoc = (doc: Record<string, unknown>) => {
   const name = (typeof doc.name === "string" ? doc.name : "").toLowerCase();

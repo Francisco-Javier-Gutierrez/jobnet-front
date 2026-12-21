@@ -9,6 +9,7 @@ import {
 import type { CandidateProfile } from "~/types";
 import { useCvInteraction } from "~/composables/useCvInteraction";
 import { useConfirmDialog } from "~/composables/useConfirmDialog";
+import { useS3Upload } from "~/composables/useS3Upload";
 import { getAuthHeaders } from "~/composables/useApiClient";
 import {
   isItemBookmarked,
@@ -60,8 +61,13 @@ export function useCandidateProfile(candidateIdParam?: string) {
   const selectedDocTitle = ref("");
   const showDocViewer = ref(false);
 
-  const openDocViewer = (url: string, title: string) => {
-    selectedDocUrl.value = url;
+  const openDocViewer = async (url: string, title: string) => {
+    let resolvedUrl = url;
+    if (url) {
+      const { getSecureViewUrl } = useS3Upload();
+      resolvedUrl = (await getSecureViewUrl(url).catch(() => url)) || url;
+    }
+    selectedDocUrl.value = resolvedUrl;
     selectedDocTitle.value = title;
     showDocViewer.value = true;
 
