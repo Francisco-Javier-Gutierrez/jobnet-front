@@ -1,16 +1,11 @@
+import { defineEventHandler } from "h3";
+import { getServerSession } from "#auth";
 import { callCognito } from "../../utils/cognito";
 import { throwBackendProxyError } from "../../utils/proxyError";
+import { resolveMfaSession } from "../../utils/mfa";
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const { accessToken } = body || {};
-
-  if (!accessToken) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "AccessToken de sesión requerido",
-    });
-  }
+  const { accessToken } = resolveMfaSession(await getServerSession(event));
 
   try {
     // Disable software token MFA preference in Cognito

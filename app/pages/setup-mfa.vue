@@ -294,19 +294,9 @@ const fetchAssociateToken = async () => {
   loadingInit.value = true;
   errorMessage.value = "";
 
-  const accessToken =
-    sessionData.value?.accessToken || sessionData.value?.idToken;
-  if (!accessToken) {
-    errorMessage.value =
-      "No hay un token de sesión válido para asociar tu autenticador. Inicia sesión nuevamente.";
-    loadingInit.value = false;
-    return;
-  }
-
   try {
     const res = await $fetch<{ secretCode?: string }>("/api/mfa/associate", {
       method: "POST",
-      body: { accessToken },
     });
 
     if (!res.secretCode) {
@@ -373,21 +363,12 @@ const handleSetupVerify = async () => {
     return;
   }
 
-  const accessToken =
-    sessionData.value?.accessToken || sessionData.value?.idToken;
-  if (!accessToken) {
-    errorMessage.value =
-      "No hay un token de sesión válido para verificar el código MFA.";
-    return;
-  }
-
   loading.value = true;
   try {
     // 1. Verify with AWS Cognito; do not enable MFA if verification fails
     await $fetch("/api/mfa/verify", {
       method: "POST",
       body: {
-        accessToken,
         userCode: code,
       },
     });

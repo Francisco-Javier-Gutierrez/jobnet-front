@@ -1,21 +1,23 @@
+import { createError, defineEventHandler } from "h3";
+import { getServerSession } from "#auth";
 import { callCognito } from "../../utils/cognito";
 import { throwBackendProxyError } from "../../utils/proxyError";
+import { resolveMfaSession } from "../../utils/mfa";
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const { accessToken } = body || {};
-
-  if (!accessToken) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "AccessToken de sesión requerido",
-    });
-  }
+  const { accessToken } = resolveMfaSession(await getServerSession(event));
 
   try {
     const result = await callCognito("AssociateSoftwareToken", {
       AccessToken: accessToken,
     });
+
+    if (!result.SecretCode) {
+      throw createError({
+        statusCode: 502,
+        statusMessage: "Cognito no devolvió un secreto TOTP válido.",
+      });
+    }
 
     return {
       success: true,
