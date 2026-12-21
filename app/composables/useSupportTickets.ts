@@ -331,6 +331,7 @@ export function useSupportTickets() {
     text: string,
     attachments?: TicketAttachment[],
   ): Promise<boolean> => {
+    if (isSending.value) return false;
     if (!text.trim() && (!attachments || attachments.length === 0))
       return false;
 
@@ -435,6 +436,7 @@ export function useSupportTickets() {
     blocked: boolean,
     reason?: string,
   ): Promise<boolean> => {
+    if (isProcessingAction.value) return false;
     if (isModerator.value && isAssignedToOther.value) {
       showError(
         "Caso Bloqueado",
@@ -525,6 +527,7 @@ export function useSupportTickets() {
     ticketId: string,
     action: "CLAIM" | "RELEASE",
   ): Promise<boolean> => {
+    if (isProcessingAction.value) return false;
     isProcessingAction.value = true;
     try {
       const res = await apiFetch<{
@@ -586,6 +589,7 @@ export function useSupportTickets() {
     ticketId: string,
     resolutionNotes?: string,
   ): Promise<boolean> => {
+    if (isProcessingAction.value) return false;
     isProcessingAction.value = true;
     try {
       const notes = resolutionNotes || "Caso resuelto satisfactoriamente.";

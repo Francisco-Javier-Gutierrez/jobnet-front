@@ -335,12 +335,14 @@
           />
           <button
             @click="handleSend"
-            :disabled="(!newMessage.trim() && !stagedFile) || isUploading"
+            :disabled="
+              (!newMessage.trim() && !stagedFile) || isUploading || isSending
+            "
             class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary hover:bg-primary-container text-white flex items-center justify-center transition active:scale-95 flex-shrink-0 disabled:opacity-50 shadow-sm"
             title="Enviar mensaje"
           >
             <span
-              v-if="isUploading"
+              v-if="isUploading || isSending"
               class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"
             ></span>
             <span v-else class="material-symbols-outlined text-lg">send</span>
@@ -527,6 +529,7 @@ const props = defineProps<{
   isLoadingMessages: boolean;
   userId: string;
   isUploading: boolean;
+  isSending?: boolean;
   stagedFile: StagedFile | null;
   previewModal: FilePreviewModalState;
   newMessage: string;

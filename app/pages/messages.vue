@@ -69,6 +69,7 @@
         :isLoadingMessages="isLoadingMessages"
         :userId="userId"
         :isUploading="isUploading"
+        :isSending="isSending"
         :stagedFile="stagedFile"
         :previewModal="previewModal"
         :isImageUrl="isImageUrl"
@@ -113,6 +114,7 @@ const {
   filteredChats,
   fileInput,
   isUploading,
+  isSending,
   stagedFile,
   previewModal,
   messageContainer,

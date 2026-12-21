@@ -175,6 +175,7 @@ export function useJobApplication(jobId: string, jobRef: JobApplicationRef) {
   };
 
   const submitEasyApplication = async () => {
+    if (isApplying.value) return;
     if (!profileCvUrl.value) {
       showMissingCvModal.value = true;
       return;

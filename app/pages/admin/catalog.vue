@@ -233,7 +233,8 @@
                     <input
                       v-model="editingName"
                       type="text"
-                      class="flex-grow min-w-0 bg-surface border border-primary focus:border-primary rounded-lg px-3 py-1.5 text-sm text-on-background outline-none transition"
+                      :disabled="isSavingEdit(item.id)"
+                      class="flex-grow min-w-0 bg-surface border border-primary focus:border-primary rounded-lg px-3 py-1.5 text-sm text-on-background outline-none transition disabled:opacity-60"
                       @keyup.enter="handleSaveEdit(item.id)"
                       @keyup.esc="cancelEdit"
                     />
@@ -284,7 +285,8 @@
                     />
                     <button
                       @click="cancelEdit"
-                      class="bg-surface border border-outline-variant hover:bg-surface-container-high text-on-surface-variant dark:text-slate-300 transition px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                      :disabled="isSavingEdit(item.id)"
+                      class="bg-surface border border-outline-variant hover:bg-surface-container-high text-on-surface-variant dark:text-slate-300 transition px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       title="Cancelar edición"
                     >
                       Cancelar

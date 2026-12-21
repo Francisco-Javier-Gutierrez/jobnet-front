@@ -472,100 +472,100 @@ const clearAttachment = () => {
 
 // Publish Post with AWS Presigned S3 uploads
 const publishPost = async () => {
-  if (!newPostContent.value.trim()) return;
+  if (!newPostContent.value.trim() || isPublishing.value) return;
   isPublishing.value = true;
 
-  let mediaUrl = "";
-  let pdfUrl = "";
-
-  const uploadStore = useUploadStore();
-  const userId = session.value?.user?.id || "anonymous";
-
-  // 1. Upload image to S3 if selected
-  if (selectedImageFile.value) {
-    const res = await uploadStore.uploadFile(
-      selectedImageFile.value,
-      "posts",
-      userId,
-    );
-    if (res.success) {
-      mediaUrl = res.url;
-    } else {
-      showError("Error", "Error al subir la imagen a AWS S3: " + res.error);
-      isPublishing.value = false;
-      return;
-    }
-  }
-
-  // 2. Upload PDF to S3 if selected
-  if (selectedPdfFile.value) {
-    const res = await uploadStore.uploadFile(
-      selectedPdfFile.value,
-      "posts",
-      userId,
-    );
-    if (res.success) {
-      pdfUrl = res.url;
-    } else {
-      showError(
-        "Error",
-        "Error al subir el archivo PDF a AWS S3: " + res.error,
-      );
-      isPublishing.value = false;
-      return;
-    }
-  }
-
-  const author = session.value?.user?.name || "Usuario JobNet";
-  const authorAvatar =
-    session.value?.user?.fotoPerfil ||
-    session.value?.user?.avatarUrl ||
-    session.value?.user?.avatar ||
-    undefined;
-
-  let role = "Candidato";
-  const userType = (session.value?.user?.tipoUsuario || "").toUpperCase();
-  if (userType === "ORGANIZACION") {
-    role = "Organización";
-  } else {
-    role = "Candidato";
-  }
-
-  const newPostPayload = {
-    author,
-    role,
-    authorUuid: userId,
-    authorAvatar: authorAvatar || undefined,
-    fotoPerfil: authorAvatar || undefined,
-    content: newPostContent.value.trim(),
-    media: mediaUrl || undefined,
-    pdfUrl: pdfUrl || undefined,
-    pdfName: previewPdfName.value || undefined,
-  };
-
   try {
-    await $fetch("/api/posts", {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: newPostPayload,
-    });
-  } catch (e) {
-    console.error("Error creating post on server:", e);
-    const serverMsg = extractApiErrorMessage(
-      e,
-      "Error al publicar en el servidor de AWS.",
-    );
-    showError("Publicación rechazada", serverMsg);
+    let mediaUrl = "";
+    let pdfUrl = "";
+
+    const uploadStore = useUploadStore();
+    const userId = session.value?.user?.id || "anonymous";
+
+    // 1. Upload image to S3 if selected
+    if (selectedImageFile.value) {
+      const res = await uploadStore.uploadFile(
+        selectedImageFile.value,
+        "posts",
+        userId,
+      );
+      if (res.success) {
+        mediaUrl = res.url;
+      } else {
+        showError("Error", "Error al subir la imagen a AWS S3: " + res.error);
+        return;
+      }
+    }
+
+    // 2. Upload PDF to S3 if selected
+    if (selectedPdfFile.value) {
+      const res = await uploadStore.uploadFile(
+        selectedPdfFile.value,
+        "posts",
+        userId,
+      );
+      if (res.success) {
+        pdfUrl = res.url;
+      } else {
+        showError(
+          "Error",
+          "Error al subir el archivo PDF a AWS S3: " + res.error,
+        );
+        return;
+      }
+    }
+
+    const author = session.value?.user?.name || "Usuario JobNet";
+    const authorAvatar =
+      session.value?.user?.fotoPerfil ||
+      session.value?.user?.avatarUrl ||
+      session.value?.user?.avatar ||
+      undefined;
+
+    let role = "Candidato";
+    const userType = (session.value?.user?.tipoUsuario || "").toUpperCase();
+    if (userType === "ORGANIZACION") {
+      role = "Organización";
+    } else {
+      role = "Candidato";
+    }
+
+    const newPostPayload = {
+      author,
+      role,
+      authorUuid: userId,
+      authorAvatar: authorAvatar || undefined,
+      fotoPerfil: authorAvatar || undefined,
+      content: newPostContent.value.trim(),
+      media: mediaUrl || undefined,
+      pdfUrl: pdfUrl || undefined,
+      pdfName: previewPdfName.value || undefined,
+    };
+
+    try {
+      await $fetch("/api/posts", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: newPostPayload,
+      });
+    } catch (e) {
+      console.error("Error creating post on server:", e);
+      const serverMsg = extractApiErrorMessage(
+        e,
+        "Error al publicar en el servidor de AWS.",
+      );
+      showError("Publicación rechazada", serverMsg);
+      return;
+    }
+
+    // Reset fields
+    newPostContent.value = "";
+    clearAttachment();
+
+    // Navigate to home page to see the new post in the feed
+    router.push("/");
+  } finally {
     isPublishing.value = false;
-    return;
   }
-
-  // Reset fields
-  newPostContent.value = "";
-  clearAttachment();
-  isPublishing.value = false;
-
-  // Navigate to home page to see the new post in the feed
-  router.push("/");
 };
 </script>

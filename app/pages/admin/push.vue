@@ -1767,7 +1767,7 @@ const fetchSubscribers = async () => {
 };
 
 const triggerSendPush = async () => {
-  if (!canSend.value) return;
+  if (!canSend.value || sendingPush.value) return;
 
   sendingPush.value = true;
   feedbackError.value = null;

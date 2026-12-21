@@ -62,6 +62,7 @@
       v-model:suspension-reason-input="suspensionReasonInput"
       v-model:grace-days-input="graceDaysInput"
       :get-org-status-key="getOrgStatusKey"
+      :is-submitting="isApplyingSanction"
       @apply-sanction="applySanction"
     />
   </div>
@@ -99,6 +100,7 @@ const {
   sanctionSteps,
   getOrgStatusKey,
   applySanction,
+  isApplyingSanction,
   successMsg,
 } = useOrgActions(async () => {
   await Promise.all([

@@ -230,7 +230,8 @@
         <button
           type="button"
           @click="toggleJobBookmark"
-          class="w-10 h-10 rounded-xl border border-outline-variant/60 dark:border-slate-800 flex items-center justify-center transition active:scale-95 cursor-pointer"
+          :disabled="isBookmarking"
+          class="w-10 h-10 rounded-xl border border-outline-variant/60 dark:border-slate-800 flex items-center justify-center transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           :class="[
             isJobBookmarked
               ? 'bg-primary/10 border-primary/30 text-primary dark:text-primary'
@@ -244,6 +245,12 @@
           :title="isJobBookmarked ? 'Guardada' : 'Guardar'"
         >
           <span
+            v-if="isBookmarking"
+            class="w-4 h-4 border-2 border-current/25 border-t-current rounded-full animate-spin"
+            aria-hidden="true"
+          ></span>
+          <span
+            v-else
             class="material-symbols-outlined text-[20px]"
             :class="{
               'font-fill-1 text-primary dark:text-primary': isJobBookmarked,
@@ -456,35 +463,58 @@ const getJobModality = (jobInfo: Job): string =>
   jobInfo.modalidad ||
   (typeof jobInfo.modality === "string" ? jobInfo.modality : "");
 
+const { showError } = useAppFeedback();
 const currentUserId = computed(() => session.value?.user?.id || "");
 const isJobBookmarked = computed(() => {
   if (!job.value || !currentUserId.value) return false;
   const list = job.value.bookmarksList || [];
   return list.includes(currentUserId.value);
 });
+const isBookmarking = ref(false);
 
 const toggleJobBookmark = async () => {
+  if (isBookmarking.value) return;
   if (status.value !== "authenticated") {
     openProtectedModal();
     return;
   }
   if (!job.value || !currentUserId.value) return;
   const j = job.value;
+  const uid = currentUserId.value;
   if (!j.bookmarksList) j.bookmarksList = [];
-  const idx = j.bookmarksList.indexOf(currentUserId.value);
-  if (idx !== -1) {
+  const idx = j.bookmarksList.indexOf(uid);
+  const wasBookmarked = idx !== -1;
+  if (wasBookmarked) {
     j.bookmarksList.splice(idx, 1);
   } else {
-    j.bookmarksList.push(currentUserId.value);
+    j.bookmarksList.push(uid);
   }
+  isBookmarking.value = true;
   try {
     await $fetch(`/api/jobs/${jobId}/bookmark`, {
       method: "POST",
       headers: getAuthHeaders(),
-      body: { userUuid: currentUserId.value },
+      body: { userUuid: uid },
     });
   } catch (e) {
     console.error("Error toggling job bookmark:", e);
+    const list = j.bookmarksList || [];
+    const currentIdx = list.indexOf(uid);
+    if (wasBookmarked && currentIdx === -1) {
+      list.push(uid);
+    } else if (!wasBookmarked && currentIdx !== -1) {
+      list.splice(currentIdx, 1);
+    }
+    j.bookmarksList = [...list];
+    showError(
+      "Error al actualizar favoritos",
+      extractApiErrorMessage(
+        e,
+        "No se pudo actualizar el estado de favoritos. Intenta nuevamente.",
+      ),
+    );
+  } finally {
+    isBookmarking.value = false;
   }
 };
 

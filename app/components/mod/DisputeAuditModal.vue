@@ -55,7 +55,8 @@
           <button
             type="button"
             @click="close"
-            class="p-1 text-on-surface-variant hover:text-on-surface dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-surface-container-low dark:hover:bg-slate-800 transition"
+            :disabled="submitting"
+            class="p-1 text-on-surface-variant hover:text-on-surface dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-surface-container-low dark:hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Cerrar modal"
           >
             <span class="material-symbols-outlined text-[20px]">close</span>
@@ -227,6 +228,7 @@
           <button
             type="button"
             @click="dictum = 'SANCION_ORGANIZACION'"
+            :disabled="submitting"
             :class="[
               'p-2.5 rounded-xl border text-left text-xs transition duration-150 flex flex-col gap-1',
               dictum === 'SANCION_ORGANIZACION'
@@ -246,6 +248,7 @@
           <button
             type="button"
             @click="dictum = 'ADVERTENCIA'"
+            :disabled="submitting"
             :class="[
               'p-2.5 rounded-xl border text-left text-xs transition duration-150 flex flex-col gap-1',
               dictum === 'ADVERTENCIA'
@@ -265,6 +268,7 @@
           <button
             type="button"
             @click="dictum = 'DESESTIMADA'"
+            :disabled="submitting"
             :class="[
               'p-2.5 rounded-xl border text-left text-xs transition duration-150 flex flex-col gap-1',
               dictum === 'DESESTIMADA'
@@ -292,8 +296,9 @@
           <textarea
             v-model="notes"
             rows="2"
+            :disabled="submitting"
             placeholder="Detalla los hallazgos en la evidencia de mensajería que sustentan la sanción o resolución..."
-            class="w-full bg-surface dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-700 rounded-xl p-2.5 text-xs text-on-surface dark:text-slate-200 focus:outline-none focus:border-primary resize-none"
+            class="w-full bg-surface dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-700 rounded-xl p-2.5 text-xs text-on-surface dark:text-slate-200 focus:outline-none focus:border-primary resize-none disabled:opacity-60"
           />
         </div>
 
@@ -309,7 +314,8 @@
           <button
             type="button"
             @click="close"
-            class="px-4 py-2 bg-surface hover:bg-surface-container border border-outline-variant/60 text-on-surface text-xs font-bold rounded-xl transition"
+            :disabled="submitting"
+            class="px-4 py-2 bg-surface hover:bg-surface-container border border-outline-variant/60 text-on-surface text-xs font-bold rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cerrar Expediente
           </button>
@@ -364,7 +370,10 @@ const emit = defineEmits<{
   (e: "submit"): void;
 }>();
 
-const close = () => emit("update:modelValue", false);
+const close = () => {
+  if (props.submitting) return;
+  emit("update:modelValue", false);
+};
 
 const dictum = computed({
   get: () => props.dictumAction,

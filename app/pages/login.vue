@@ -340,6 +340,7 @@ onMounted(() => {
 });
 
 const handleGoogleSignIn = async () => {
+  if (loadingGoogle.value) return;
   loadingGoogle.value = true;
   errorMessage.value = "";
   infoMessage.value = "";
@@ -353,6 +354,7 @@ const handleGoogleSignIn = async () => {
     console.error("Error during Google OAuth sign-in:", err);
     errorMessage.value =
       "Error al conectar con Google Sign-In. Intente nuevamente.";
+  } finally {
     loadingGoogle.value = false;
   }
 };
