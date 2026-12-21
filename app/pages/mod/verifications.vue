@@ -153,6 +153,7 @@
 <script setup lang="ts">
 import { apiFetch } from "~/composables/useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { useS3Upload } from "~/composables/useS3Upload";
 
 useSeoMeta({
   title: "Verificaciones Corporativas - JobNet",
@@ -170,6 +171,7 @@ interface VerificationRequest {
 
 const requests = ref<VerificationRequest[]>([]);
 const loading = ref(true);
+const { getSecureViewUrl } = useS3Upload();
 const {
   isPending: isVerificationPending,
   runWithLoading: runVerificationAction,
@@ -181,7 +183,17 @@ const fetchRequests = async () => {
     const data = await apiFetch<VerificationRequest[]>(
       "/moderator/verifications",
     );
-    requests.value = Array.isArray(data) ? data : [];
+    const list = Array.isArray(data) ? data : [];
+    requests.value = await Promise.all(
+      list.map(async (request) => ({
+        ...request,
+        docUrl: request.docUrl
+          ? (await getSecureViewUrl(request.docUrl).catch(
+              () => request.docUrl,
+            )) || request.docUrl
+          : request.docUrl,
+      })),
+    );
   } catch (e) {
     console.error("Error loading verification requests:", e);
     requests.value = [];

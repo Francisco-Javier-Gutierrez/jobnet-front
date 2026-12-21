@@ -101,7 +101,7 @@
               Documento Cargado
             </p>
             <a
-              :href="documentoVerificacion"
+              :href="secureDocUrl || documentoVerificacion"
               target="_blank"
               class="text-[10px] text-primary hover:underline truncate block"
               >Ver Archivo Adjunto</a
@@ -150,7 +150,7 @@
               type="file"
               ref="docFileInput"
               @change="handleDocSelect"
-              accept=".pdf,image/*"
+              accept=".pdf,image/jpeg,image/png,image/webp,image/gif"
               class="hidden"
             />
           </div>
@@ -175,6 +175,7 @@
 
 <script setup lang="ts">
 import { useUploadStore } from "~/stores/upload";
+import { useSecureFileUrl } from "~/composables/useSecureFile";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 
 const props = defineProps<{
@@ -193,6 +194,9 @@ const emit = defineEmits<{
 }>();
 
 const uploadStore = useUploadStore();
+const { secureUrl: secureDocUrl } = useSecureFileUrl(
+  () => props.documentoVerificacion,
+);
 const { showSuccess, showError } = useAppFeedback();
 
 const docError = ref("");

@@ -521,7 +521,7 @@
                     >attachment</span
                   >
                   <a
-                    :href="att.url"
+                    :href="resolveAttachmentUrl(att.url)"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-primary hover:underline font-medium truncate max-w-[200px]"
@@ -619,12 +619,12 @@
                         class="rounded-xl overflow-hidden border border-outline-variant/40 max-w-[220px]"
                       >
                         <a
-                          :href="att.url"
+                          :href="resolveAttachmentUrl(att.url)"
                           target="_blank"
                           rel="noopener noreferrer"
                         >
                           <img
-                            :src="att.url"
+                            :src="resolveAttachmentUrl(att.url)"
                             :alt="att.name || 'Imagen adjunta'"
                             class="w-full h-auto object-cover max-h-[180px] hover:opacity-90 transition cursor-pointer"
                           />
@@ -644,7 +644,7 @@
                           >description</span
                         >
                         <a
-                          :href="att.url"
+                          :href="resolveAttachmentUrl(att.url)"
                           target="_blank"
                           rel="noopener noreferrer"
                           class="underline truncate max-w-[200px]"
@@ -762,7 +762,7 @@
                   ref="fileInputRef"
                   type="file"
                   class="hidden"
-                  accept="image/*,application/pdf"
+                  accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
                   @change="handleFileSelect"
                 />
 
@@ -945,6 +945,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useSupportTickets } from "~/composables/useSupportTickets";
 import { useS3Upload } from "~/composables/useS3Upload";
+import { useSecureFileMap } from "~/composables/useSecureFile";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import AppModal from "~/components/common/AppModal.vue";
 import type {
@@ -985,6 +986,10 @@ const {
 } = useSupportTickets();
 
 const { uploadFile, isUploading } = useS3Upload();
+const { get: getSecureAttachmentUrl, prefetch: prefetchAttachmentUrls } =
+  useSecureFileMap();
+const resolveAttachmentUrl = (url?: string) =>
+  getSecureAttachmentUrl(url) || url || "";
 const { showError } = useAppFeedback();
 
 interface StagedAttachment {
@@ -1015,7 +1020,19 @@ const handleFileSelect = (e: Event) => {
     return;
   }
 
-  const isImage = file.type.startsWith("image/");
+  const isAllowedImage =
+    (file.type.startsWith("image/") && !file.type.includes("svg")) ||
+    /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name);
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  if (!isAllowedImage && !isPdf) {
+    showError(
+      "Formato no permitido",
+      "Solo se permiten imágenes JPG, PNG, WebP o GIF y archivos PDF.",
+    );
+    if (fileInputRef.value) fileInputRef.value.value = "";
+    return;
+  }
+  const isImage = isAllowedImage;
   const previewUrl = isImage ? URL.createObjectURL(file) : undefined;
   const sizeFormatted = (file.size / 1024).toFixed(1) + " KB";
 
@@ -1040,8 +1057,8 @@ const isImgAttachment = (att: TicketAttachment) => {
   if (!att?.url) return false;
   return (
     att.type === "image" ||
-    /\.(jpg|jpeg|png|webp|gif|svg)($|\?)/i.test(att.url) ||
-    /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(att.name || "")
+    /\.(jpg|jpeg|png|webp|gif)($|\?)/i.test(att.url) ||
+    /\.(jpg|jpeg|png|webp|gif)$/i.test(att.name || "")
   );
 };
 
@@ -1095,6 +1112,19 @@ const ticketAttachments = computed<TicketAttachment[]>(() => {
   };
   return meta.attachments || [];
 });
+
+watch(
+  [messages, ticketAttachments],
+  ([list, initial]) => {
+    void prefetchAttachmentUrls([
+      ...initial.map((att) => att.url),
+      ...list.flatMap((message) =>
+        (message.attachments || []).map((att) => att.url),
+      ),
+    ]);
+  },
+  { immediate: true, deep: true },
+);
 
 const isModeratorMessage = (msg: SupportTicketMessage) => {
   return (

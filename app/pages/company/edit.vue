@@ -189,6 +189,7 @@
 <script setup lang="ts">
 import { extractApiErrorMessage } from "~/utils/apiError";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { useS3Upload } from "~/composables/useS3Upload";
 
 // Component imports
 
@@ -287,8 +288,15 @@ const hasDraft = ref(false);
 let isRestoring = false;
 let isHydrating = true;
 
-const previewDoc = (doc: DocumentoCorporativo) => {
-  activePreviewUrl.value = doc.url;
+const previewDoc = async (doc: DocumentoCorporativo) => {
+  const rawUrl = doc.url || "";
+  let resolvedUrl = rawUrl;
+  if (rawUrl) {
+    const { getSecureViewUrl } = useS3Upload();
+    resolvedUrl =
+      (await getSecureViewUrl(rawUrl).catch(() => rawUrl)) || rawUrl;
+  }
+  activePreviewUrl.value = resolvedUrl;
   activePreviewName.value = doc.nombre || doc.tipo;
   isPdfModalOpen.value = true;
 };
