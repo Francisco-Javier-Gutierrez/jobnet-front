@@ -10,6 +10,7 @@ const CredentialsProvider = resolveProvider(_CredentialsProvider);
 import { NuxtAuthHandler } from "#auth";
 import crypto from "crypto";
 import { translateCognitoError } from "../../utils/cognito";
+import { createLinkAccountToken } from "../../utils/linkAccountToken";
 import { getErrorDebugMessage } from "../../utils/proxyError";
 import type { JWT } from "next-auth/jwt";
 
@@ -405,12 +406,6 @@ export default NuxtAuthHandler({
             : typeof rawGroups === "string"
               ? [rawGroups]
               : [];
-          const rawScope = payload.scope || payload.scp || "";
-          const scopes = Array.isArray(rawScope)
-            ? rawScope
-            : typeof rawScope === "string"
-              ? rawScope.split(" ")
-              : [];
           const customRole = (
             payload["custom:role"] ||
             payload["custom:tipoUsuario"] ||
@@ -420,6 +415,8 @@ export default NuxtAuthHandler({
             .toString()
             .toUpperCase();
 
+          // OAuth scopes are intentionally NOT used to elevate privileges; only
+          // administrator-managed Cognito groups/custom attributes grant roles.
           let cognitoRole = "";
           if (
             groups.some(
@@ -427,7 +424,6 @@ export default NuxtAuthHandler({
                 g.toUpperCase() === "ADMIN" ||
                 g.toUpperCase().includes("ADMIN"),
             ) ||
-            scopes.some((s: string) => s.includes("admin")) ||
             customRole === "ADMIN"
           )
             cognitoRole = "ADMIN";
@@ -436,9 +432,6 @@ export default NuxtAuthHandler({
               (g: string) =>
                 g.toUpperCase() === "MODERATOR" ||
                 g.toUpperCase().includes("MOD"),
-            ) ||
-            scopes.some(
-              (s: string) => s.includes("moderator") || s.includes("mod"),
             ) ||
             customRole === "MODERATOR" ||
             customRole === "MODERADOR"
@@ -451,10 +444,6 @@ export default NuxtAuthHandler({
                 g.toUpperCase() === "EMPRESA" ||
                 g.toUpperCase() === "COMPANY",
             ) ||
-            scopes.some(
-              (s: string) =>
-                s.includes("organization") || s.includes("empresa"),
-            ) ||
             customRole === "ORGANIZACION" ||
             customRole === "EMPRESA" ||
             customRole === "COMPANY"
@@ -466,9 +455,6 @@ export default NuxtAuthHandler({
               (g: string) =>
                 g.toUpperCase() === "CANDIDATO" ||
                 g.toUpperCase() === "CANDIDATE",
-            ) ||
-            scopes.some(
-              (s: string) => s.includes("candidate") || s.includes("candidato"),
             ) ||
             customRole === "CANDIDATO" ||
             customRole === "CANDIDATE"
@@ -513,7 +499,8 @@ export default NuxtAuthHandler({
                 payload.name || authUser?.name || userEmail.split("@")[0] || "";
               const nativeRole =
                 asString(nativeAccount.tipoUsuario) || "CANDIDATO";
-              return `/link-account?email=${encodeURIComponent(userEmail)}&googleSub=${encodeURIComponent(userId)}&name=${encodeURIComponent(userName)}&role=${encodeURIComponent(nativeRole)}`;
+              const linkToken = createLinkAccountToken(userEmail, userId);
+              return `/link-account?email=${encodeURIComponent(userEmail)}&googleSub=${encodeURIComponent(userId)}&name=${encodeURIComponent(userName)}&role=${encodeURIComponent(nativeRole)}&token=${encodeURIComponent(linkToken)}`;
             }
 
             if (alreadyLinked) {
@@ -819,12 +806,6 @@ export default NuxtAuthHandler({
               : typeof rawGroups === "string"
                 ? [rawGroups]
                 : [];
-            const rawScope = payload.scope || payload.scp || "";
-            const scopes = Array.isArray(rawScope)
-              ? rawScope
-              : typeof rawScope === "string"
-                ? rawScope.split(" ")
-                : [];
             const customRole = (
               payload["custom:role"] ||
               payload["custom:tipoUsuario"] ||
@@ -834,13 +815,13 @@ export default NuxtAuthHandler({
               .toString()
               .toUpperCase();
 
+            // OAuth scopes are intentionally NOT used to elevate privileges.
             if (
               groups.some(
                 (g: string) =>
                   g.toUpperCase() === "ADMIN" ||
                   g.toUpperCase().includes("ADMIN"),
               ) ||
-              scopes.some((s: string) => s.includes("admin")) ||
               customRole === "ADMIN" ||
               token.nativeRole === "ADMIN"
             ) {
@@ -851,9 +832,6 @@ export default NuxtAuthHandler({
                   g.toUpperCase() === "MODERATOR" ||
                   g.toUpperCase() === "MODERADOR" ||
                   g.toUpperCase().includes("MOD"),
-              ) ||
-              scopes.some(
-                (s: string) => s.includes("moderator") || s.includes("mod"),
               ) ||
               customRole === "MODERATOR" ||
               customRole === "MODERADOR" ||
@@ -868,10 +846,6 @@ export default NuxtAuthHandler({
                   g.toUpperCase() === "EMPRESA" ||
                   g.toUpperCase() === "COMPANY",
               ) ||
-              scopes.some(
-                (s: string) =>
-                  s.includes("organization") || s.includes("empresa"),
-              ) ||
               customRole === "ORGANIZACION" ||
               customRole === "EMPRESA" ||
               customRole === "COMPANY" ||
@@ -884,10 +858,6 @@ export default NuxtAuthHandler({
                 (g: string) =>
                   g.toUpperCase() === "CANDIDATO" ||
                   g.toUpperCase() === "CANDIDATE",
-              ) ||
-              scopes.some(
-                (s: string) =>
-                  s.includes("candidate") || s.includes("candidato"),
               ) ||
               customRole === "CANDIDATO" ||
               customRole === "CANDIDATE"
@@ -943,13 +913,12 @@ export default NuxtAuthHandler({
         const sessionExt = session as typeof session & {
           idToken?: string;
           accessToken?: string;
-          refreshToken?: string;
           user: SessionUserShape & typeof session.user;
         };
         const tokenExt = token as unknown as Record<string, unknown>;
         sessionExt.idToken = asString(tokenExt.idToken) || undefined;
         sessionExt.accessToken = asString(tokenExt.accessToken) || undefined;
-        sessionExt.refreshToken = asString(tokenExt.refreshToken) || undefined;
+        // Refresh tokens stay server-side inside the encrypted JWT only.
 
         // Expose id, name and role to the frontend useAuth() session user
         sessionExt.user.id = asString(tokenExt.id);

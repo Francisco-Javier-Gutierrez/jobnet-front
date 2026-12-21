@@ -258,7 +258,7 @@ const errorMessage = ref("");
 const successMessage = ref("");
 
 onMounted(() => {
-  if (!email.value || !googleSub.value) {
+  if (!email.value || !googleSub.value || !route.query.token) {
     router.replace("/login");
   }
 });
@@ -293,6 +293,7 @@ const handleLinkAccount = async () => {
         email: email.value,
         password: password.value,
         googleSub: googleSub.value,
+        token: String(route.query.token || ""),
       },
     });
 
