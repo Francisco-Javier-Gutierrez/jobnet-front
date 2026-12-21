@@ -1,4 +1,4 @@
-import { H3Event, getHeader, createError } from "h3";
+import { H3Event, createError } from "h3";
 import { getServerSession } from "#auth";
 
 export interface AccountSessionUser {
@@ -42,12 +42,11 @@ export async function getAuthenticatedAccountContext(
   const userId = user.id ? String(user.id) : "";
   const idToken = session?.idToken ? String(session.idToken) : "";
   const accessToken = session?.accessToken ? String(session.accessToken) : "";
-  const headerAuth = getHeader(event, "authorization") || "";
   const bearerToken = idToken
     ? `Bearer ${idToken}`
     : accessToken
       ? `Bearer ${accessToken}`
-      : headerAuth;
+      : "";
 
   if (!userId || !bearerToken) {
     throw createError({

@@ -1,18 +1,16 @@
 import { createError } from "h3";
-import { getErrorDebugMessage } from "../../../../utils/proxyError";
-import { getBackendAuthHeaders } from "../../../../utils/backendAuth";
+import { throwBackendProxyError } from "../../../../utils/proxyError";
+import { getBackendAuthContext } from "../../../../utils/backendAuth";
 
 export default defineEventHandler(async (event) => {
   const incidentId = getRouterParam(event, "id");
   const config = useRuntimeConfig();
-  const headers = await getBackendAuthHeaders(event);
-  const userRoleHeader = (headers["x-user-role"] || "").toUpperCase();
+  const { headers, role } = await getBackendAuthContext(event);
 
   // Role verification: ONLY MODERATOR or ADMIN allowed
   if (
-    userRoleHeader !== "MODERATOR" &&
-    userRoleHeader !== "MODERADOR" &&
-    userRoleHeader !== "ADMIN"
+    !headers.Authorization ||
+    (role !== "MODERATOR" && role !== "MODERADOR" && role !== "ADMIN")
   ) {
     throw createError({
       statusCode: 403,
@@ -21,7 +19,6 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // Try calling backend API
   try {
     const backendData = await $fetch<{
       success?: boolean;
@@ -34,16 +31,11 @@ export default defineEventHandler(async (event) => {
     if (backendData?.success && Array.isArray(backendData?.messages)) {
       return backendData;
     }
+    throw new Error("El backend devolvió una respuesta inválida.");
   } catch (err) {
-    console.warn(
-      `Could not fetch audit-chat for incident ${incidentId}:`,
-      getErrorDebugMessage(err),
+    throwBackendProxyError(
+      err,
+      "Error al consultar el historial de auditoría.",
     );
   }
-
-  return {
-    success: true,
-    incidentId,
-    messages: [],
-  };
 });

@@ -1,18 +1,16 @@
 import { createError } from "h3";
 import { throwBackendProxyError } from "../../../../utils/proxyError";
-import { getBackendAuthHeaders } from "../../../../utils/backendAuth";
+import { getBackendAuthContext } from "../../../../utils/backendAuth";
 
 export default defineEventHandler(async (event) => {
   const incidentId = getRouterParam(event, "id");
   const config = useRuntimeConfig();
-  const headers = await getBackendAuthHeaders(event);
-  const userRoleHeader = (headers["x-user-role"] || "").toUpperCase();
+  const { headers, role } = await getBackendAuthContext(event);
 
   // Role verification: ONLY MODERATOR or ADMIN allowed
   if (
-    userRoleHeader !== "MODERATOR" &&
-    userRoleHeader !== "MODERADOR" &&
-    userRoleHeader !== "ADMIN"
+    !headers.Authorization ||
+    (role !== "MODERATOR" && role !== "MODERADOR" && role !== "ADMIN")
   ) {
     throw createError({
       statusCode: 403,
