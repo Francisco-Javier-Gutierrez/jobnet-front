@@ -3,6 +3,15 @@ export function useDraftAutoSave<T extends object>(
   formData: Ref<T>,
 ) {
   const hasDraft = ref(false);
+  let suspended = false;
+
+  function suspendAutoSave() {
+    suspended = true;
+  }
+
+  function resumeAutoSave() {
+    suspended = false;
+  }
 
   function loadDraft(): boolean {
     if (!import.meta.client) return false;
@@ -10,7 +19,12 @@ export function useDraftAutoSave<T extends object>(
       const saved = localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
-        Object.assign(formData.value, parsed);
+        suspended = true;
+        try {
+          Object.assign(formData.value, parsed);
+        } finally {
+          suspended = false;
+        }
         hasDraft.value = true;
         return true;
       }
@@ -21,7 +35,7 @@ export function useDraftAutoSave<T extends object>(
   }
 
   function saveDraft() {
-    if (!import.meta.client) return;
+    if (!import.meta.client || suspended) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(formData.value));
       hasDraft.value = true;
@@ -40,16 +54,12 @@ export function useDraftAutoSave<T extends object>(
     }
   }
 
-  onMounted(() => {
-    loadDraft();
-  });
-
   watch(
     formData,
     () => {
       saveDraft();
     },
-    { deep: true },
+    { deep: true, flush: "sync" },
   );
 
   return {
@@ -57,5 +67,7 @@ export function useDraftAutoSave<T extends object>(
     loadDraft,
     saveDraft,
     discardDraft,
+    suspendAutoSave,
+    resumeAutoSave,
   };
 }
