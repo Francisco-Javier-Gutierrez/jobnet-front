@@ -1,16 +1,15 @@
+import { createError, defineEventHandler, readBody } from "h3";
+import { getServerSession } from "#auth";
 import { callCognito } from "../../utils/cognito";
 import { throwBackendProxyError } from "../../utils/proxyError";
+import { parseMfaCode, resolveMfaSession } from "../../utils/mfa";
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const { accessToken, userCode } = body || {};
-
-  if (!accessToken || !userCode) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "AccessToken y Código MFA requeridos",
-    });
-  }
+  const { accessToken } = resolveMfaSession(await getServerSession(event));
+  const body = (await readBody(event).catch(() => ({}))) as {
+    userCode?: unknown;
+  };
+  const userCode = parseMfaCode(body?.userCode);
 
   try {
     // Step 1: Verify the software token with Cognito
