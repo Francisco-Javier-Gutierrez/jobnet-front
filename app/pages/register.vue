@@ -369,6 +369,7 @@ const router = useRouter();
 const { signIn } = useAuth();
 
 const handleGoogleSignIn = async () => {
+  if (loadingGoogle.value) return;
   loadingGoogle.value = true;
   errorMessage.value = "";
   successMessage.value = "";
@@ -381,6 +382,7 @@ const handleGoogleSignIn = async () => {
     console.error("Error during Google OAuth sign-in on register:", err);
     errorMessage.value =
       "Error al conectar con Google Sign-In. Intente nuevamente.";
+  } finally {
     loadingGoogle.value = false;
   }
 };

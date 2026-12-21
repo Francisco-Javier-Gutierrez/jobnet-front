@@ -101,6 +101,8 @@ export function useAdminOrganizations() {
     filterAccountStatus.value = "ALL";
     filterDateStart.value = "";
     filterDateEnd.value = "";
+    currentPage.value = 1;
+    refresh();
   };
 
   const filteredOrgs = computed(() => {

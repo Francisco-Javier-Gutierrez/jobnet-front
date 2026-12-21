@@ -120,6 +120,7 @@
         <div v-else>
           <div
             @click="triggerDocFileSelect"
+            :class="{ 'pointer-events-none opacity-60': uploadStore.uploading }"
             class="border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-low/40 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition text-center"
           >
             <div v-if="uploadStore.uploading" class="w-full max-w-xs space-y-2">
@@ -203,13 +204,15 @@ const docError = ref("");
 const docFileInput = ref<HTMLInputElement | null>(null);
 
 const triggerDocFileSelect = () => {
+  if (uploadStore.uploading) return;
   docFileInput.value?.click();
 };
 
 const handleDocSelect = async (event: Event) => {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
-  if (!file) return;
+  target.value = "";
+  if (!file || uploadStore.uploading) return;
 
   docError.value = "";
   if (file.size > 5 * 1024 * 1024) {

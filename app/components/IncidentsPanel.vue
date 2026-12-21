@@ -303,10 +303,8 @@
             <template v-else-if="inc.estatus !== 'AUDITORIA'">
               <AppActionButton
                 type="button"
-                :loading="
-                  processingId === inc.id && processingAction === 'approve'
-                "
-                :disabled="processingId === inc.id"
+                :loading="isResolvePending(inc.id, 'approve')"
+                :disabled="isResolveBusy(inc.id)"
                 label="Ignorar"
                 loading-text="Ignorando..."
                 spinner-size="xs"
@@ -316,10 +314,8 @@
               <AppActionButton
                 v-if="inc.targetType !== 'POST'"
                 type="button"
-                :loading="
-                  processingId === inc.id && processingAction === 'evaluate'
-                "
-                :disabled="processingId === inc.id"
+                :loading="isResolvePending(inc.id, 'evaluate')"
+                :disabled="isResolveBusy(inc.id)"
                 icon="pause_circle"
                 :label="
                   inc.targetType === 'VACANTE' || inc.jobId
@@ -334,10 +330,8 @@
               <AppActionButton
                 v-else
                 type="button"
-                :loading="
-                  processingId === inc.id && processingAction === 'reject'
-                "
-                :disabled="processingId === inc.id"
+                :loading="isResolvePending(inc.id, 'reject')"
+                :disabled="isResolveBusy(inc.id)"
                 icon="delete"
                 label="Eliminar"
                 loading-text="Eliminando..."
@@ -373,6 +367,7 @@ import DisputeAuditModal from "~/components/mod/DisputeAuditModal.vue";
 import { useDisputeAudit } from "~/composables/useDisputeAudit";
 import { apiFetch } from "~/composables/useApiClient";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { useActionLoading } from "~/composables/useActionLoading";
 
 const { data: session } = useAuth();
 const { showError } = useAppFeedback();
@@ -444,8 +439,16 @@ const displayedIncidents = computed(() => {
   return list;
 });
 
-const processingId = ref<string | null>(null);
-const processingAction = ref<string | null>(null);
+const {
+  isPending: isIncidentActionPending,
+  runWithLoading: runIncidentAction,
+} = useActionLoading();
+const isResolvePending = (id: string, action: string) =>
+  isIncidentActionPending(`incident-resolve-${action}-${id}`);
+const isResolveBusy = (id: string) =>
+  isResolvePending(id, "approve") ||
+  isResolvePending(id, "evaluate") ||
+  isResolvePending(id, "reject");
 
 const fetchIncidents = async (initial = false) => {
   if (initial) loading.value = true;
@@ -492,52 +495,49 @@ const resolve = async (id: string, action: string) => {
       : action === "evaluate"
         ? "evaluate"
         : "approve";
-  processingId.value = id;
-  processingAction.value = action;
-  try {
-    await apiFetch(`/moderator/incidents/${id}/resolve`, {
-      method: "POST",
-      body: {
-        action: mappedAction,
-      },
-    });
+  await runIncidentAction(`incident-resolve-${action}-${id}`, async () => {
+    try {
+      await apiFetch(`/moderator/incidents/${id}/resolve`, {
+        method: "POST",
+        body: {
+          action: mappedAction,
+        },
+      });
 
-    if (action === "evaluate") {
-      const idx = incidents.value.findIndex(
-        (i) =>
-          i.id === id ||
-          (i as Record<string, unknown>).incidentId === id ||
-          i.targetId === id ||
-          (i as Record<string, unknown>).jobId === id,
-      );
-      const current = idx !== -1 ? incidents.value[idx] : undefined;
-      if (current) {
-        incidents.value[idx] = {
-          ...current,
-          status: "EVALUACION",
-          estatus: "EVALUACION",
-        };
-        incidents.value = [...incidents.value];
+      if (action === "evaluate") {
+        const idx = incidents.value.findIndex(
+          (i) =>
+            i.id === id ||
+            (i as Record<string, unknown>).incidentId === id ||
+            i.targetId === id ||
+            (i as Record<string, unknown>).jobId === id,
+        );
+        const current = idx !== -1 ? incidents.value[idx] : undefined;
+        if (current) {
+          incidents.value[idx] = {
+            ...current,
+            status: "EVALUACION",
+            estatus: "EVALUACION",
+          };
+          incidents.value = [...incidents.value];
+        }
+      } else {
+        incidents.value = incidents.value.filter(
+          (i) =>
+            i.id !== id &&
+            (i as Record<string, unknown>).incidentId !== id &&
+            i.targetId !== id,
+        );
       }
-    } else {
-      incidents.value = incidents.value.filter(
-        (i) =>
-          i.id !== id &&
-          (i as Record<string, unknown>).incidentId !== id &&
-          i.targetId !== id,
+      // Re-fetch in background to synchronize any server-side cascades immediately
+      await fetchIncidents(false);
+    } catch (e) {
+      console.error("Error resolving incident:", e);
+      showError(
+        "Error al resolver incidencia",
+        extractApiErrorMessage(e, "Error al resolver incidencia."),
       );
     }
-    // Re-fetch in background to synchronize any server-side cascades immediately
-    await fetchIncidents(false);
-  } catch (e) {
-    console.error("Error resolving incident:", e);
-    showError(
-      "Error al resolver incidencia",
-      extractApiErrorMessage(e, "Error al resolver incidencia."),
-    );
-  } finally {
-    processingId.value = null;
-    processingAction.value = null;
-  }
+  });
 };
 </script>

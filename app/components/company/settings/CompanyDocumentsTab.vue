@@ -122,6 +122,7 @@
         @dragleave.prevent="docDragOver = false"
         @drop.prevent="handleDocDrop"
         :class="[
+          uploadStore.uploading ? 'pointer-events-none opacity-60' : '',
           docDragOver
             ? 'border-indigo-500 bg-indigo-500/5'
             : 'border-outline-variant bg-surface-container-low/40 hover:border-indigo-400',
@@ -206,6 +207,7 @@ const docError = ref("");
 const docFileInput = ref<HTMLInputElement | null>(null);
 
 const triggerDocFileSelect = () => {
+  if (uploadStore.uploading) return;
   docFileInput.value?.click();
 };
 
@@ -216,6 +218,7 @@ const removeDoc = (index: number) => {
 };
 
 const processDocFile = async (file: File) => {
+  if (uploadStore.uploading) return;
   docError.value = "";
   const isPdfExtension = file.name.toLowerCase().endsWith(".pdf");
   const isPdfMime = file.type === "application/pdf";
@@ -262,12 +265,13 @@ const processDocFile = async (file: File) => {
 const handleDocSelect = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
-  if (file) processDocFile(file);
+  target.value = "";
+  if (file) void processDocFile(file);
 };
 
 const handleDocDrop = (event: DragEvent) => {
   docDragOver.value = false;
   const file = event.dataTransfer?.files?.[0];
-  if (file) processDocFile(file);
+  if (file) void processDocFile(file);
 };
 </script>

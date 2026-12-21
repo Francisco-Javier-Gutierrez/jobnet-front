@@ -1168,6 +1168,12 @@ const handleSendMessage = async () => {
             type: stagedAttachment.value.isImage ? "image" : "file",
           },
         ];
+      } else {
+        showError(
+          "Error de subida",
+          "No se pudo subir el archivo adjunto. El mensaje no fue enviado.",
+        );
+        return;
       }
     } catch (err) {
       console.error("Error al subir archivo adjunto de soporte:", err);

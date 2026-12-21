@@ -16,7 +16,8 @@
       <button
         type="button"
         @click="showCvBuilderModal = true"
-        class="px-3.5 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+        :disabled="uploadingCv"
+        class="px-3.5 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <span class="material-symbols-outlined text-sm">auto_fix_high</span>
         <span>Generar CV con Plantillas (Carta)</span>
@@ -207,7 +208,8 @@
           v-if="!cvUrl"
           type="button"
           @click.stop="showCvBuilderModal = true"
-          class="px-4 py-2 bg-surface border border-primary/40 text-primary hover:bg-primary/5 text-xs font-bold rounded-xl transition flex items-center gap-1 cursor-pointer"
+          :disabled="uploadingCv"
+          class="px-4 py-2 bg-surface border border-primary/40 text-primary hover:bg-primary/5 text-xs font-bold rounded-xl transition flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span>✨ Usar Creador</span>
         </button>

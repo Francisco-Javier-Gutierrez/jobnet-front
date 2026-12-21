@@ -433,6 +433,7 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
   };
 
   const handleSubmit = async () => {
+    if (submitting.value) return;
     if (!session.value?.user?.id) return;
     if (!form.value.title.trim()) {
       errorMessage.value = "El título de la vacante es obligatorio.";

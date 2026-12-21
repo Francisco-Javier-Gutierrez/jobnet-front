@@ -12,6 +12,26 @@
     />
 
     <template v-else>
+      <div
+        v-if="loadError"
+        class="mt-4 p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        role="alert"
+      >
+        <span class="flex items-start gap-2">
+          <span class="material-symbols-outlined text-base flex-shrink-0"
+            >error</span
+          >
+          <span>{{ loadError }}</span>
+        </span>
+        <button
+          type="button"
+          @click="fetchCompanyProfile"
+          class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition shrink-0 disabled:opacity-50"
+        >
+          Reintentar
+        </button>
+      </div>
+
       <!-- Header Section (RF-33: Logo + Nombre Comercial preview) -->
       <div
         class="flex flex-wrap items-center gap-4 mt-4 p-4 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl shadow-sm"
@@ -176,6 +196,7 @@
         type="button"
         @click="handleSave"
         :loading="saving"
+        :disabled="Boolean(loadError)"
         icon="save"
         spinner-size="md"
         loading-text="Guardando..."
@@ -271,6 +292,7 @@ const isPdfModalOpen = ref(false);
 const activePreviewUrl = ref("");
 const activePreviewName = ref("");
 const loading = ref(true);
+const loadError = ref("");
 const saving = ref(false);
 const submittingVerification = ref(false);
 
@@ -398,6 +420,7 @@ const fetchCompanyProfile = async () => {
   }
   companyId.value = sessionData.value.user.id;
   loading.value = true;
+  loadError.value = "";
   isRestoring = true;
   try {
     const profile = await $fetch<CompanyApiRecord>(
@@ -427,6 +450,10 @@ const fetchCompanyProfile = async () => {
     }
   } catch (error) {
     console.error("Error fetching company profile:", error);
+    loadError.value = extractApiErrorMessage(
+      error,
+      "No se pudo cargar el perfil de la organización. Reintenta antes de guardar para evitar sobrescribir datos.",
+    );
   } finally {
     loading.value = false;
     isRestoring = false;
@@ -440,7 +467,7 @@ onMounted(async () => {
 });
 
 const handleSave = async () => {
-  if (!companyId.value) return;
+  if (!companyId.value || saving.value || loadError.value) return;
   saving.value = true;
   try {
     const response = await apiFetch(`/profile/${companyId.value}`, {
@@ -504,6 +531,7 @@ const handleSave = async () => {
 };
 
 const handleVerificationRequest = async () => {
+  if (submittingVerification.value || loadError.value) return;
   if (!taxId.value || !documentoVerificacion.value || !companyId.value) {
     showWarning(
       "Datos Incompletos",

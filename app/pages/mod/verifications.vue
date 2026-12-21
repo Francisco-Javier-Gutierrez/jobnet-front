@@ -154,6 +154,8 @@
 import { apiFetch } from "~/composables/useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
 import { useS3Upload } from "~/composables/useS3Upload";
+import { useAppFeedback } from "~/composables/useAppFeedback";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 useSeoMeta({
   title: "Verificaciones Corporativas - JobNet",
@@ -171,6 +173,7 @@ interface VerificationRequest {
 
 const requests = ref<VerificationRequest[]>([]);
 const loading = ref(true);
+const { showError } = useAppFeedback();
 const { getSecureViewUrl } = useS3Upload();
 const {
   isPending: isVerificationPending,
@@ -197,6 +200,13 @@ const fetchRequests = async () => {
   } catch (e) {
     console.error("Error loading verification requests:", e);
     requests.value = [];
+    showError(
+      "Error al cargar verificaciones",
+      extractApiErrorMessage(
+        e,
+        "No se pudieron cargar las solicitudes de verificación.",
+      ),
+    );
   } finally {
     loading.value = false;
   }
@@ -219,6 +229,13 @@ const handleAction = async (companyId: string, approve: boolean) => {
       requests.value = requests.value.filter((r) => r.companyId !== companyId);
     } catch (e) {
       console.error("Error updating company verification:", e);
+      showError(
+        "Error al actualizar verificación",
+        extractApiErrorMessage(
+          e,
+          "No se pudo actualizar el estado de la verificación.",
+        ),
+      );
     }
   });
 };

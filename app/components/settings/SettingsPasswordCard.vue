@@ -256,6 +256,7 @@ const statusMsg = ref("");
 const statusSuccess = ref(true);
 
 const handleChangePassword = async () => {
+  if (isSubmitting.value) return;
   if (newPassword.value !== confirmPassword.value) {
     statusSuccess.value = false;
     statusMsg.value = "Las contraseñas nuevas no coinciden.";
@@ -269,14 +270,14 @@ const handleChangePassword = async () => {
   const accessToken = s?.accessToken || s?.idToken;
 
   try {
-    const res = await $fetch("/api/change-password", {
+    const res = (await $fetch("/api/change-password", {
       method: "POST",
       body: {
         oldPassword: oldPassword.value,
         newPassword: newPassword.value,
         accessToken,
       },
-    });
+    })) as { success?: boolean; message?: string; error?: string } | null;
 
     if (res && res.success) {
       statusSuccess.value = true;
@@ -284,6 +285,12 @@ const handleChangePassword = async () => {
       oldPassword.value = "";
       newPassword.value = "";
       confirmPassword.value = "";
+    } else {
+      statusSuccess.value = false;
+      statusMsg.value =
+        res?.message ||
+        res?.error ||
+        "No se pudo actualizar la contraseña. Verifica tu contraseña actual.";
     }
   } catch (error) {
     statusSuccess.value = false;
