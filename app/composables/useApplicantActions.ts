@@ -1,6 +1,8 @@
 import type { ApplicantCandidate } from "~/types";
 import { apiClient } from "./useApiClient";
 import { useActionLoading } from "~/composables/useActionLoading";
+import { useAppFeedback } from "~/composables/useAppFeedback";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 const successMsg = ref("");
 const pendingCandidateItem = ref<ApplicantCandidate | null>(null);
@@ -15,6 +17,8 @@ const { isPending, runWithLoading } = useActionLoading();
 const isSubmittingModal = ref(false);
 
 export const useApplicantActions = () => {
+  const { showError } = useAppFeedback();
+
   const getStatusLabel = (st: string) => {
     switch (st) {
       case "PENDIENTE":
@@ -56,9 +60,10 @@ export const useApplicantActions = () => {
     candidate: ApplicantCandidate,
     backendStatus: string,
     details?: string,
-  ) => {
-    await runCandidateUpdateOrFallback(candidate, async () => {
-      if (!candidate.id.startsWith("cand-demo")) {
+  ): Promise<boolean> => {
+    let updated = false;
+    await runWithLoading(`stage-${candidate.id}`, async () => {
+      try {
         await apiClient.put(
           `/applications/${candidate.jobId}/${candidate.id}/status`,
           {
@@ -66,24 +71,22 @@ export const useApplicantActions = () => {
             detallesEntrevista: details || null,
           },
         );
-      }
-      candidate.status = backendStatus;
-      successMsg.value = `Estado de candidato ${candidate.name} actualizado con éxito a ${getStatusLabel(backendStatus)}.`;
-      setTimeout(() => (successMsg.value = ""), 4500);
-    });
-  };
-
-  const runCandidateUpdateOrFallback = async (
-    candidate: ApplicantCandidate,
-    task: () => Promise<void>,
-  ) => {
-    await runWithLoading(`stage-${candidate.id}`, async () => {
-      try {
-        await task();
+        candidate.status = backendStatus;
+        successMsg.value = `Estado de candidato ${candidate.name} actualizado con éxito a ${getStatusLabel(backendStatus)}.`;
+        setTimeout(() => (successMsg.value = ""), 4500);
+        updated = true;
       } catch (e) {
         console.error("Error updating candidate application status:", e);
+        showError(
+          "Error",
+          extractApiErrorMessage(
+            e,
+            "No se pudo actualizar el estado del candidato.",
+          ),
+        );
       }
     });
+    return updated;
   };
 
   const advanceCandidateStage = (candidate: ApplicantCandidate) => {
@@ -102,13 +105,15 @@ export const useApplicantActions = () => {
     if (!pendingCandidateItem.value || isSubmittingModal.value) return;
     isSubmittingModal.value = true;
     try {
-      await submitStatusUpdate(
+      const updated = await submitStatusUpdate(
         pendingCandidateItem.value,
         "EN_CONTACTO",
         interviewDetails.value,
       );
-      isInterviewModalOpen.value = false;
-      pendingCandidateItem.value = null;
+      if (updated) {
+        isInterviewModalOpen.value = false;
+        pendingCandidateItem.value = null;
+      }
     } finally {
       isSubmittingModal.value = false;
     }
@@ -125,24 +130,26 @@ export const useApplicantActions = () => {
     const candidate = pendingCandidateItem.value;
     isSubmittingModal.value = true;
     try {
-      if (!candidate.id.startsWith("cand-demo")) {
-        await apiClient.put(
-          `/applications/${candidate.jobId}/${candidate.id}/status`,
-          {
-            status: "RECHAZADO",
-            motivoRechazo: rejectionReason.value,
-          },
-        );
-      }
+      await apiClient.put(
+        `/applications/${candidate.jobId}/${candidate.id}/status`,
+        {
+          status: "RECHAZADO",
+          motivoRechazo: rejectionReason.value,
+        },
+      );
       candidate.status = "RECHAZADO";
       successMsg.value = `Candidato ${candidate.name} descartado con éxito. Se le ha enviado un correo automático.`;
       setTimeout(() => (successMsg.value = ""), 4500);
-    } catch (e) {
-      console.error("Error rejecting candidate application:", e);
-    } finally {
-      isSubmittingModal.value = false;
       isRejectModalOpen.value = false;
       pendingCandidateItem.value = null;
+    } catch (e) {
+      console.error("Error rejecting candidate application:", e);
+      showError(
+        "Error",
+        extractApiErrorMessage(e, "No se pudo descartar al candidato."),
+      );
+    } finally {
+      isSubmittingModal.value = false;
     }
   };
 

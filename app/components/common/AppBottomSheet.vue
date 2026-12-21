@@ -10,12 +10,15 @@
     >
       <div
         v-if="modelValue"
+        ref="dialogRef"
         class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[1000] flex flex-col justify-end md:justify-center md:items-center p-0 md:p-6 select-none"
         @click="handleOverlayClick"
-        @keydown.esc="handleEsc"
+        @keydown.esc.stop="handleEsc"
         tabindex="-1"
         role="dialog"
         aria-modal="true"
+        :aria-labelledby="title ? titleId : undefined"
+        :aria-label="title ? undefined : 'Panel de opciones'"
       >
         <!-- Modal / Sheet Container -->
         <Transition
@@ -74,6 +77,7 @@
                   <div class="min-w-0 text-left">
                     <h3
                       v-if="title"
+                      :id="titleId"
                       class="font-display font-bold text-on-surface dark:text-slate-100 text-sm sm:text-base truncate"
                     >
                       {{ title }}
@@ -124,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, nextTick, onUnmounted, useId, watch } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -211,6 +215,45 @@ const handleEsc = () => {
     close();
   }
 };
+
+const dialogRef = ref<HTMLElement | null>(null);
+const titleId = useId();
+let previousFocus: HTMLElement | null = null;
+
+const handleDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape") handleEsc();
+};
+
+const startDialogFocus = () => {
+  if (typeof document === "undefined") return;
+  previousFocus =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  document.addEventListener("keydown", handleDocumentKeydown);
+  nextTick(() => dialogRef.value?.focus());
+};
+
+const stopDialogFocus = () => {
+  if (typeof document !== "undefined") {
+    document.removeEventListener("keydown", handleDocumentKeydown);
+  }
+  if (previousFocus && typeof previousFocus.focus === "function") {
+    previousFocus.focus();
+  }
+  previousFocus = null;
+};
+
+watch(
+  () => props.modelValue,
+  (isOpen) => {
+    if (isOpen) startDialogFocus();
+    else stopDialogFocus();
+  },
+  { immediate: true },
+);
+
+onUnmounted(stopDialogFocus);
 
 // Touch gestures handlers
 const onTouchStart = (e: TouchEvent) => {

@@ -26,8 +26,9 @@ export function useOrgActions(refreshData: () => Promise<void>) {
   const toggleVerification = async (org: Record<string, unknown>) => {
     const orgKey = org.id || org.companyId;
     await runWithLoading(`verify-${orgKey}`, async () => {
+      const previousStatus = org.organizacionVerificada;
       try {
-        const nextStatus = !org.organizacionVerificada;
+        const nextStatus = !previousStatus;
         org.organizacionVerificada = nextStatus;
         await apiFetch(`/profile/${org.id}`, {
           method: "POST",
@@ -37,7 +38,12 @@ export function useOrgActions(refreshData: () => Promise<void>) {
         setTimeout(() => (successMsg.value = ""), 4000);
         await refreshData();
       } catch (e) {
+        org.organizacionVerificada = previousStatus;
         console.error("Error setting verification status:", e);
+        showError(
+          "Error",
+          `No se pudo actualizar la verificación: ${extractApiErrorMessage(e, "Error desconocido")}`,
+        );
       }
     });
   };

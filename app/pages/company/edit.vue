@@ -285,6 +285,7 @@ const submittingVerification = ref(false);
 
 const hasDraft = ref(false);
 let isRestoring = false;
+let isHydrating = true;
 
 const previewDoc = (doc: DocumentoCorporativo) => {
   activePreviewUrl.value = doc.url;
@@ -293,7 +294,7 @@ const previewDoc = (doc: DocumentoCorporativo) => {
 };
 
 const saveDraft = () => {
-  if (process.client && !isRestoring) {
+  if (process.client && !isRestoring && !isHydrating) {
     if (
       nombreComercial.value ||
       descripcion.value ||
@@ -360,11 +361,16 @@ const loadDraft = () => {
   }
 };
 
-const discardDraft = () => {
+const discardDraft = async () => {
   if (process.client) {
     localStorage.removeItem("jobnet_draft_company_edit");
     hasDraft.value = false;
-    fetchCompanyProfile();
+    isHydrating = true;
+    try {
+      await fetchCompanyProfile();
+    } finally {
+      isHydrating = false;
+    }
   }
 };
 
@@ -384,7 +390,7 @@ watch(
   () => {
     saveDraft();
   },
-  { deep: true },
+  { deep: true, flush: "sync" },
 );
 
 const fetchCompanyProfile = async () => {
@@ -394,6 +400,7 @@ const fetchCompanyProfile = async () => {
   }
   companyId.value = sessionData.value.user.id;
   loading.value = true;
+  isRestoring = true;
   try {
     const profile = await $fetch<CompanyApiRecord>(
       `${config.public.apiUrl}/profile/${companyId.value}`,
@@ -424,12 +431,14 @@ const fetchCompanyProfile = async () => {
     console.error("Error fetching company profile:", error);
   } finally {
     loading.value = false;
+    isRestoring = false;
   }
 };
 
 onMounted(async () => {
   await fetchCompanyProfile();
   loadDraft();
+  isHydrating = false;
 });
 
 const handleSave = async () => {

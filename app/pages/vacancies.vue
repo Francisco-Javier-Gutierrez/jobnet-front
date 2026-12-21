@@ -469,6 +469,7 @@ useSeoMeta({
     "Busca y filtra oportunidades profesionales en la plataforma JobNet",
 });
 
+const route = useRoute();
 const jobsStore = useJobsStore();
 const catalogStore = useCatalogStore();
 const { data: session } = useAuth();
@@ -774,7 +775,13 @@ const handleClickOutside = (e: MouseEvent) => {
 };
 
 onMounted(async () => {
-  jobsStore.fetchJobs();
+  const initialQuery =
+    typeof route.query.q === "string" ? route.query.q.trim() : "";
+  if (initialQuery) {
+    searchInput.value = initialQuery;
+    searchQuery.value = initialQuery;
+  }
+  jobsStore.fetchJobs(initialQuery ? { q: initialQuery } : undefined);
   if (!catalogStore.loaded) {
     catalogStore.fetchCatalog();
   }

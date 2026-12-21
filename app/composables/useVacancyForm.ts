@@ -84,6 +84,8 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
   const vacancyPdfPreviewUrl = ref("");
   const selectedVacancyFile = ref<File | null>(null);
   const vacancyFileInput = ref<HTMLInputElement | null>(null);
+  const existingVacancyPdfUrl = ref("");
+  const existingVacancyPdfName = ref("");
 
   const loading = ref(Boolean(options.isEdit));
   const submitting = ref(false);
@@ -97,9 +99,23 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
   const hasDraft = ref(false);
   let isRestoring = false;
 
+  const revokeVacancyPdfPreview = () => {
+    if (vacancyPdfPreviewUrl.value.startsWith("blob:")) {
+      URL.revokeObjectURL(vacancyPdfPreviewUrl.value);
+    }
+  };
+
   const openVacancyPdfPreview = () => {
-    if (!selectedVacancyFile.value) return;
-    vacancyPdfPreviewUrl.value = URL.createObjectURL(selectedVacancyFile.value);
+    revokeVacancyPdfPreview();
+    if (selectedVacancyFile.value) {
+      vacancyPdfPreviewUrl.value = URL.createObjectURL(
+        selectedVacancyFile.value,
+      );
+    } else if (existingVacancyPdfUrl.value) {
+      vacancyPdfPreviewUrl.value = existingVacancyPdfUrl.value;
+    } else {
+      return;
+    }
     showVacancyPdfModal.value = true;
   };
 
@@ -126,14 +142,16 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
         );
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
+      if (file.size > 5 * 1024 * 1024) {
         target.value = "";
         const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-        const msg = `El archivo PDF "${file.name}" (${sizeMb} MB) supera el límite máximo permitido de 10MB.`;
+        const msg = `El archivo PDF "${file.name}" (${sizeMb} MB) supera el límite máximo permitido de 5MB.`;
         showError("Límite de Tamaño Excedido", msg, null);
         return;
       }
       selectedVacancyFile.value = file;
+      revokeVacancyPdfPreview();
+      vacancyPdfPreviewUrl.value = "";
       showSuccess(
         "Documento Adjuntado",
         "El archivo PDF de especificaciones fue seleccionado correctamente.",
@@ -144,6 +162,8 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
 
   const clearVacancyFile = () => {
     selectedVacancyFile.value = null;
+    revokeVacancyPdfPreview();
+    vacancyPdfPreviewUrl.value = "";
     if (vacancyFileInput.value) vacancyFileInput.value.value = "";
   };
 
@@ -327,6 +347,10 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
             if (closingDate) {
               form.value.fechaCierre = closingDate.split("T")[0] ?? closingDate;
             }
+            existingVacancyPdfUrl.value =
+              asString(job.pdfUrl) || asString(job.archivoPdfUrl);
+            existingVacancyPdfName.value =
+              asString(job.pdfName) || asString(job.archivoPdfName);
           }
         } catch (e) {
           console.error("Error loading job:", e);
@@ -448,7 +472,10 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
         }
       }
 
-      let specPdfUrl = "";
+      let specPdfUrl = existingVacancyPdfUrl.value;
+      let specPdfName =
+        existingVacancyPdfName.value ||
+        (existingVacancyPdfUrl.value ? "Especificacion_Vacante.pdf" : "");
       if (selectedVacancyFile.value) {
         const uploadStore = useUploadStore();
         const companyId = session.value?.user?.id || "anonymous";
@@ -464,6 +491,7 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
           return;
         }
         specPdfUrl = uploadResult.url;
+        specPdfName = selectedVacancyFile.value.name;
       }
 
       const validFilterQuestions = form.value.preguntasFiltro
@@ -502,8 +530,8 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
         lng: form.value.lng,
         preguntasFiltro: validFilterQuestions,
         screeningQuestions: validFilterQuestions,
-        pdfUrl: specPdfUrl,
-        pdfName: selectedVacancyFile.value?.name || undefined,
+        pdfUrl: specPdfUrl || undefined,
+        pdfName: specPdfName || undefined,
         fechaCierre: form.value.fechaCierre
           ? new Date(`${form.value.fechaCierre}T23:59:59.999Z`).toISOString()
           : undefined,
@@ -608,6 +636,8 @@ export function useVacancyForm(options: { isEdit?: boolean } = {}) {
     vacancyPdfPreviewUrl,
     selectedVacancyFile,
     vacancyFileInput,
+    existingVacancyPdfUrl,
+    existingVacancyPdfName,
     skillSearchQuery,
     sectorSearchQuery,
     filteredCatalogSkills,

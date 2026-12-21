@@ -361,7 +361,7 @@ export const useAppeals = () => {
       await apiFetch(`/moderator/incidents/${activeAppeal.value.id}/resolve`, {
         method: "POST",
         body: { action },
-      }).catch(() => {});
+      });
 
       showInfo(
         "Notificación",

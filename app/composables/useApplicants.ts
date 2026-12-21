@@ -131,9 +131,11 @@ export const useApplicants = () => {
         empresaUuid: asString(j.empresaUuid),
       }));
       const matchedJobs = allJobsList.value.filter(
-        (j) => j.empresaUuid === companyId,
+        (j) => Boolean(companyId) && j.empresaUuid === companyId,
       );
-      myJobs.value = matchedJobs.length > 0 ? matchedJobs : allJobsList.value;
+      // Never fall back to every published job: organizations must only see
+      // applicants for vacancies they own.
+      myJobs.value = matchedJobs;
       if (route.query.jobId) {
         selectedJobId.value = route.query.jobId as string;
       }

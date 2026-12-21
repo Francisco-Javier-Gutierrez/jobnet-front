@@ -367,6 +367,18 @@ const handleImageSelect = (e: Event) => {
   if (target.files && target.files.length > 0) {
     const file = target.files[0];
     if (!file) return;
+    const isAllowedImage =
+      /^image\/(png|jpeg|webp|gif)$/i.test(file.type) ||
+      /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+    if (!isAllowedImage) {
+      target.value = "";
+      showWarning(
+        "Formato No Permitido",
+        "Solo se permiten imágenes JPG, PNG, WebP o GIF (SVG no permitido).",
+        4000,
+      );
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       target.value = "";
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
@@ -377,11 +389,17 @@ const handleImageSelect = (e: Event) => {
       );
       return;
     }
+    if (previewImage.value?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewImage.value);
+    }
     selectedImageFile.value = file;
     previewImage.value = URL.createObjectURL(file);
 
     // Clear PDF
     selectedPdfFile.value = null;
+    if (previewPdf.value?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewPdf.value);
+    }
     previewPdf.value = null;
     previewPdfName.value = "";
   }
@@ -410,15 +428,18 @@ const handlePdfSelect = (e: Event) => {
       );
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       target.value = "";
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
       showError(
         "Límite de Tamaño Excedido",
-        `El archivo PDF "${file.name}" (${sizeMb} MB) supera el límite máximo permitido de 10MB.`,
+        `El archivo PDF "${file.name}" (${sizeMb} MB) supera el límite máximo permitido de 5MB.`,
         null,
       );
       return;
+    }
+    if (previewPdf.value?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewPdf.value);
     }
     selectedPdfFile.value = file;
     previewPdf.value = URL.createObjectURL(file);
@@ -426,6 +447,9 @@ const handlePdfSelect = (e: Event) => {
 
     // Clear Image
     selectedImageFile.value = null;
+    if (previewImage.value?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewImage.value);
+    }
     previewImage.value = null;
   }
 };
@@ -433,6 +457,12 @@ const handlePdfSelect = (e: Event) => {
 const clearAttachment = () => {
   selectedImageFile.value = null;
   selectedPdfFile.value = null;
+  if (previewImage.value?.startsWith("blob:")) {
+    URL.revokeObjectURL(previewImage.value);
+  }
+  if (previewPdf.value?.startsWith("blob:")) {
+    URL.revokeObjectURL(previewPdf.value);
+  }
   previewImage.value = null;
   previewPdf.value = null;
   previewPdfName.value = "";
