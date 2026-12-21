@@ -10,26 +10,28 @@
     >
       <!-- Header (Identical to Messages.vue Header) -->
       <div
-        class="flex-shrink-0 p-3.5 sm:p-4 border-b border-outline-variant/60 bg-surface-container-low/20 flex items-center justify-between"
+        class="flex-shrink-0 p-3.5 sm:p-4 border-b border-outline-variant/60 bg-surface-container-low/20 flex items-center justify-between gap-3"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <div
             class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-700 dark:text-amber-300 font-bold text-sm flex-shrink-0"
           >
             <span class="material-symbols-outlined text-xl">gavel</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <h3
-              class="text-xs font-bold text-on-background dark:text-slate-100 flex items-center gap-2"
+              class="text-xs font-bold text-on-background dark:text-slate-100 flex flex-wrap items-center gap-2"
             >
               Canal de Apelación 1-a-1
               <span
-                class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20"
+                class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 shrink-0 whitespace-nowrap"
               >
                 {{ statusText }}
               </span>
             </h3>
-            <p class="text-[11px] text-on-surface-variant dark:text-slate-300">
+            <p
+              class="text-[11px] text-on-surface-variant dark:text-slate-300 truncate"
+            >
               Atención directa en tiempo real vía WebSocket con Moderación
               JobNet
             </p>
@@ -38,7 +40,7 @@
 
         <button
           @click="closeModal"
-          class="w-8 h-8 rounded-full hover:bg-surface-container text-on-surface-variant dark:text-slate-300 flex items-center justify-center transition"
+          class="w-8 h-8 rounded-full hover:bg-surface-container text-on-surface-variant dark:text-slate-300 flex items-center justify-center transition flex-shrink-0"
           aria-label="Cerrar modal"
         >
           <span class="material-symbols-outlined text-lg">close</span>
@@ -252,7 +254,7 @@
 
       <!-- Footer Link to Full Page -->
       <div
-        class="flex-shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 bg-surface-container-low/30 border-t border-outline-variant/40 flex items-center justify-between text-[11px] text-on-surface-variant"
+        class="flex-shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 bg-surface-container-low/30 border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-on-surface-variant"
       >
         <span>Canal privado 1-a-1 cifrado en tránsito</span>
         <NuxtLink

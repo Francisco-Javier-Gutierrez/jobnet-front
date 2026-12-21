@@ -28,7 +28,7 @@
       <!-- Draft Restore Notification Banner -->
       <div
         v-if="state.hasDraft"
-        class="mb-4 bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between"
+        class="mb-4 bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between gap-3"
       >
         <span class="flex items-center gap-1.5 font-medium">
           <span class="material-symbols-outlined text-base text-primary"
@@ -39,7 +39,7 @@
         <button
           type="button"
           @click="state.discardDraft"
-          class="text-rose-500 hover:text-rose-600 font-bold transition"
+          class="text-rose-500 hover:text-rose-600 font-bold transition shrink-0"
         >
           Descartar
         </button>
@@ -219,7 +219,7 @@
               class="text-xs font-bold text-on-surface-variant dark:text-slate-300"
               >Descriptor de Puesto o Especificaciones (PDF - Opcional)</label
             >
-            <div class="flex gap-2 items-center">
+            <div class="flex flex-wrap gap-2 items-center">
               <button
                 type="button"
                 @click="state.triggerVacancyFileSelect"
@@ -403,8 +403,8 @@
             <div
               class="space-y-3 bg-surface-container-low/40 p-4 border border-outline-variant/50 rounded-xl"
             >
-              <div class="flex gap-2">
-                <div class="relative flex-grow">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-grow min-w-0">
                   <span
                     class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-300 text-sm"
                     >search</span
@@ -508,8 +508,8 @@
             <div
               class="space-y-3 bg-surface-container-low/40 p-4 border border-outline-variant/50 rounded-xl"
             >
-              <div class="flex gap-2">
-                <div class="relative flex-grow">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-grow min-w-0">
                   <span
                     class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-300 text-sm"
                     >search</span
@@ -633,7 +633,7 @@
                         ? 'Ej: ¿Cuentas con disponibilidad de horario y cambio de residencia?'
                         : 'Ej: ¿Manejas nivel de inglés conversacional avanzado B2/C1?'
                   "
-                  class="flex-grow bg-surface border border-outline-variant/60 hover:border-outline focus:border-primary rounded-lg px-3 py-2 text-xs text-on-background outline-none transition"
+                  class="flex-grow min-w-0 bg-surface border border-outline-variant/60 hover:border-outline focus:border-primary rounded-lg px-3 py-2 text-xs text-on-background outline-none transition"
                 />
                 <button
                   type="button"

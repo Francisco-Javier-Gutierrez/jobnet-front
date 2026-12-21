@@ -11,7 +11,7 @@
 
     <!-- Logo Upload Control -->
     <div
-      class="flex items-center gap-5 p-5 bg-surface-container-low/40 rounded-2xl border border-outline-variant/40"
+      class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 sm:p-5 bg-surface-container-low/40 rounded-2xl border border-outline-variant/40"
     >
       <div
         class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group cursor-pointer flex-shrink-0 p-1.5"
@@ -34,9 +34,9 @@
       <div class="flex flex-col gap-1 min-w-0">
         <p class="text-xs font-bold text-on-background">Logotipo Corporativo</p>
         <p class="text-[11px] text-on-surface-variant dark:text-slate-300">
-          Formatos soportados: PNG, JPG, WEBP, SVG (Máximo 5MB).
+          Formatos soportados: PNG, JPG, WEBP (Máximo 5MB).
         </p>
-        <div class="flex items-center gap-2 mt-1">
+        <div class="flex flex-wrap items-center gap-2 mt-1">
           <button
             type="button"
             @click="triggerLogoSelect"
@@ -161,6 +161,7 @@
 <script setup lang="ts">
 import { useUploadStore } from "~/stores/upload";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 const props = defineProps<{
   companyId: string;
@@ -194,7 +195,7 @@ const triggerLogoSelect = () => {
 const handleLogoUpload = async (event: Event) => {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
-  if (!file) return;
+  if (!file || uploadingLogo.value) return;
 
   if (file.size > 5 * 1024 * 1024) {
     showError(
@@ -202,22 +203,33 @@ const handleLogoUpload = async (event: Event) => {
       "El logotipo no debe superar el límite máximo permitido de 5MB.",
       null,
     );
+    target.value = "";
     return;
   }
 
   uploadingLogo.value = true;
-  const result = await uploadStore.uploadFile(file, "logos", props.companyId);
+  try {
+    const result = await uploadStore.uploadFile(file, "logos", props.companyId);
 
-  if (result.success && result.url) {
-    emit("update:fotoPerfil", result.url);
-    showSuccess("Logotipo Subido", "¡Logotipo subido exitosamente!", 3000);
-  } else {
+    if (result.success && result.url) {
+      emit("update:fotoPerfil", result.url);
+      showSuccess("Logotipo Subido", "¡Logotipo subido exitosamente!", 3000);
+    } else {
+      showError(
+        "Error de Carga",
+        result.error || "Error al subir el logotipo corporativo.",
+        null,
+      );
+    }
+  } catch (error) {
     showError(
       "Error de Carga",
-      result.error || "Error al subir el logotipo corporativo.",
+      extractApiErrorMessage(error, "Error al subir el logotipo corporativo."),
       null,
     );
+  } finally {
+    uploadingLogo.value = false;
+    target.value = "";
   }
-  uploadingLogo.value = false;
 };
 </script>

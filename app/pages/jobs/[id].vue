@@ -3,7 +3,7 @@
     class="max-w-4xl mx-auto px-4 py-8 pb-28 md:pb-8 w-full bg-background dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200"
   >
     <!-- Top Breadcrumb -->
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
       <NuxtLink
         to="/vacancies"
         class="inline-flex items-center gap-1.5 text-primary hover:text-primary-container text-xs font-bold transition px-3 py-1.5 bg-primary/10 rounded-xl"
@@ -12,7 +12,7 @@
         Volver a vacantes
       </NuxtLink>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           v-if="job"
           @click="shareJob(job)"
@@ -318,7 +318,7 @@
     class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
   >
     <div
-      class="bg-white border border-outline-variant/60 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 text-left"
+      class="bg-white border border-outline-variant/60 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6 text-left"
     >
       <div
         class="flex items-center justify-between border-b border-outline-variant/30 pb-4"

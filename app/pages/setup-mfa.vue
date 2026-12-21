@@ -196,7 +196,7 @@
                     maxlength="1"
                     :aria-label="`Dígito ${idx + 1} de 6`"
                     aria-required="true"
-                    class="w-10 h-12 sm:w-12 sm:h-14 text-center text-lg sm:text-xl font-bold bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl outline-none transition-all text-on-background dark:text-slate-100"
+                    class="flex-1 min-w-0 max-w-[48px] h-12 sm:h-14 text-center text-lg sm:text-xl font-bold bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#F1F5F9] dark:border-slate-700 hover:border-outline focus:border-primary rounded-xl outline-none transition-all text-on-background dark:text-slate-100"
                     @input="handleInput($event, idx)"
                     @keydown.delete="handleDelete($event, idx)"
                     @paste="handlePaste"

@@ -9,7 +9,7 @@
     <div
       class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-amber-200/70 dark:border-amber-900/40"
     >
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
           <span
             class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"

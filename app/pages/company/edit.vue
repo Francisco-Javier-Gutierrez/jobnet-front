@@ -14,7 +14,7 @@
     <template v-else>
       <!-- Header Section (RF-33: Logo + Nombre Comercial preview) -->
       <div
-        class="flex items-center gap-4 mt-4 p-4 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl shadow-sm"
+        class="flex flex-wrap items-center gap-4 mt-4 p-4 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl shadow-sm"
       >
         <div
           class="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group flex-shrink-0 p-1.5"
@@ -44,7 +44,7 @@
 
         <NuxtLink
           :to="`/company/${companyId}`"
-          class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-xl transition flex items-center gap-1 active:scale-95"
+          class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-xl transition flex items-center justify-center gap-1 active:scale-95 w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-sm">visibility</span>
           Ver Perfil Público
@@ -78,7 +78,7 @@
       <!-- Draft Restore Notification Banner -->
       <div
         v-if="hasDraft"
-        class="bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between"
+        class="bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between gap-3"
       >
         <span class="flex items-center gap-1.5 font-medium">
           <span class="material-symbols-outlined text-base text-primary"
@@ -90,7 +90,7 @@
         <button
           type="button"
           @click="discardDraft"
-          class="text-rose-500 hover:text-rose-600 font-bold transition"
+          class="text-rose-500 hover:text-rose-600 font-bold transition shrink-0"
         >
           Descartar
         </button>

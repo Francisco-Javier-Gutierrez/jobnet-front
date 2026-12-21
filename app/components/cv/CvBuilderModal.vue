@@ -215,7 +215,7 @@
                 v-if="activeTab === 'template'"
                 class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs select-text"
               >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 class="font-bold text-on-surface text-sm">
                       Elige tu Plantilla Carta
@@ -225,7 +225,7 @@
                     </p>
                   </div>
                   <span
-                    class="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold"
+                    class="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold shrink-0 whitespace-nowrap"
                   >
                     Carta (215.9 × 279.4 mm)
                   </span>

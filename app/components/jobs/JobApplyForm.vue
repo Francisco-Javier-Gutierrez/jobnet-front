@@ -86,14 +86,14 @@
 
         <div
           v-if="profileCvUrl"
-          class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 rounded-xl text-xs font-bold whitespace-nowrap"
+          class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 rounded-xl text-xs font-bold min-w-0 max-w-full"
           title="Tu CV principal va adjunto de forma obligatoria y segura"
         >
           <span class="material-symbols-outlined text-sm text-emerald-600"
             >lock</span
           >
           <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-          <span>CV: {{ profileCvName }}</span>
+          <span class="truncate">CV: {{ profileCvName }}</span>
         </div>
         <div
           v-else
@@ -160,7 +160,9 @@
               "
               class="rounded text-primary focus:ring-primary h-3.5 w-3.5"
             />
-            <span>{{ link.label }}: {{ link.url }}</span>
+            <span class="break-all min-w-0"
+              >{{ link.label }}: {{ link.url }}</span
+            >
           </label>
         </div>
       </div>

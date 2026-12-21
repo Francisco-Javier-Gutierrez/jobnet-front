@@ -4,7 +4,7 @@
       <div
         v-if="showAuthModal"
         ref="overlayRef"
-        class="fixed inset-0 z-[99950] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+        class="fixed inset-0 z-[99950] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
         tabindex="-1"
         role="dialog"
         aria-modal="true"
@@ -13,7 +13,7 @@
         @keydown.esc.stop="$emit('close')"
       >
         <div
-          class="home-auth-popup-panel bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 w-full max-w-md p-6 rounded-2xl shadow-lift text-center space-y-5"
+          class="home-auth-popup-panel bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 rounded-2xl shadow-lift text-center space-y-5"
           @click.stop
         >
           <div

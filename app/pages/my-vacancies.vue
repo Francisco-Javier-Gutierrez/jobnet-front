@@ -80,7 +80,7 @@
           class="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition hover:bg-surface-container-low/20"
         >
           <div class="min-w-0">
-            <div class="flex items-center gap-2 mb-1.5">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <h2 class="text-base font-bold text-on-background truncate">
                 {{ job.title }}
               </h2>
@@ -201,7 +201,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 flex-shrink-0">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <!-- If under evaluation, show Apelar button -->
             <button
               v-if="job.estado === 'EVALUACION'"

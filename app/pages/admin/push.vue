@@ -8,7 +8,7 @@
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div>
-          <div class="flex items-center gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
             <span
               class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-primary/10 text-primary border border-primary/20"
             >
@@ -58,7 +58,7 @@
     <!-- Feedback Alerts -->
     <div
       v-if="feedbackSuccess"
-      class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 p-4 rounded-2xl flex items-center justify-between text-sm shadow-soft transition"
+      class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-sm shadow-soft transition"
     >
       <div class="flex items-center gap-3">
         <span
@@ -72,7 +72,7 @@
       </div>
       <button
         @click="feedbackSuccess = null"
-        class="text-xs font-bold hover:underline opacity-80"
+        class="text-xs font-bold hover:underline opacity-80 shrink-0"
       >
         Cerrar
       </button>
@@ -80,7 +80,7 @@
 
     <div
       v-if="feedbackError"
-      class="mb-6 bg-rose-500/10 border border-rose-500/20 text-rose-950 dark:text-rose-200 p-4 rounded-2xl flex items-center justify-between text-sm shadow-soft transition"
+      class="mb-6 bg-rose-500/10 border border-rose-500/20 text-rose-950 dark:text-rose-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-sm shadow-soft transition"
     >
       <div class="flex items-center gap-3">
         <span
@@ -94,7 +94,7 @@
       </div>
       <button
         @click="feedbackError = null"
-        class="text-xs font-bold hover:underline opacity-80"
+        class="text-xs font-bold hover:underline opacity-80 shrink-0"
       >
         Cerrar
       </button>
@@ -765,7 +765,7 @@
 
         <!-- Submit Button -->
         <div
-          class="pt-4 border-t border-outline-variant/40 dark:border-slate-800 flex items-center justify-between gap-4"
+          class="pt-4 border-t border-outline-variant/40 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         >
           <p class="text-[11px] text-on-surface-variant dark:text-slate-400">
             Se enviará a
@@ -799,7 +799,7 @@
           class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-soft"
         >
           <div
-            class="flex items-center justify-between border-b border-outline-variant/40 dark:border-slate-800 pb-3 mb-4"
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 dark:border-slate-800 pb-3 mb-4"
           >
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-primary text-base"
@@ -1056,7 +1056,7 @@
             >
           </div>
           <div>
-            <div class="flex items-center gap-2 mb-1">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
               <span
                 class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20"
               >
@@ -1333,7 +1333,7 @@
         class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-3xl p-6 shadow-soft space-y-4"
       >
         <div
-          class="flex items-center justify-between pb-3 border-b border-outline-variant/30"
+          class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/30"
         >
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-xl"

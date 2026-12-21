@@ -2,7 +2,9 @@
   <div
     class="max-w-6xl mx-auto px-4 py-8 w-full flex-grow flex flex-col min-h-[calc(100vh-8rem)] bg-background"
   >
-    <div class="mb-6 flex justify-between items-center">
+    <div
+      class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+    >
       <div>
         <span
           class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
@@ -50,7 +52,7 @@
 
     <!-- Main Chat/ATS Workspace Grid -->
     <div
-      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fade-in"
+      class="h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[320px] sm:min-h-[520px] flex flex-col lg:grid lg:grid-cols-12 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl flex-grow overflow-hidden shadow-soft animate-fade-in"
     >
       <ChatList
         v-model:searchQuery="searchQuery"

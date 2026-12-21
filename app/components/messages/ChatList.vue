@@ -23,7 +23,7 @@
 
     <!-- Chat List Items -->
     <div
-      class="flex-grow overflow-y-auto max-h-[550px] divide-y divide-outline-variant/30"
+      class="flex-grow overflow-y-auto max-h-none lg:max-h-[550px] divide-y divide-outline-variant/30"
     >
       <AppSkeletonLoader
         v-if="isLoadingChats"

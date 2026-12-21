@@ -2,7 +2,7 @@
   <div
     class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <h2
         class="text-base font-bold text-on-background flex items-center gap-2"
       >
@@ -10,7 +10,7 @@
         Enlaces Web, Portafolios y Repositorios
       </h2>
       <span
-        class="text-xs text-on-surface-variant font-medium bg-surface-container-low px-2.5 py-1 rounded-full border border-outline-variant/40"
+        class="text-xs text-on-surface-variant font-medium bg-surface-container-low px-2.5 py-1 rounded-full border border-outline-variant/40 shrink-0 whitespace-nowrap"
       >
         {{ linkList.length }} {{ linkList.length === 1 ? "enlace" : "enlaces" }}
       </span>
@@ -86,10 +86,11 @@
     <!-- Added Links List -->
     <div v-if="linkList.length > 0" class="space-y-2 pt-1">
       <h3
-        class="text-xs font-bold text-on-background uppercase tracking-wider flex items-center justify-between"
+        class="text-xs font-bold text-on-background uppercase tracking-wider flex flex-wrap items-center justify-between gap-2"
       >
         <span>Enlaces Registrados ({{ linkList.length }})</span>
-        <span class="text-[10px] text-on-surface-variant font-normal"
+        <span
+          class="text-[10px] text-on-surface-variant font-normal shrink-0 whitespace-nowrap"
           >Pulsa "Guardar Cambios" al finalizar</span
         >
       </h3>

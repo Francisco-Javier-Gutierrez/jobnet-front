@@ -2,7 +2,7 @@
   <div
     class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl p-6 flex flex-col gap-4 shadow-soft"
   >
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <h2
         class="text-base font-bold text-on-background flex items-center gap-2"
       >
@@ -15,7 +15,7 @@
       <button
         type="button"
         @click="addExperiencia"
-        class="bg-indigo-50 dark:bg-primary/15 hover:bg-indigo-100 text-indigo-600 dark:text-primary text-xs font-bold px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-primary/20 transition flex items-center gap-1 active:scale-95"
+        class="bg-indigo-50 dark:bg-primary/15 hover:bg-indigo-100 text-indigo-600 dark:text-primary text-xs font-bold px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-primary/20 transition flex items-center gap-1 active:scale-95 shrink-0 whitespace-nowrap"
       >
         <span class="material-symbols-outlined text-sm">add</span>
         Agregar Empleo

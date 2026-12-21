@@ -7,18 +7,22 @@
       class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-lift animate-fade-in my-auto"
     >
       <div
-        class="px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0"
+        class="px-4 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 flex-shrink-0"
       >
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-amber-500">gavel</span>
-          <h3 class="text-md font-bold text-slate-900 dark:text-slate-100">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined text-amber-500 flex-shrink-0"
+            >gavel</span
+          >
+          <h3
+            class="text-md font-bold text-slate-900 dark:text-slate-100 break-words min-w-0"
+          >
             Sanciones Administrativas:
             {{ selectedOrgName }}
           </h3>
         </div>
         <button
           @click="close"
-          class="text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+          class="text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition flex-shrink-0"
         >
           <span class="material-symbols-outlined">close</span>
         </button>

@@ -8,12 +8,13 @@
     >
       <div class="min-w-0 flex-grow">
         <h1
-          class="text-xl font-bold text-on-background dark:text-slate-100 truncate flex items-center gap-2"
+          class="text-lg sm:text-xl font-bold text-on-background dark:text-slate-100 flex items-center gap-2"
         >
-          <span class="material-symbols-outlined text-emerald-600 text-3xl"
+          <span
+            class="material-symbols-outlined text-emerald-600 text-3xl flex-shrink-0"
             >verified_user</span
           >
-          Verificación de Organización
+          <span class="min-w-0">Verificación de Organización</span>
         </h1>
         <p class="text-xs text-on-surface-variant dark:text-slate-300 mt-1">
           Las organizaciones con correo de dominio corporativo se verifican

@@ -176,7 +176,10 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2 mt-2" @click.stop>
+      <div
+        class="flex flex-wrap items-center justify-center gap-2 mt-2"
+        @click.stop
+      >
         <button
           type="button"
           @click="triggerCvSelect"

@@ -1,13 +1,13 @@
 <template>
   <div
-    class="max-w-7xl mx-auto px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200 dark:text-slate-100 transition-colors duration-200"
+    class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200 dark:text-slate-100 transition-colors duration-200"
   >
     <div
       class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
     >
       <div>
         <h1
-          class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"
+          class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"
         >
           Control de Organizaciones
         </h1>

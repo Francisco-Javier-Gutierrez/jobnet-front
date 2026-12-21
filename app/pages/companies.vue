@@ -21,7 +21,7 @@
 
       <!-- Search & Filters -->
       <div
-        class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto min-w-[340px]"
+        class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto min-w-0 sm:min-w-[340px]"
       >
         <form
           @submit.prevent="executeSearch"

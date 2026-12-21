@@ -7,7 +7,7 @@
     :subtitle="isImage ? 'Vista Previa de Imagen' : 'Visor de Documentos PDF'"
     :icon="isImage ? 'image' : 'picture_as_pdf'"
     icon-bg-class="bg-rose-500/10 text-rose-600 dark:text-rose-400"
-    custom-class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:rounded-3xl shadow-lift overflow-hidden h-[92vh] sm:h-[90vh]"
+    custom-class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:rounded-3xl shadow-lift overflow-hidden h-[92dvh] sm:h-[90vh]"
   >
     <template #header>
       <div
@@ -49,7 +49,7 @@
             title="Abrir en pantalla completa / nueva pestaña"
           >
             <span class="material-symbols-outlined text-sm">open_in_new</span>
-            <span class="text-[11px] sm:text-xs">Abrir</span>
+            <span class="hidden sm:inline text-xs">Abrir</span>
           </a>
 
           <!-- Direct Download Action Button -->
@@ -68,7 +68,7 @@
             <span v-else class="material-symbols-outlined text-sm"
               >download</span
             >
-            <span class="text-[11px] sm:text-xs">{{
+            <span class="hidden sm:inline text-xs">{{
               isDownloading ? "..." : "Descargar"
             }}</span>
           </button>

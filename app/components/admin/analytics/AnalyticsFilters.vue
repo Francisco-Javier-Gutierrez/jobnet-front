@@ -4,7 +4,7 @@
   >
     <!-- Region Selector -->
     <div
-      class="flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-[280px]"
+      class="flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-0 w-full sm:min-w-[280px] sm:w-auto"
     >
       <AppSelect
         :model-value="modelValue"
@@ -16,7 +16,7 @@
     </div>
 
     <!-- Actions (Sync & Export) -->
-    <div class="flex items-center gap-2.5 self-end md:self-auto">
+    <div class="flex flex-wrap items-center gap-2.5 self-end md:self-auto">
       <button
         @click="$emit('refresh')"
         :disabled="loading"

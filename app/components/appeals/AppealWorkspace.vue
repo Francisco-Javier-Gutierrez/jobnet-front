@@ -10,7 +10,7 @@
       <div
         class="p-4 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-3 bg-surface-container-low/20 flex-shrink-0"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
             @click="$emit('back-to-list')"
@@ -29,10 +29,10 @@
                 .toUpperCase()
             }}
           </div>
-          <div>
-            <div class="flex items-center gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
               <h2
-                class="text-xs font-bold text-on-background dark:text-slate-100"
+                class="text-xs font-bold text-on-background dark:text-slate-100 truncate max-w-[180px] sm:max-w-xs"
               >
                 {{ activeAppeal.name || activeAppeal.companyName }}
               </h2>
@@ -42,14 +42,16 @@
                 {{ activeAppeal.type || "ORGANIZACION" }}
               </span>
             </div>
-            <p class="text-[10px] text-on-surface-variant dark:text-slate-300">
+            <p
+              class="text-[10px] text-on-surface-variant dark:text-slate-300 truncate"
+            >
               Motivo: {{ activeAppeal.reason || activeAppeal.motivo }}
             </p>
           </div>
         </div>
 
         <!-- Dictamen Action Buttons ALWAYS visible for Moderator -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <template v-if="activeAppeal.type === 'VACANTE'">
             <AppActionButton
               @click="$emit('resolve-vacancy', 'approve')"
@@ -100,7 +102,7 @@
 
       <!-- Counter Banner -->
       <div
-        class="flex-shrink-0 px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-xs text-amber-900 dark:text-amber-200"
+        class="flex-shrink-0 px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200"
       >
         <span class="flex items-center gap-1 font-medium">
           <span class="material-symbols-outlined text-base text-amber-600"
