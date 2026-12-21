@@ -30,7 +30,15 @@ export function getErrorDebugMessage(error: unknown): string {
  */
 export function getErrorCode(error: unknown): string {
   if (!isRecord(error)) return "";
-  return firstString(error.__type, error.name, error.code);
+  const data = isRecord(error.data) ? error.data : {};
+  return firstString(
+    error.__type,
+    error.name,
+    error.code,
+    data.code,
+    data.__type,
+    data.name,
+  );
 }
 
 /**

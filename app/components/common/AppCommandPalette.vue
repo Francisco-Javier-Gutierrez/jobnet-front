@@ -416,7 +416,7 @@ const staticItems = computed<CommandItem[]>(() => {
           "descargar",
           "carta",
         ],
-        action: () => router.push("/candidate/profile"),
+        action: () => router.push("/profile"),
       },
       {
         id: "action-saved",

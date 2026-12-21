@@ -33,9 +33,9 @@ export const formatDate = (dateStr?: string): string => {
 
 export const formatSalary = (val?: number): string => {
   if (val === undefined || val === null || val === 0) return "No especificado";
-  return new Intl.NumberFormat("es-CR", {
+  return new Intl.NumberFormat("es-MX", {
     style: "currency",
-    currency: "CRC",
+    currency: "MXN",
     maximumFractionDigits: 0,
   }).format(val);
 };
