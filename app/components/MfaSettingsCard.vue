@@ -267,15 +267,14 @@ const disableMfa = async () => {
     sessionData.value?.idToken;
 
   try {
-    // 1. Disable in Cognito if accessToken is present
-    if (accessToken) {
-      await $fetch("/api/mfa/disable", {
-        method: "POST",
-        body: { accessToken },
-      }).catch((err) => {
-        console.warn("Cognito disable MFA exception:", err);
-      });
+    if (!accessToken) {
+      throw new Error("No hay un token de sesión válido para desactivar MFA.");
     }
+    // 1. Disable in Cognito first; do not update the profile if this fails
+    await $fetch("/api/mfa/disable", {
+      method: "POST",
+      body: { accessToken },
+    });
 
     // 2. Disable in DynamoDB profile
     await apiFetch(`/profile/${props.userId}`, {

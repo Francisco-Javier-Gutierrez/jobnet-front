@@ -58,7 +58,9 @@ export default defineEventHandler(async (event) => {
         AuthParameters: authParams,
       });
 
-      if (!authRes?.AuthenticationResult && !authRes?.ChallengeName) {
+      // Only a completed AuthenticationResult proves knowledge of the password.
+      // A ChallengeName response (e.g. MFA) is NOT password verification.
+      if (!authRes?.AuthenticationResult) {
         throw new Error("Unexpected Cognito response");
       }
     } catch (authError) {

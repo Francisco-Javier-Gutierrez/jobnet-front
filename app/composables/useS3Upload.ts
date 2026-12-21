@@ -1,4 +1,6 @@
 import { extractApiErrorMessage } from "~/utils/apiError";
+import { getAuthHeaders } from "~/composables/useApiClient";
+
 export interface UploadOptions {
   folder?: string;
   userId?: string;
@@ -25,6 +27,34 @@ export function useS3Upload() {
 
       const maxAllowedSize = 5 * 1024 * 1024;
       const limitMb = 5;
+      const blockedMimeTypes = [
+        "image/svg+xml",
+        "text/html",
+        "application/xhtml+xml",
+        "text/javascript",
+        "application/javascript",
+      ];
+      const blockedExtensions = [
+        "svg",
+        "html",
+        "htm",
+        "xhtml",
+        "php",
+        "js",
+        "exe",
+        "bat",
+        "cmd",
+        "sh",
+      ];
+      const extension = file.name.toLowerCase().split(".").pop() || "";
+      if (
+        blockedMimeTypes.includes((file.type || "").toLowerCase()) ||
+        blockedExtensions.includes(extension)
+      ) {
+        throw new Error(
+          "Tipo de archivo no permitido por motivos de seguridad.",
+        );
+      }
 
       if (file.size > maxAllowedSize) {
         const { showError } = useAppFeedback();
@@ -52,7 +82,9 @@ export function useS3Upload() {
         filename,
       )}&userId=${encodeURIComponent(userId)}&size=${size}&contentType=${encodeURIComponent(contentType)}`;
 
-      const res = await fetch(presignUrl);
+      const res = await fetch(presignUrl, {
+        headers: getAuthHeaders(),
+      });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || "No se pudo obtener la URL de subida");
@@ -97,6 +129,7 @@ export function useS3Upload() {
         "https://z79mmps5xk.execute-api.us-east-1.amazonaws.com";
       const res = await fetch(
         `${apiBase}/view-url?url=${encodeURIComponent(keyOrUrl)}`,
+        { headers: getAuthHeaders() },
       );
       if (res.ok) {
         const data = await res.json();

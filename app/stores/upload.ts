@@ -42,6 +42,21 @@ export const useUploadStore = defineStore("upload", {
         "wsf",
         "dll",
         "sys",
+        "svg",
+        "html",
+        "htm",
+        "xhtml",
+        "php",
+        "phtml",
+        "py",
+        "rb",
+      ];
+      const blockedMimeTypes = [
+        "image/svg+xml",
+        "text/html",
+        "application/xhtml+xml",
+        "text/javascript",
+        "application/javascript",
       ];
       const knownExtensions = [
         "pdf",
@@ -62,6 +77,13 @@ export const useUploadStore = defineStore("upload", {
         "js",
         "vbs",
       ];
+
+      if (blockedMimeTypes.includes((file.type || "").toLowerCase())) {
+        this.uploadError =
+          "Tipo de archivo no permitido por motivos de seguridad.";
+        this.uploading = false;
+        return { url: "", success: false, error: this.uploadError };
+      }
 
       if (parts.length > 1) {
         const finalExt = parts[parts.length - 1];

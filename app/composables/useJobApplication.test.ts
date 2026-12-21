@@ -69,11 +69,11 @@ describe("useJobApplication", () => {
     );
     expect(hasApplied.value).toBe(true);
     expect(applicationStatus.value).toBe("EN_CONTACTO");
-    expect(localStorage.getItem("job-applied-job-1")).toBe("true");
+    expect(localStorage.getItem("job-applied-cand-123-job-1")).toBe("true");
   });
 
   it("clears stale localStorage if backend reports candidate has not applied", async () => {
-    localStorage.setItem("job-applied-job-2", "true");
+    localStorage.setItem("job-applied-cand-123-job-2", "true");
     mockFetch.mockResolvedValue({
       id: "job-2",
       userContext: {
@@ -91,7 +91,7 @@ describe("useJobApplication", () => {
     await checkAppliedStatus();
 
     expect(hasApplied.value).toBe(false);
-    expect(localStorage.getItem("job-applied-job-2")).toBeNull();
+    expect(localStorage.getItem("job-applied-cand-123-job-2")).toBeNull();
   });
 
   it("shows error modal with backend message and marks hasApplied on 409 duplicate application", async () => {

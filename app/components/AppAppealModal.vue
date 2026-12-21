@@ -6,7 +6,7 @@
     aria-modal="true"
   >
     <div
-      class="bg-surface dark:bg-slate-900 border border-outline-variant/60 rounded-2xl sm:rounded-3xl max-w-2xl w-full flex flex-col h-[90dvh] sm:h-[650px] max-h-[92vh] shadow-lift overflow-hidden animate-in fade-in zoom-in-95 duration-200 min-h-0"
+      class="bg-surface dark:bg-slate-900 border border-outline-variant/60 rounded-2xl sm:rounded-3xl max-w-2xl w-full flex flex-col h-[90dvh] sm:h-[650px] max-h-[92vh] shadow-lift overflow-hidden animate-fade-in duration-200 min-h-0"
     >
       <!-- Header (Identical to Messages.vue Header) -->
       <div
@@ -316,6 +316,8 @@ interface AppealChatMessage {
 const socket = ref<WebSocket | null>(null);
 const wsConnected = ref(false);
 const messages = ref<AppealChatMessage[]>([]);
+let wsReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let wsShouldReconnect = false;
 
 const orgMessageCount = computed(() => {
   return messages.value.filter((m) => m.senderId === props.companyId).length;
@@ -368,7 +370,28 @@ const fetchAppealMessages = async () => {
   }
 };
 
+const disconnectWebSocket = () => {
+  wsShouldReconnect = false;
+  if (wsReconnectTimer) {
+    clearTimeout(wsReconnectTimer);
+    wsReconnectTimer = null;
+  }
+  if (socket.value) {
+    socket.value.onopen = null;
+    socket.value.onmessage = null;
+    socket.value.onclose = null;
+    socket.value.close();
+    socket.value = null;
+  }
+  wsConnected.value = false;
+};
+
 const connectWebSocket = async () => {
+  wsShouldReconnect = true;
+  if (wsReconnectTimer) {
+    clearTimeout(wsReconnectTimer);
+    wsReconnectTimer = null;
+  }
   if (socket.value) {
     socket.value.onclose = null;
     socket.value.close();
@@ -402,7 +425,6 @@ const connectWebSocket = async () => {
 
     socket.value.onopen = () => {
       wsConnected.value = true;
-      console.log("Company Appeal WebSocket connected.");
     };
 
     socket.value.onmessage = (event) => {
@@ -465,11 +487,11 @@ const connectWebSocket = async () => {
 
     socket.value.onclose = () => {
       wsConnected.value = false;
-      console.log(
-        "Company Appeal WebSocket closed. Attempting reconnect in 3s...",
-      );
-      setTimeout(() => {
-        connectWebSocket();
+      if (!wsShouldReconnect || !props.isOpen) return;
+      wsReconnectTimer = setTimeout(() => {
+        if (wsShouldReconnect && props.isOpen) {
+          connectWebSocket();
+        }
       }, 3000);
     };
   } catch (err) {
@@ -667,6 +689,8 @@ watch(
     if (newVal) {
       fetchAppealMessages();
       connectWebSocket();
+    } else {
+      disconnectWebSocket();
     }
   },
 );
@@ -679,8 +703,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  if (socket.value) {
-    socket.value.close();
-  }
+  disconnectWebSocket();
 });
 </script>

@@ -65,11 +65,38 @@ export function useJobFeeds() {
   const triggerImageSelect = () => {
     imageInput.value?.click();
   };
+  const revokePreviewImage = () => {
+    if (previewImage.value?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewImage.value);
+    }
+    previewImage.value = null;
+  };
+
   const handleImageSelect = (e: Event) => {
     const target = e.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
       const file = target.files[0];
       if (!file) return;
+      const isAllowedImage =
+        /^image\/(png|jpeg|webp|gif)$/i.test(file.type) ||
+        /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+      if (!isAllowedImage) {
+        showInfo(
+          "Formato no admitido",
+          "Solo se permiten imágenes JPG, PNG, WebP o GIF (SVG no permitido).",
+        );
+        target.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showError(
+          "Límite de Tamaño Excedido",
+          "La imagen supera el límite máximo permitido de 5MB.",
+        );
+        target.value = "";
+        return;
+      }
+      revokePreviewImage();
       selectedImageFile.value = file;
       previewImage.value = URL.createObjectURL(file); // Instant browser local URL!
 
@@ -93,13 +120,21 @@ export function useJobFeeds() {
         showInfo("Notificación", "Por favor selecciona un archivo PDF.");
         return;
       }
+      if (file.size > 5 * 1024 * 1024) {
+        showError(
+          "Límite de Tamaño Excedido",
+          "El archivo PDF supera el límite máximo permitido de 5MB.",
+        );
+        target.value = "";
+        return;
+      }
       selectedPdfFile.value = file;
       previewPdf.value = "pdf-selected";
       previewPdfName.value = file.name;
 
       // Clear Image
       selectedImageFile.value = null;
-      previewImage.value = null;
+      revokePreviewImage();
     }
   };
 
@@ -107,21 +142,28 @@ export function useJobFeeds() {
   const clearAttachment = () => {
     selectedImageFile.value = null;
     selectedPdfFile.value = null;
-    previewImage.value = null;
+    revokePreviewImage();
     previewPdf.value = null;
     previewPdfName.value = "";
     if (imageInput.value) imageInput.value.value = "";
     if (pdfInput.value) pdfInput.value.value = "";
   };
 
-  // Load Posts from API
+  // Load Posts through the authenticated same-origin Nitro proxy
   const loadPosts = async () => {
     try {
-      const config = useRuntimeConfig();
-      const baseUrl = config.public.apiUrl || "";
-      const targetUrl = baseUrl ? `${baseUrl}/posts` : "/api/posts";
-      const data = await $fetch<Post[]>(targetUrl);
-      postsList.value = data;
+      const data = await $fetch<unknown>("/api/posts", {
+        headers: getAuthHeaders(),
+      });
+      const record =
+        data && typeof data === "object"
+          ? (data as { data?: unknown })
+          : undefined;
+      postsList.value = Array.isArray(data)
+        ? (data as Post[])
+        : Array.isArray(record?.data)
+          ? (record.data as Post[])
+          : [];
     } catch (error) {
       console.error("Error loading posts:", error);
       postsList.value = [];
@@ -631,9 +673,16 @@ export function useJobFeeds() {
 
   onMounted(async () => {
     postsLoading.value = true;
-    await loadPosts();
-    buildFeed();
-    postsLoading.value = false;
+    try {
+      await loadPosts();
+      buildFeed();
+    } finally {
+      postsLoading.value = false;
+    }
+  });
+
+  onUnmounted(() => {
+    revokePreviewImage();
   });
 
   return {

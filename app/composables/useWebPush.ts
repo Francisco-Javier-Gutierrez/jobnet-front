@@ -18,6 +18,26 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+function toUint8Array(value: unknown): Uint8Array | null {
+  if (!value) return null;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (ArrayBuffer.isView(value)) {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  }
+  return null;
+}
+
+function subscriptionMatchesVapidKey(
+  subscription: PushSubscription | null,
+  vapidKey: string,
+): boolean {
+  const expectedKey = urlBase64ToUint8Array(vapidKey);
+  const serverKey = toUint8Array(subscription?.options?.applicationServerKey);
+  if (!serverKey) return true;
+  if (serverKey.length !== expectedKey.length) return false;
+  return serverKey.every((byte, index) => byte === expectedKey[index]);
+}
+
 export const useWebPush = () => {
   const config = useRuntimeConfig();
   const { data: authSession } = useAuth();
@@ -29,6 +49,14 @@ export const useWebPush = () => {
   const error = ref<string | null>(null);
 
   const currentUserId = computed(() => authSession.value?.user?.id || null);
+
+  const getConfiguredVapidKey = (): string => {
+    const configuredVapidKey = (config.public as Record<string, unknown>)
+      .vapidPublicKey;
+    return typeof configuredVapidKey === "string"
+      ? configuredVapidKey.trim()
+      : "";
+  };
 
   const checkSupportAndState = async () => {
     if (typeof window === "undefined") return;
@@ -57,7 +85,12 @@ export const useWebPush = () => {
 
       await navigator.serviceWorker.ready;
       const existingSub = await registration.pushManager.getSubscription();
-      isSubscribed.value = !!existingSub;
+      const vapidKey = getConfiguredVapidKey();
+      isSubscribed.value = Boolean(
+        existingSub &&
+        vapidKey &&
+        subscriptionMatchesVapidKey(existingSub, vapidKey),
+      );
     } catch (err) {
       console.error("[useWebPush] Error checking push state:", err);
       error.value = extractApiErrorMessage(
@@ -102,12 +135,7 @@ export const useWebPush = () => {
       const registration = await navigator.serviceWorker.ready;
 
       // 3. Obtener o crear la suscripción Push con la clave VAPID pública
-      const configuredVapidKey = (config.public as Record<string, unknown>)
-        .vapidPublicKey;
-      const vapidKey =
-        typeof configuredVapidKey === "string" && configuredVapidKey.trim()
-          ? configuredVapidKey.trim()
-          : "";
+      const vapidKey = getConfiguredVapidKey();
 
       if (!vapidKey) {
         error.value =
@@ -118,6 +146,13 @@ export const useWebPush = () => {
       const convertedKey = urlBase64ToUint8Array(vapidKey);
 
       let subscription = await registration.pushManager.getSubscription();
+      if (
+        subscription &&
+        !subscriptionMatchesVapidKey(subscription, vapidKey)
+      ) {
+        await subscription.unsubscribe();
+        subscription = null;
+      }
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,

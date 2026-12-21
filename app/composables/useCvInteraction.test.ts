@@ -41,7 +41,7 @@ describe("useCvInteraction", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("should dispatch VIEW interaction notification using session recruiter data", async () => {
+  it("should dispatch VIEW interaction notification through the Nitro proxy", async () => {
     mockFetch.mockResolvedValue({ success: true, sentPush: true });
     const { notifyCvInteraction } = useCvInteraction();
 
@@ -50,6 +50,7 @@ describe("useCvInteraction", () => {
     });
 
     expect(result).toEqual({ success: true, sentPush: true });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(mockFetch).toHaveBeenCalledWith(
       "/api/candidates/cand-123/cv-interaction",
       expect.objectContaining({
@@ -59,17 +60,6 @@ describe("useCvInteraction", () => {
           recruiterName: "Laura Reclutadora",
           companyName: "Tech Innovations SA",
           vacancyTitle: "Senior Frontend Engineer",
-        }),
-      }),
-    );
-    expect(mockFetch).toHaveBeenCalledWith(
-      "https://api.jobnet.test/profile/cand-123/cv-interaction",
-      expect.objectContaining({
-        method: "POST",
-        body: expect.objectContaining({
-          action: "VIEW",
-          recruiterName: "Laura Reclutadora",
-          companyName: "Tech Innovations SA",
         }),
       }),
     );
@@ -101,6 +91,30 @@ describe("useCvInteraction", () => {
     );
   });
 
+  it("should return false when backend reports failure", async () => {
+    mockFetch.mockResolvedValue({ success: false, sentPush: false });
+    const { notifyCvInteraction } = useCvInteraction();
+
+    const result = await notifyCvInteraction("cand-789");
+    expect(result).toEqual({ success: false });
+  });
+
+  it("should return false when proxy response has no success flag", async () => {
+    mockFetch.mockResolvedValue(null);
+    const { notifyCvInteraction } = useCvInteraction();
+
+    const result = await notifyCvInteraction("cand-790");
+    expect(result).toEqual({ success: false });
+  });
+
+  it("should return sentPush false when backend did not send push", async () => {
+    mockFetch.mockResolvedValue({ success: true });
+    const { notifyCvInteraction } = useCvInteraction();
+
+    const result = await notifyCvInteraction("cand-791");
+    expect(result).toEqual({ success: true, sentPush: false });
+  });
+
   it("should handle error gracefully and return false", async () => {
     mockFetch.mockImplementation(() => {
       throw new Error("Network fatal error");
@@ -127,7 +141,7 @@ describe("useCvInteraction", () => {
     const result = await notifyCvInteraction("cand-999");
     expect(result.success).toBe(true);
     expect(mockFetch).toHaveBeenCalledWith(
-      "https://api.jobnet.test/profile/cand-999/cv-interaction",
+      "/api/candidates/cand-999/cv-interaction",
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: "Bearer test-auth-token-xyz",

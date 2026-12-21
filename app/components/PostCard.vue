@@ -1,8 +1,13 @@
 <template>
   <div
     @click="handleClick"
+    @keydown.enter="handleCardKeydown"
+    @keydown.space.prevent="handleCardKeydown"
+    :tabindex="isDetail ? undefined : 0"
+    :role="isDetail ? undefined : 'link'"
+    :aria-label="isDetail ? undefined : 'Abrir publicación'"
     :class="[
-      'select-none transition-colors duration-200',
+      'select-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl',
       isDetail
         ? 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft space-y-4'
         : 'bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft hover:shadow-lift transition-shadow cursor-pointer',
@@ -13,8 +18,13 @@
       <!-- Avatar with click modal trigger -->
       <div
         @click.stop="showAvatarModal = true"
+        @keydown.enter.stop="showAvatarModal = true"
+        @keydown.space.prevent.stop="showAvatarModal = true"
+        role="button"
+        tabindex="0"
         class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary-container flex items-center justify-center text-white text-sm font-bold shadow-sm flex-shrink-0 cursor-pointer hover:opacity-85 transition active:scale-95 overflow-hidden"
         title="Ver foto de perfil"
+        aria-label="Ver foto de perfil"
       >
         <img
           v-if="post.authorAvatar || post.fotoPerfil"
@@ -145,7 +155,7 @@
 
     <!-- BOTTOM ACTIONS BAR -->
     <AppInteractionBar
-      :item-id="post.uniqueId || post.id"
+      :item-id="postId"
       storage-prefix="shared-posts"
       :current-user-id="currentUserId"
       :is-liked="isLiked"
@@ -157,7 +167,7 @@
       :require-auth-for-comment="true"
       container-class="prevent-post-nav"
       @like="emit('like', props.post)"
-      @comment="emit('navigate', props.post.uniqueId || props.post.id)"
+      @comment="emit('navigate', postId)"
       @share="emit('share', props.post)"
       @bookmark="emit('bookmark', props.post)"
     />
@@ -260,7 +270,7 @@
     <ReportModal
       :is-open="showReportModal"
       target-type="POST"
-      :target-id="post.uniqueId || post.id || ''"
+      :target-id="postId"
       :target-title="
         post.content
           ? post.content.substring(0, 40) + '...'
@@ -312,6 +322,8 @@ const {
   getItemBookmarksCount,
   getItemCommentsCount,
 } = useContentInteractions();
+
+const postId = computed(() => props.post?.uniqueId || props.post?.id || "");
 
 const displayRole = computed(() => {
   const rawRole = (props.post?.role || props.post?.tipoUsuario || "")
@@ -380,7 +392,14 @@ const handleClick = (event: Event) => {
   ) {
     return;
   }
-  emit("navigate", props.post.uniqueId || props.post.id);
+  emit("navigate", postId.value || undefined);
+};
+
+const handleCardKeydown = (event: KeyboardEvent) => {
+  if (props.isDetail) return;
+  if (event.target !== event.currentTarget) return;
+  if (!postId.value) return;
+  emit("navigate", postId.value);
 };
 
 const navigateToAuthor = () => {

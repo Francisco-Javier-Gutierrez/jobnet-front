@@ -158,7 +158,7 @@
           class="p-3.5 sm:p-4 rounded-xl border transition flex flex-col justify-between gap-3 min-w-0"
           :class="[
             isFiscalVerified
-              ? 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/80 dark:border-primary/20/60'
+              ? 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/80 dark:border-primary/20'
               : 'bg-surface-container-low/50 dark:bg-slate-800/40 border-outline-variant/40',
           ]"
         >

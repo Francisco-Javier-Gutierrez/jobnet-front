@@ -102,6 +102,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
+import { escapeHtml } from "~/utils/html";
 import type { Job } from "~/stores/jobs";
 import type * as Leaflet from "leaflet";
 
@@ -220,10 +221,13 @@ const updateMarkers = () => {
       .addTo(currentMap);
 
     // Hover tooltip
+    const safeTitle = escapeHtml(job.title);
+    const safeCompany = escapeHtml(job.company);
+    const safeModality = escapeHtml(job.modalidad || "Presencial");
     marker.bindTooltip(
       `<div class="p-1 font-sans text-xs">
-        <p class="font-bold text-slate-900">${job.title}</p>
-        <p class="text-[10px] text-slate-600">${job.company} · ${job.modalidad || "Presencial"}</p>
+        <p class="font-bold text-slate-900">${safeTitle}</p>
+        <p class="text-[10px] text-slate-600">${safeCompany} · ${safeModality}</p>
       </div>`,
       { direction: "top", offset: [0, -30], opacity: 0.95 },
     );

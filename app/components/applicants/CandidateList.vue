@@ -145,7 +145,6 @@ const isSelectedCandidate = (c: ApplicantCandidate | null) => {
 };
 
 const selectCandidate = (candidate: ApplicantCandidate) => {
-  console.log("ATS Candidate selected:", candidate);
   selectedCandidate.value = candidate;
   isMobileDetailModalOpen.value = true;
 

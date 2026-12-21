@@ -54,11 +54,11 @@
             <div
               class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shadow-inner shrink-0"
             >
-              {{ node.user.charAt(0).toUpperCase() }}
+              {{ displayUserName(node.user).charAt(0).toUpperCase() }}
             </div>
             <div class="flex items-center justify-between w-full pr-2">
               <h4 class="text-xs font-bold text-on-background">
-                {{ node.user }}
+                {{ displayUserName(node.user) }}
               </h4>
               <span
                 class="text-[10px] text-on-surface-variant dark:text-slate-300/80 whitespace-nowrap"
@@ -142,11 +142,11 @@
                 <div
                   class="w-6 h-6 rounded-full bg-secondary/10 text-secondary flex items-center justify-center font-bold text-[10px] shrink-0"
                 >
-                  {{ reply.user.charAt(0).toUpperCase() }}
+                  {{ displayUserName(reply.user).charAt(0).toUpperCase() }}
                 </div>
                 <div class="flex items-center justify-between w-full pr-2">
                   <h5 class="text-[11px] font-bold text-on-background">
-                    {{ reply.user }}
+                    {{ displayUserName(reply.user) }}
                   </h5>
                   <span
                     class="text-[9px] text-on-surface-variant dark:text-slate-300 whitespace-nowrap"
@@ -215,4 +215,9 @@ defineEmits<{
   (e: "submitReply", id: string): void;
   (e: "update:replyContentText", value: string): void;
 }>();
+
+const displayUserName = (name?: string | null): string => {
+  const trimmed = typeof name === "string" ? name.trim() : "";
+  return trimmed || "Usuario JobNet";
+};
 </script>

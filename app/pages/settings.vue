@@ -320,12 +320,11 @@ const isFederatedUser = computed(() => {
 
 const isLoadingProfile = ref(true);
 
-const { hasDraft, discardDraft } = useDraftAutoSave(
-  "jobnet_profile_settings_draft",
-  formData,
-);
+const { hasDraft, discardDraft, loadDraft, suspendAutoSave, resumeAutoSave } =
+  useDraftAutoSave("jobnet_profile_settings_draft", formData);
 
 onMounted(async () => {
+  suspendAutoSave();
   try {
     catalogStore.fetchCatalog();
     if (session.value?.user?.id) {
@@ -400,7 +399,11 @@ onMounted(async () => {
         console.warn("Failed to load user profile from backend", e);
       }
     }
+    // Restore an existing draft AFTER profile hydration, while autosave is
+    // suspended, so server defaults never overwrite or masquerade as a draft.
+    loadDraft();
   } finally {
+    resumeAutoSave();
     isLoadingProfile.value = false;
   }
 });

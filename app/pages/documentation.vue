@@ -1627,7 +1627,7 @@
               </div>
 
               <div
-                class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-primary/20/60 font-bold"
+                class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-primary/20 font-bold"
               >
                 <div
                   class="flex items-center gap-2 text-primary dark:text-primary"

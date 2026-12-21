@@ -22,10 +22,7 @@
           <img
             alt="Logotipo Corporativo"
             class="w-full h-full object-contain rounded-xl"
-            :src="
-              fotoPerfil ||
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBv7ieXvxtMvK4Bf5kvEuqFTPF59k2wFj0FOiA-v1xXN5VHCH9_ZcdYzKj6xGbyBIeLHVW5FuXPuhZ8ghouEp8A22nMpZV0iW6Zvg_YQ0avpohEqle9p-AR9bgPXdnJadM20BCP6_nuDkNCMnR9ywHb5fxRNfK1sAIL6bXl7qjeDQaRa5J--hkEcazv-m8Brqe_BbKSdIGlVhXvuRzLzSM3HSd57GyjW2Ueeh0XvBP7u4bT3o0EWgnO0Q'
-            "
+            :src="fotoPerfil || '/logotipo.svg'"
           />
         </div>
 
@@ -288,6 +285,7 @@ const submittingVerification = ref(false);
 
 const hasDraft = ref(false);
 let isRestoring = false;
+let isHydrating = true;
 
 const previewDoc = (doc: DocumentoCorporativo) => {
   activePreviewUrl.value = doc.url;
@@ -296,7 +294,7 @@ const previewDoc = (doc: DocumentoCorporativo) => {
 };
 
 const saveDraft = () => {
-  if (process.client && !isRestoring) {
+  if (process.client && !isRestoring && !isHydrating) {
     if (
       nombreComercial.value ||
       descripcion.value ||
@@ -363,11 +361,16 @@ const loadDraft = () => {
   }
 };
 
-const discardDraft = () => {
+const discardDraft = async () => {
   if (process.client) {
     localStorage.removeItem("jobnet_draft_company_edit");
     hasDraft.value = false;
-    fetchCompanyProfile();
+    isHydrating = true;
+    try {
+      await fetchCompanyProfile();
+    } finally {
+      isHydrating = false;
+    }
   }
 };
 
@@ -387,7 +390,7 @@ watch(
   () => {
     saveDraft();
   },
-  { deep: true },
+  { deep: true, flush: "sync" },
 );
 
 const fetchCompanyProfile = async () => {
@@ -397,6 +400,7 @@ const fetchCompanyProfile = async () => {
   }
   companyId.value = sessionData.value.user.id;
   loading.value = true;
+  isRestoring = true;
   try {
     const profile = await $fetch<CompanyApiRecord>(
       `${config.public.apiUrl}/profile/${companyId.value}`,
@@ -427,12 +431,14 @@ const fetchCompanyProfile = async () => {
     console.error("Error fetching company profile:", error);
   } finally {
     loading.value = false;
+    isRestoring = false;
   }
 };
 
 onMounted(async () => {
   await fetchCompanyProfile();
   loadDraft();
+  isHydrating = false;
 });
 
 const handleSave = async () => {

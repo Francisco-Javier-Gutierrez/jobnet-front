@@ -10,15 +10,18 @@
     >
       <div
         v-if="modelValue"
+        ref="dialogRef"
         :class="[
           zIndexClass || 'z-[1000]',
           'fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto select-none',
         ]"
         @click="handleOverlayClick"
-        @keydown.esc="handleEsc"
+        @keydown.esc.stop="handleEsc"
         tabindex="-1"
         role="dialog"
         aria-modal="true"
+        :aria-labelledby="title ? titleId : undefined"
+        :aria-label="title ? undefined : 'Diálogo'"
         data-modal-active="true"
       >
         <div
@@ -52,6 +55,7 @@
                 <div class="min-w-0 text-left">
                   <h3
                     v-if="title"
+                    :id="titleId"
                     class="font-display font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base truncate"
                   >
                     {{ title }}
@@ -99,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, onUnmounted, ref, useId, watch } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -173,4 +177,43 @@ const handleEsc = () => {
     close();
   }
 };
+
+const dialogRef = ref<HTMLElement | null>(null);
+const titleId = useId();
+let previousFocus: HTMLElement | null = null;
+
+const handleDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape") handleEsc();
+};
+
+const startDialogFocus = () => {
+  if (typeof document === "undefined") return;
+  previousFocus =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  document.addEventListener("keydown", handleDocumentKeydown);
+  nextTick(() => dialogRef.value?.focus());
+};
+
+const stopDialogFocus = () => {
+  if (typeof document !== "undefined") {
+    document.removeEventListener("keydown", handleDocumentKeydown);
+  }
+  if (previousFocus && typeof previousFocus.focus === "function") {
+    previousFocus.focus();
+  }
+  previousFocus = null;
+};
+
+watch(
+  () => props.modelValue,
+  (isOpen) => {
+    if (isOpen) startDialogFocus();
+    else stopDialogFocus();
+  },
+  { immediate: true },
+);
+
+onUnmounted(stopDialogFocus);
 </script>
