@@ -246,6 +246,16 @@
                 @preview="state.openVacancyPdfPreview"
                 @remove="state.clearVacancyFile"
               />
+              <AppFileAttachment
+                v-else-if="state.existingVacancyPdfUrl"
+                :name="
+                  state.existingVacancyPdfName || 'Especificacion_Vacante.pdf'
+                "
+                type="pdf"
+                :show-preview="true"
+                :show-remove="false"
+                @preview="state.openVacancyPdfPreview"
+              />
             </div>
           </div>
 
@@ -802,7 +812,9 @@
         v-model="state.showVacancyPdfModal"
         :url="state.vacancyPdfPreviewUrl"
         :file-name="
-          state.selectedVacancyFile?.name || 'Especificacion_Vacante.pdf'
+          state.selectedVacancyFile?.name ||
+          state.existingVacancyPdfName ||
+          'Especificacion_Vacante.pdf'
         "
         title="Especificación de Puesto (PDF)"
       />
@@ -887,8 +899,12 @@ const mockJobPreview = computed(() => {
     screeningQuestions: state.form.preguntasFiltro.filter(
       (q) => q.trim().length > 0,
     ),
-    pdfUrl: state.vacancyPdfPreviewUrl || undefined,
-    pdfName: state.selectedVacancyFile?.name || undefined,
+    pdfUrl:
+      state.vacancyPdfPreviewUrl || state.existingVacancyPdfUrl || undefined,
+    pdfName:
+      state.selectedVacancyFile?.name ||
+      state.existingVacancyPdfName ||
+      (state.existingVacancyPdfUrl ? "Especificacion_Vacante.pdf" : undefined),
   };
 });
 
