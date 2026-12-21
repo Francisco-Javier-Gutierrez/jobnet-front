@@ -1472,6 +1472,7 @@ interface PushBroadcastResponse {
 interface TermsUpdateResponse {
   version?: string;
   notifiedCount?: number;
+  queued?: boolean;
 }
 
 // State
@@ -1830,7 +1831,11 @@ const handlePublishTerms = async () => {
 
     feedbackSuccess.value = {
       title: "¡Términos y Condiciones Actualizados!",
-      message: `Versión ${res.version} registrada en DynamoDB. Notificaciones enviadas a ${res.notifiedCount || 0} usuario(s) registrados.`,
+      message: `Versión ${res.version} registrada en DynamoDB.${
+        res.queued
+          ? " Las notificaciones a los usuarios registrados se están enviando en segundo plano."
+          : " No se enviaron notificaciones."
+      }`,
     };
 
     termsForm.value.summary = "";
