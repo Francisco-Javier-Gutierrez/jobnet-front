@@ -176,7 +176,7 @@
                 <div class="flex items-center justify-end gap-2">
                   <AppActionButton
                     @click="$emit('toggleVerification', org)"
-                    :loading="Boolean(isTogglingVerification?.(org.id))"
+                    :loading="isOrgVerifying(org)"
                     :disabled="
                       getOrgStatusKey(org) !== 'ACTIVO' &&
                       !org.organizacionVerificada
@@ -256,6 +256,12 @@ const internalCurrentPage = computed({
   get: () => props.currentPage,
   set: (val) => emit("update:currentPage", val),
 });
+
+const getOrgId = (org: AdminOrganization | CompanyProfile) =>
+  org.id || (org as { companyId?: string }).companyId;
+
+const isOrgVerifying = (org: AdminOrganization | CompanyProfile) =>
+  Boolean(props.isTogglingVerification?.(getOrgId(org)));
 
 const formatDate = (isoString: unknown) => {
   if (!isoString || typeof isoString !== "string") return "N/A";

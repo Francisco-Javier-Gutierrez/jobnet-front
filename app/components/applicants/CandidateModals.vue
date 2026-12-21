@@ -14,17 +14,17 @@
       <div
         class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 flex-shrink-0"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <div
-            class="w-10 h-10 rounded-xl bg-primary text-white font-extrabold flex items-center justify-center"
+            class="w-10 h-10 rounded-xl bg-primary text-white font-extrabold flex items-center justify-center flex-shrink-0"
           >
             {{ selectedCandidate.name.substring(0, 2).toUpperCase() }}
           </div>
-          <div>
+          <div class="min-w-0">
             <h3 class="text-sm font-bold text-on-background line-clamp-1">
               {{ selectedCandidate.name }}
             </h3>
-            <p class="text-[11px] text-primary font-semibold">
+            <p class="text-[11px] text-primary font-semibold truncate">
               {{ selectedCandidate.job }}
             </p>
           </div>
@@ -32,7 +32,7 @@
 
         <button
           @click="isMobileDetailModalOpen = false"
-          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500"
+          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 flex-shrink-0"
         >
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
@@ -120,9 +120,9 @@
         <!-- CV Preview Trigger -->
         <div
           v-if="selectedCandidate.cvUrl"
-          class="bg-surface-container-low dark:bg-slate-950 p-4 rounded-2xl border border-outline-variant/40 flex items-center justify-between"
+          class="bg-surface-container-low dark:bg-slate-950 p-4 rounded-2xl border border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-rose-500 text-2xl"
               >picture_as_pdf</span
             >
@@ -130,7 +130,7 @@
           </div>
           <button
             @click="openPdfViewer(selectedCandidate)"
-            class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl"
+            class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl w-full sm:w-auto justify-center"
           >
             Abrir CV PDF
           </button>
@@ -174,6 +174,8 @@
     subtitle="Indica el mensaje inicial y los detalles de contacto para notificar al candidato por correo electrónico."
     icon="calendar_month"
     icon-bg-class="bg-primary/10 text-primary"
+    :close-on-overlay="!isSubmittingModal"
+    :close-on-esc="!isSubmittingModal"
     max-width="md"
   >
     <div class="space-y-4">
@@ -186,7 +188,8 @@
         <textarea
           v-model="interviewDetails"
           rows="4"
-          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none transition"
+          :disabled="isSubmittingModal"
+          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none transition disabled:opacity-60"
           placeholder="Ej: Lunes 24 de Julio a las 10:00 AM (GMT-6). Reunión de Teams: https://teams.microsoft.com/l/meetup-join/..."
         ></textarea>
       </div>
@@ -196,7 +199,8 @@
       <button
         type="button"
         @click="isInterviewModalOpen = false"
-        class="px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition cursor-pointer"
+        :disabled="isSubmittingModal"
+        class="px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Cancelar
       </button>
@@ -220,6 +224,8 @@
     subtitle="Ingresa el motivo del descarte para notificar de forma automática por correo."
     icon="cancel"
     icon-bg-class="bg-rose-500/10 text-rose-600"
+    :close-on-overlay="!isSubmittingModal"
+    :close-on-esc="!isSubmittingModal"
     max-width="md"
   >
     <div class="space-y-4">
@@ -270,7 +276,8 @@
         <textarea
           v-model="rejectionReason"
           rows="3"
-          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none transition"
+          :disabled="isSubmittingModal"
+          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 outline-none transition disabled:opacity-60"
           placeholder="Selecciona uno de los motivos estandarizados o redacta una retroalimentación constructiva..."
         ></textarea>
       </div>
@@ -280,7 +287,8 @@
       <button
         type="button"
         @click="isRejectModalOpen = false"
-        class="px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition cursor-pointer"
+        :disabled="isSubmittingModal"
+        class="px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Cancelar
       </button>

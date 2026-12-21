@@ -75,7 +75,7 @@
         >
           Captura de pantalla o archivo adjunto (opcional)
         </label>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <input
             ref="fileInputRef"
             type="file"
@@ -94,7 +94,7 @@
           />
           <div
             v-if="attachedFile"
-            class="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-lg text-xs font-medium"
+            class="flex items-center gap-2 min-w-0 max-w-full bg-primary/10 text-primary px-3 py-1 rounded-lg text-xs font-medium"
           >
             <span class="truncate max-w-[180px]">{{ attachedFile.name }}</span>
             <button

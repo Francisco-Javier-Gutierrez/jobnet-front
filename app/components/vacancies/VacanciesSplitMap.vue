@@ -219,7 +219,7 @@ const updateMarkers = () => {
     const safeCompany = escapeHtml(job.company);
     const safeModality = escapeHtml(job.modalidad || "Presencial");
     marker.bindTooltip(
-      `<div class="p-1 font-sans text-xs">
+      `<div class="p-1 font-sans text-xs" style="max-width: min(220px, 60vw); white-space: normal; overflow-wrap: anywhere;">
         <p class="font-bold text-slate-900">${safeTitle}</p>
         <p class="text-[10px] text-slate-600">${safeCompany} · ${safeModality}</p>
       </div>`,

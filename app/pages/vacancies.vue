@@ -426,7 +426,7 @@
         </div>
 
         <!-- Right Side: Sticky Multi-pin Map (5 columns) -->
-        <div class="lg:col-span-5 sticky top-20">
+        <div class="lg:col-span-5 lg:sticky lg:top-20">
           <VacanciesSplitMap
             :jobs="splitMapJobs"
             :highlighted-job-id="hoveredJobId"

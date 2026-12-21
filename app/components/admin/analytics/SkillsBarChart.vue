@@ -109,7 +109,7 @@
 
     <!-- Footer Summary -->
     <div
-      class="mt-6 pt-3 border-t border-outline-variant/30 dark:border-slate-800 flex items-center justify-between text-xs text-on-surface-variant dark:text-slate-400"
+      class="mt-6 pt-3 border-t border-outline-variant/30 dark:border-slate-800 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-on-surface-variant dark:text-slate-400"
     >
       <span>Calculado con publicaciones activas de la región</span>
       <span class="font-semibold text-primary">

@@ -7,18 +7,23 @@
       class="bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-lift animate-fade-in my-auto"
     >
       <div
-        class="px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0"
+        class="px-4 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 flex-shrink-0"
       >
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-amber-500">gavel</span>
-          <h3 class="text-md font-bold text-slate-900 dark:text-slate-100">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined text-amber-500 flex-shrink-0"
+            >gavel</span
+          >
+          <h3
+            class="text-md font-bold text-slate-900 dark:text-slate-100 break-words min-w-0"
+          >
             Sanciones Administrativas:
             {{ selectedOrgName }}
           </h3>
         </div>
         <button
           @click="close"
-          class="text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+          :disabled="isSubmitting"
+          class="text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span class="material-symbols-outlined">close</span>
         </button>
@@ -135,8 +140,9 @@
                 <input
                   v-model="internalReason"
                   type="text"
+                  :disabled="isSubmitting"
                   placeholder="Ej. Publicación de ofertas engañosas o infracción de términos"
-                  class="w-full bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-xs outline-none text-slate-800 dark:text-slate-200"
+                  class="w-full bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-xs outline-none text-slate-800 dark:text-slate-200 disabled:opacity-60"
                 />
               </div>
               <div>
@@ -149,7 +155,8 @@
                   type="number"
                   min="1"
                   max="15"
-                  class="w-24 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs outline-none text-slate-800 dark:text-slate-200"
+                  :disabled="isSubmitting"
+                  class="w-24 bg-surface-container-lowest dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs outline-none text-slate-800 dark:text-slate-200 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -222,7 +229,8 @@
       >
         <button
           @click="close"
-          class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition shadow-soft"
+          :disabled="isSubmitting"
+          class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition shadow-soft disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Cerrar Ventana
         </button>
@@ -256,7 +264,10 @@ const emit = defineEmits<{
   (e: "applySanction", actionType: "INITIATE" | "CANCEL" | "CONFIRM"): void;
 }>();
 
-const close = () => emit("update:modelValue", false);
+const close = () => {
+  if (props.isSubmitting) return;
+  emit("update:modelValue", false);
+};
 
 const selectedOrgName = computed(() => {
   const org = props.selectedOrg;

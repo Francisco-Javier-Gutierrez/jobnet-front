@@ -53,7 +53,8 @@
               <button
                 type="button"
                 @click="closeModal"
-                class="sm:hidden w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition cursor-pointer shrink-0"
+                :disabled="isGenerating || isSavingToProfile"
+                class="sm:hidden w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Cerrar ventana"
               >
                 <span class="material-symbols-outlined text-lg">close</span>
@@ -104,7 +105,8 @@
               <button
                 type="button"
                 @click="closeModal"
-                class="hidden sm:flex w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface items-center justify-center transition cursor-pointer ml-1"
+                :disabled="isGenerating || isSavingToProfile"
+                class="hidden sm:flex w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface items-center justify-center transition cursor-pointer ml-1 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Cerrar ventana"
               >
                 <span class="material-symbols-outlined text-lg">close</span>
@@ -215,7 +217,7 @@
                 v-if="activeTab === 'template'"
                 class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs select-text"
               >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 class="font-bold text-on-surface text-sm">
                       Elige tu Plantilla Carta
@@ -225,7 +227,7 @@
                     </p>
                   </div>
                   <span
-                    class="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold"
+                    class="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold shrink-0 whitespace-nowrap"
                   >
                     Carta (215.9 × 279.4 mm)
                   </span>
@@ -1152,7 +1154,7 @@
 
 <script setup lang="ts">
 import { extractApiErrorMessage } from "~/utils/apiError";
-import { ref, reactive, computed, watch } from "vue";
+import { ref, reactive, computed, watch, nextTick } from "vue";
 import type {
   CandidateProfile,
   EducacionItem,
@@ -1542,6 +1544,7 @@ const handleResetToOriginal = () => {
 };
 
 const closeModal = () => {
+  if (isGenerating.value || isSavingToProfile.value) return;
   cleanupNativePrintRoot();
   emit("update:modelValue", false);
 };
@@ -1554,9 +1557,34 @@ onBeforeUnmount(() => {
   cleanupNativePrintRoot();
 });
 
+// On mobile the print container lives in the preview pane, which is hidden
+// while the editor tab is active. Switch to preview before capturing so the
+// generated PDF never renders blank.
+const ensurePrintablePreview = async () => {
+  if (
+    typeof window !== "undefined" &&
+    window.innerWidth < 1024 &&
+    activeMobileTab.value !== "preview"
+  ) {
+    activeMobileTab.value = "preview";
+    await nextTick();
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
+  }
+};
+
 // Download PDF in client
 const handleDownload = async () => {
-  if (!cvPrintRef.value) return;
+  if (isGenerating.value || isSavingToProfile.value) return;
+  await ensurePrintablePreview();
+  if (!cvPrintRef.value) {
+    showError(
+      "Vista previa no disponible",
+      "No se pudo preparar la vista previa del currículum. Intenta nuevamente.",
+    );
+    return;
+  }
   try {
     await downloadPdf(
       cvPrintRef.value,
@@ -1573,7 +1601,15 @@ const handleDownload = async () => {
 
 // Save to Profile (PDF + Full Profile Sync including experience and education!)
 const handleSaveToProfile = async () => {
-  if (!cvPrintRef.value) return;
+  if (isGenerating.value || isSavingToProfile.value) return;
+  await ensurePrintablePreview();
+  if (!cvPrintRef.value) {
+    showError(
+      "Vista previa no disponible",
+      "No se pudo preparar la vista previa del currículum. Intenta nuevamente.",
+    );
+    return;
+  }
   try {
     const userId = session.value?.user?.id || props.profile?.id || "user";
     const result = await uploadCvToProfile(
@@ -1585,6 +1621,7 @@ const handleSaveToProfile = async () => {
 
     if (result.success && result.url) {
       // Sincronizar todos los campos editados al perfil en DynamoDB
+      let profileSyncError: string | null = null;
       try {
         await $fetch(`${config.public.apiUrl}/profile/${userId}`, {
           method: "POST",
@@ -1617,15 +1654,26 @@ const handleSaveToProfile = async () => {
         });
       } catch (e) {
         console.warn("Could not sync profile fields to DynamoDB:", e);
+        profileSyncError = extractApiErrorMessage(
+          e,
+          "No se pudieron sincronizar los datos del perfil.",
+        );
       }
 
       emit("cv-updated", result.url);
       closeModal();
-      showSuccess(
-        "¡Perfil y CV Guardados!",
-        "Tu nuevo currículum se generó y tus datos se sincronizaron con éxito en tu perfil.",
-        4000,
-      );
+      if (profileSyncError) {
+        showError(
+          "CV guardado con sincronización parcial",
+          `Tu CV se guardó, pero no se pudieron sincronizar los datos del perfil: ${profileSyncError}`,
+        );
+      } else {
+        showSuccess(
+          "¡Perfil y CV Guardados!",
+          "Tu nuevo currículum se generó y tus datos se sincronizaron con éxito en tu perfil.",
+          4000,
+        );
+      }
     } else {
       showError(
         "Error al Guardar CV",

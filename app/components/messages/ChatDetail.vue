@@ -10,7 +10,7 @@
       <div
         class="p-4 border-b border-outline-variant/60 flex items-center justify-between bg-surface-container-low/20 flex-shrink-0"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
             @click="$emit('back-to-list')"
@@ -21,17 +21,19 @@
             <span class="material-symbols-outlined text-xl">arrow_back</span>
           </button>
           <div
-            class="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs"
+            class="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs flex-shrink-0"
           >
             {{ activeChat.name.charAt(0).toUpperCase() }}
           </div>
-          <div>
+          <div class="min-w-0">
             <h2
-              class="text-xs font-bold text-on-background dark:text-slate-100"
+              class="text-xs font-bold text-on-background dark:text-slate-100 truncate"
             >
               {{ activeChat.name }}
             </h2>
-            <p class="text-[11px] text-on-surface-variant dark:text-slate-300">
+            <p
+              class="text-[11px] text-on-surface-variant dark:text-slate-300 truncate"
+            >
               {{ activeChat.jobTitle }} •
               <span class="text-primary font-semibold">{{
                 activeChat.status
@@ -40,7 +42,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-shrink-0">
           <button
             type="button"
             @click="isReportModalOpen = true"
@@ -333,12 +335,14 @@
           />
           <button
             @click="handleSend"
-            :disabled="(!newMessage.trim() && !stagedFile) || isUploading"
+            :disabled="
+              (!newMessage.trim() && !stagedFile) || isUploading || isSending
+            "
             class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary hover:bg-primary-container text-white flex items-center justify-center transition active:scale-95 flex-shrink-0 disabled:opacity-50 shadow-sm"
             title="Enviar mensaje"
           >
             <span
-              v-if="isUploading"
+              v-if="isUploading || isSending"
               class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"
             ></span>
             <span v-else class="material-symbols-outlined text-lg">send</span>
@@ -525,6 +529,7 @@ const props = defineProps<{
   isLoadingMessages: boolean;
   userId: string;
   isUploading: boolean;
+  isSending?: boolean;
   stagedFile: StagedFile | null;
   previewModal: FilePreviewModalState;
   newMessage: string;

@@ -21,11 +21,13 @@
       </div>
 
       <!-- Type filter tabs -->
-      <div class="flex gap-1.5 p-1 bg-surface-container rounded-xl text-xs">
+      <div
+        class="flex gap-1.5 p-1 bg-surface-container rounded-xl text-xs overflow-x-auto hide-scrollbar"
+      >
         <button
           @click="filterType = 'ALL'"
           :class="[
-            'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px]',
+            'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px] whitespace-nowrap',
             filterType === 'ALL'
               ? 'bg-indigo-600 text-white shadow-soft'
               : 'text-on-surface-variant hover:text-on-background',
@@ -36,7 +38,7 @@
         <button
           @click="filterType = 'ORGANIZACION'"
           :class="[
-            'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px]',
+            'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px] whitespace-nowrap',
             filterType === 'ORGANIZACION'
               ? 'bg-indigo-600 text-white shadow-soft'
               : 'text-on-surface-variant hover:text-on-background',
@@ -47,7 +49,7 @@
         <button
           @click="filterType = 'VACANTE'"
           :class="[
-            'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px]',
+            'flex-1 py-1.5 px-3 rounded-lg font-bold transition text-center text-[11px] whitespace-nowrap',
             filterType === 'VACANTE'
               ? 'bg-indigo-600 text-white shadow-soft'
               : 'text-on-surface-variant hover:text-on-background',

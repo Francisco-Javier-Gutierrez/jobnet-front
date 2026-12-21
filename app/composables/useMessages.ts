@@ -85,6 +85,7 @@ export const useMessages = () => {
 
   const fileInput = ref<HTMLInputElement | null>(null);
   const isUploading = ref(false);
+  const isSending = ref(false);
   const stagedFile = ref<StagedFile | null>(null);
 
   // In-app modal viewer state for images and PDFs
@@ -680,93 +681,97 @@ export const useMessages = () => {
     if (
       (!newMessage.value.trim() && !stagedFile.value) ||
       !activeChat.value ||
-      isUploading.value
+      isUploading.value ||
+      isSending.value
     )
       return;
 
-    const text = newMessage.value.trim();
-    const timestamp = new Date().toISOString();
-    const messageId = crypto.randomUUID();
-    let attachmentData: Record<string, unknown> | null = null;
+    isSending.value = true;
+    try {
+      const text = newMessage.value.trim();
+      const timestamp = new Date().toISOString();
+      const messageId = crypto.randomUUID();
+      let attachmentData: Record<string, unknown> | null = null;
 
-    // 1. If a file is staged, upload to S3 first
-    if (stagedFile.value) {
-      isUploading.value = true;
-      try {
-        const uploadRes = await uploadFile(stagedFile.value.file, {
-          folder: "chat",
-          userId: userId.value || "user",
-        });
+      // 1. If a file is staged, upload to S3 first
+      if (stagedFile.value) {
+        isUploading.value = true;
+        try {
+          const uploadRes = await uploadFile(stagedFile.value.file, {
+            folder: "chat",
+            userId: userId.value || "user",
+          });
 
-        if (uploadRes && uploadRes.url) {
-          attachmentData = {
-            url: uploadRes.url,
-            type: stagedFile.value.isImage ? "image" : "file",
-            name: stagedFile.value.name,
-          };
-        } else {
+          if (uploadRes && uploadRes.url) {
+            attachmentData = {
+              url: uploadRes.url,
+              type: stagedFile.value.isImage ? "image" : "file",
+              name: stagedFile.value.name,
+            };
+          } else {
+            showError(
+              "Error al adjuntar",
+              "No se pudo subir el archivo adjunto.",
+            );
+            return;
+          }
+        } catch (err) {
           showError(
             "Error al adjuntar",
-            "No se pudo subir el archivo adjunto.",
+            `Error al subir archivo: ${extractApiErrorMessage(err, "Error desconocido")}`,
           );
-          isUploading.value = false;
           return;
+        } finally {
+          cancelStagedFile();
+          isUploading.value = false;
         }
-      } catch (err) {
-        showError(
-          "Error al adjuntar",
-          `Error al subir archivo: ${extractApiErrorMessage(err, "Error desconocido")}`,
-        );
-        isUploading.value = false;
-        return;
-      } finally {
-        cancelStagedFile();
-        isUploading.value = false;
       }
-    }
 
-    const msgPayload: ChatMessage = {
-      messageId,
-      senderId: userId.value,
-      text,
-      createdAt: timestamp,
-      ...(attachmentData
-        ? {
-            attachmentUrl: asString(attachmentData.url) || null,
-            attachmentType: asString(attachmentData.type) || null,
-            attachmentName: asString(attachmentData.name) || null,
-          }
-        : {}),
-    };
+      const msgPayload: ChatMessage = {
+        messageId,
+        senderId: userId.value,
+        text,
+        createdAt: timestamp,
+        ...(attachmentData
+          ? {
+              attachmentUrl: asString(attachmentData.url) || null,
+              attachmentType: asString(attachmentData.type) || null,
+              attachmentName: asString(attachmentData.name) || null,
+            }
+          : {}),
+      };
 
-    // Optimistically push to local UI
-    messages.value.push(msgPayload);
-    activeChat.value.lastMessage =
-      text || asString(attachmentData?.name) || "Archivo adjunto";
-    activeChat.value.time = formatChatListTime(timestamp);
+      // Optimistically push to local UI
+      messages.value.push(msgPayload);
+      activeChat.value.lastMessage =
+        text || asString(attachmentData?.name) || "Archivo adjunto";
+      activeChat.value.time = formatChatListTime(timestamp);
 
-    newMessage.value = "";
-    await scrollToBottom();
+      newMessage.value = "";
+      await scrollToBottom();
 
-    // Send payload
-    const sendPayload = {
-      action: "sendMessage",
-      messageId,
-      jobId: activeChat.value.jobId,
-      candidateId: activeChat.value.candidateId,
-      text,
-      attachmentUrl: attachmentData?.url,
-      attachmentType: attachmentData?.type,
-      attachmentName: attachmentData?.name,
-    };
+      // Send payload
+      const sendPayload = {
+        action: "sendMessage",
+        messageId,
+        jobId: activeChat.value.jobId,
+        candidateId: activeChat.value.candidateId,
+        text,
+        attachmentUrl: attachmentData?.url,
+        attachmentType: attachmentData?.type,
+        attachmentName: attachmentData?.name,
+      };
 
-    if (wsClient && wsClient.getStatus() === "connected") {
-      const sent = wsClient.send(sendPayload);
-      if (!sent) {
+      if (wsClient && wsClient.getStatus() === "connected") {
+        const sent = wsClient.send(sendPayload);
+        if (!sent) {
+          await sendRestHttpFallback(text, attachmentData, messageId);
+        }
+      } else {
         await sendRestHttpFallback(text, attachmentData, messageId);
       }
-    } else {
-      await sendRestHttpFallback(text, attachmentData, messageId);
+    } finally {
+      isSending.value = false;
     }
   };
 
@@ -800,6 +805,14 @@ export const useMessages = () => {
       );
     } catch (restErr) {
       console.error("Failed to send message via REST API fallback:", restErr);
+      messages.value = messages.value.filter((m) => m.messageId !== messageId);
+      showError(
+        "Error al enviar mensaje",
+        extractApiErrorMessage(
+          restErr,
+          "No se pudo enviar el mensaje. Intenta nuevamente.",
+        ),
+      );
     }
   };
 
@@ -834,6 +847,7 @@ export const useMessages = () => {
     filteredChats,
     fileInput,
     isUploading,
+    isSending,
     stagedFile,
     previewModal,
     messageContainer,

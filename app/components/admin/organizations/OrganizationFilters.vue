@@ -83,7 +83,9 @@
     <div
       class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800"
     >
-      <div class="md:col-span-2 flex items-center gap-2">
+      <div
+        class="md:col-span-2 flex flex-col sm:flex-row sm:items-center gap-2"
+      >
         <span
           class="text-xs text-slate-500 dark:text-slate-400 font-bold whitespace-nowrap"
           >Fecha Registro:</span
@@ -91,7 +93,7 @@
         <input
           v-model="filterDateStart"
           type="date"
-          class="bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none w-full"
+          class="bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none w-full sm:flex-1 min-w-0"
         />
         <span class="text-xs text-slate-400 dark:text-slate-500 font-bold"
           >a</span
@@ -99,7 +101,7 @@
         <input
           v-model="filterDateEnd"
           type="date"
-          class="bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none w-full"
+          class="bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none w-full sm:flex-1 min-w-0"
         />
       </div>
 

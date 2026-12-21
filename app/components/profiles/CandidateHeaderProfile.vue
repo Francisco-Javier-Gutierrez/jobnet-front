@@ -18,7 +18,9 @@
       </div>
 
       <!-- Name -->
-      <h1 class="font-headline-lg text-headline-lg text-on-surface mb-1">
+      <h1
+        class="font-headline-lg text-headline-lg text-on-surface mb-1 break-words max-w-full px-2"
+      >
         {{ profile.nombre || "Sin Nombre" }}
       </h1>
 
@@ -95,7 +97,7 @@
           </button>
           <div
             v-if="showDropdown"
-            class="absolute top-full right-0 min-w-[220px] sm:w-full mt-2 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-2xl z-50 py-2 overflow-hidden"
+            class="absolute top-full left-0 sm:left-auto sm:right-0 w-[min(260px,calc(100vw-2rem))] sm:w-full mt-2 bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-2xl z-50 py-2 overflow-hidden"
             id="webLinksDropdown"
           >
             <a

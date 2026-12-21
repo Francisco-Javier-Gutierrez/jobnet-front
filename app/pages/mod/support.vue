@@ -45,7 +45,7 @@
 
     <!-- Chat Workspace Container -->
     <div
-      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-soft overflow-hidden flex flex-col lg:flex-row h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[520px] w-full"
+      class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl shadow-soft overflow-hidden flex flex-col lg:flex-row h-[calc(100dvh-11rem)] sm:h-[calc(100vh-10rem)] min-h-[320px] sm:min-h-[520px] w-full"
     >
       <!-- Left Sidebar: Tickets Queue (360px) -->
       <div
@@ -1168,6 +1168,12 @@ const handleSendMessage = async () => {
             type: stagedAttachment.value.isImage ? "image" : "file",
           },
         ];
+      } else {
+        showError(
+          "Error de subida",
+          "No se pudo subir el archivo adjunto. El mensaje no fue enviado.",
+        );
+        return;
       }
     } catch (err) {
       console.error("Error al subir archivo adjunto de soporte:", err);

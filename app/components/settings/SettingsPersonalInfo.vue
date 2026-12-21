@@ -15,6 +15,7 @@
     >
       <div
         class="w-20 h-20 rounded-full overflow-hidden bg-gradient-to-tr from-primary to-secondary-container flex items-center justify-center text-white text-2xl font-bold relative group cursor-pointer border-2 border-white shadow-lift flex-shrink-0"
+        :class="{ 'pointer-events-none opacity-60': uploadingPhoto }"
         @click="triggerPhotoSelect"
         title="Cambiar foto de perfil"
       >
@@ -42,7 +43,7 @@
         >
           Subir imagen (PNG, JPG, WEBP - Máx 5MB).
         </p>
-        <div class="flex items-center gap-2 mt-1">
+        <div class="flex flex-wrap items-center gap-2 mt-1">
           <button
             type="button"
             @click="triggerPhotoSelect"
@@ -60,7 +61,8 @@
             v-if="fotoPerfil"
             type="button"
             @click="$emit('update:fotoPerfil', '')"
-            class="px-3 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 font-bold text-xs rounded-lg transition active:scale-95"
+            :disabled="uploadingPhoto"
+            class="px-3 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 font-bold text-xs rounded-lg transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Eliminar
           </button>
@@ -144,6 +146,7 @@
 
 <script setup lang="ts">
 import { useS3Upload } from "~/composables/useS3Upload";
+import { extractApiErrorMessage } from "~/utils/apiError";
 
 withDefaults(
   defineProps<{
@@ -171,13 +174,15 @@ const photoError = ref("");
 const { isUploading: uploadingPhoto, uploadFile } = useS3Upload();
 
 function triggerPhotoSelect() {
+  if (uploadingPhoto.value) return;
   photoFileInput.value?.click();
 }
 
 async function handlePhotoUpload(e: Event) {
   const target = e.target as HTMLInputElement;
   const file = target.files?.[0];
-  if (!file) return;
+  target.value = "";
+  if (!file || uploadingPhoto.value) return;
   photoError.value = "";
 
   if (file.size > 5 * 1024 * 1024) {
@@ -189,11 +194,15 @@ async function handlePhotoUpload(e: Event) {
     return;
   }
 
-  const result = await uploadFile(file, { folder: "avatars" });
-  if (result) {
-    emit("update:fotoPerfil", result.url);
-  } else {
-    photoError.value = "Error al subir la imagen.";
+  try {
+    const result = await uploadFile(file, { folder: "avatars" });
+    if (result) {
+      emit("update:fotoPerfil", result.url);
+    } else {
+      photoError.value = "Error al subir la imagen.";
+    }
+  } catch (err) {
+    photoError.value = extractApiErrorMessage(err, "Error al subir la imagen.");
   }
 }
 </script>

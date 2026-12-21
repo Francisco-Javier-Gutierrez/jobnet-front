@@ -12,9 +12,29 @@
     />
 
     <template v-else>
+      <div
+        v-if="loadError"
+        class="mt-4 p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        role="alert"
+      >
+        <span class="flex items-start gap-2">
+          <span class="material-symbols-outlined text-base flex-shrink-0"
+            >error</span
+          >
+          <span>{{ loadError }}</span>
+        </span>
+        <button
+          type="button"
+          @click="fetchCompanyProfile"
+          class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition shrink-0 disabled:opacity-50"
+        >
+          Reintentar
+        </button>
+      </div>
+
       <!-- Header Section (RF-33: Logo + Nombre Comercial preview) -->
       <div
-        class="flex items-center gap-4 mt-4 p-4 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl shadow-sm"
+        class="flex flex-wrap items-center gap-4 mt-4 p-4 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl shadow-sm"
       >
         <div
           class="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/80 shadow-md flex items-center justify-center relative group flex-shrink-0 p-1.5"
@@ -44,7 +64,7 @@
 
         <NuxtLink
           :to="`/company/${companyId}`"
-          class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-xl transition flex items-center gap-1 active:scale-95"
+          class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-xl transition flex items-center justify-center gap-1 active:scale-95 w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-sm">visibility</span>
           Ver Perfil Público
@@ -78,7 +98,7 @@
       <!-- Draft Restore Notification Banner -->
       <div
         v-if="hasDraft"
-        class="bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between"
+        class="bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between gap-3"
       >
         <span class="flex items-center gap-1.5 font-medium">
           <span class="material-symbols-outlined text-base text-primary"
@@ -90,7 +110,7 @@
         <button
           type="button"
           @click="discardDraft"
-          class="text-rose-500 hover:text-rose-600 font-bold transition"
+          class="text-rose-500 hover:text-rose-600 font-bold transition shrink-0"
         >
           Descartar
         </button>
@@ -176,6 +196,7 @@
         type="button"
         @click="handleSave"
         :loading="saving"
+        :disabled="Boolean(loadError)"
         icon="save"
         spinner-size="md"
         loading-text="Guardando..."
@@ -271,6 +292,7 @@ const isPdfModalOpen = ref(false);
 const activePreviewUrl = ref("");
 const activePreviewName = ref("");
 const loading = ref(true);
+const loadError = ref("");
 const saving = ref(false);
 const submittingVerification = ref(false);
 
@@ -398,6 +420,7 @@ const fetchCompanyProfile = async () => {
   }
   companyId.value = sessionData.value.user.id;
   loading.value = true;
+  loadError.value = "";
   isRestoring = true;
   try {
     const profile = await $fetch<CompanyApiRecord>(
@@ -427,6 +450,10 @@ const fetchCompanyProfile = async () => {
     }
   } catch (error) {
     console.error("Error fetching company profile:", error);
+    loadError.value = extractApiErrorMessage(
+      error,
+      "No se pudo cargar el perfil de la organización. Reintenta antes de guardar para evitar sobrescribir datos.",
+    );
   } finally {
     loading.value = false;
     isRestoring = false;
@@ -440,7 +467,7 @@ onMounted(async () => {
 });
 
 const handleSave = async () => {
-  if (!companyId.value) return;
+  if (!companyId.value || saving.value || loadError.value) return;
   saving.value = true;
   try {
     const response = await apiFetch(`/profile/${companyId.value}`, {
@@ -504,6 +531,7 @@ const handleSave = async () => {
 };
 
 const handleVerificationRequest = async () => {
+  if (submittingVerification.value || loadError.value) return;
   if (!taxId.value || !documentoVerificacion.value || !companyId.value) {
     showWarning(
       "Datos Incompletos",

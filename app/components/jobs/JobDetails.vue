@@ -354,14 +354,14 @@
         Documentación Oficial
       </h3>
       <div
-        class="flex items-center justify-between p-4 bg-rose-500/5 border border-rose-500/20 rounded-2xl"
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-rose-500/5 border border-rose-500/20 rounded-2xl"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <span class="material-symbols-outlined text-rose-600 text-3xl"
             >picture_as_pdf</span
           >
-          <div>
-            <p class="text-xs font-bold text-on-background">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-on-background truncate">
               {{ job.pdfName || "Descriptor_de_Puesto.pdf" }}
             </p>
             <p class="text-[10px] text-on-surface-variant dark:text-slate-300">
@@ -373,7 +373,7 @@
           :href="job.pdfUrl"
           target="_blank"
           download
-          class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center gap-1"
+          class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1 w-full sm:w-auto flex-shrink-0"
         >
           <span class="material-symbols-outlined text-sm">download</span>
           Descargar

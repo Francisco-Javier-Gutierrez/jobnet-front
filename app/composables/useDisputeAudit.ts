@@ -136,6 +136,7 @@ export function useDisputeAudit(onRefresh?: () => Promise<void> | void) {
    * Fase 2: Emisión del Dictamen Oficial del Moderador
    */
   const submitDictum = async () => {
+    if (isSubmittingDictum.value) return;
     if (!selectedIncident.value) return;
     if (!dictumNotes.value.trim()) {
       errorMsg.value = "Debe proporcionar una justificación para el dictamen.";

@@ -91,7 +91,7 @@
             aria-hidden="true"
           ></span>
           <span v-else class="material-symbols-outlined text-sm">add_link</span>
-          <span>Vincular Google</span>
+          <span>{{ linking ? "Vinculando..." : "Vincular Google" }}</span>
         </button>
         <span
           v-else
@@ -105,15 +105,20 @@
 </template>
 
 <script setup lang="ts">
+import { extractApiErrorMessage } from "~/utils/apiError";
+import { useAppFeedback } from "~/composables/useAppFeedback";
+
 defineProps<{
   isFederated: boolean;
   userEmail?: string;
 }>();
 
 const { signIn } = useAuth();
+const { showError } = useAppFeedback();
 const linking = ref(false);
 
 const handleLinkGoogle = async () => {
+  if (linking.value) return;
   linking.value = true;
   try {
     await signIn("cognito", {
@@ -121,6 +126,14 @@ const handleLinkGoogle = async () => {
     });
   } catch (err) {
     console.error("Error al iniciar vinculación con Google:", err);
+    showError(
+      "Error al vincular Google",
+      extractApiErrorMessage(
+        err,
+        "No se pudo iniciar la vinculación con Google. Intenta nuevamente.",
+      ),
+    );
+  } finally {
     linking.value = false;
   }
 };

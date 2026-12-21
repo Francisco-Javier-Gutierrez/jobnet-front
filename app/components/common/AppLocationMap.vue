@@ -199,13 +199,16 @@ function renderExtraMarkers() {
         const safeHref = m.id
           ? `/jobs/${encodeURIComponent(String(m.id))}`
           : "";
-        extraMarker.bindPopup(`
-          <div style="font-family: inherit; font-size: 12px; line-height: 1.4; padding: 2px;">
+        extraMarker.bindPopup(
+          `
+          <div style="font-family: inherit; font-size: 12px; line-height: 1.4; padding: 2px; max-width: min(240px, 70vw); white-space: normal; overflow-wrap: anywhere;">
             <strong style="color: #2563eb; display: block; margin-bottom: 2px;">${safeTitle}</strong>
             ${safeSubtitle ? `<div style="color: #64748b; font-size: 11px; margin-bottom: 4px;">${safeSubtitle}</div>` : ""}
             ${safeHref ? `<a href="${safeHref}" style="color: #2563eb; font-weight: bold; font-size: 11px; text-decoration: underline;">Ver vacante &rarr;</a>` : ""}
           </div>
-        `);
+        `,
+          { maxWidth: 260, autoPanPadding: [12, 12] },
+        );
       }
       extraMarker.on("click", () => {
         emit("selectMarker", m);

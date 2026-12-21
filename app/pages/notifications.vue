@@ -268,9 +268,17 @@
             <button
               v-if="!notif.read"
               @click.stop="markAsRead(notif.id)"
-              class="text-[10px] text-primary font-extrabold hover:underline cursor-pointer"
+              :disabled="isMarkingRead(notif.id)"
+              class="inline-flex items-center gap-1.5 text-[10px] text-primary font-extrabold hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Marcar como leída
+              <span
+                v-if="isMarkingRead(notif.id)"
+                class="w-3 h-3 border-2 border-current/25 border-t-current rounded-full animate-spin"
+                aria-hidden="true"
+              ></span>
+              <span>{{
+                isMarkingRead(notif.id) ? "Marcando..." : "Marcar como leída"
+              }}</span>
             </button>
             <button
               type="button"
@@ -382,6 +390,9 @@ const { isPending: isDeletePending, runWithLoading: runDeleteAction } =
   useActionLoading();
 const isDeletingNotification = (id: string) =>
   isDeletePending(`delete-notif-${id}`);
+const { isPending: isReadPending, runWithLoading: runReadAction } =
+  useActionLoading();
+const isMarkingRead = (id: string) => isReadPending(`read-notif-${id}`);
 const {
   isOpen: confirmOpen,
   isConfirming,
@@ -609,7 +620,7 @@ const handleNotificationClick = async (notif: NotificationItem) => {
   const target = resolveNotificationTarget(notif);
   if (!target) return;
   if (!notif.read) {
-    await markAsRead(notif.id);
+    void markAsRead(notif.id);
   }
   if (/^https?:\/\//i.test(target)) {
     window.open(target, "_blank", "noopener,noreferrer");
@@ -707,20 +718,31 @@ const loadNotifications = async () => {
 };
 
 const markAsRead = async (id: string) => {
+  if (isMarkingRead(id)) return;
   const notif = notifications.value.find((n) => n.id === id);
-  if (notif) {
-    notif.read = true;
-  }
+  if (!notif || notif.read) return;
 
-  if (userId.value) {
+  await runReadAction(`read-notif-${id}`, async () => {
+    const previousRead = notif.read;
+    notif.read = true;
     try {
-      await apiFetch(`/profile/${userId.value}/notifications/${id}/read`, {
-        method: "POST",
-      });
+      if (userId.value) {
+        await apiFetch(`/profile/${userId.value}/notifications/${id}/read`, {
+          method: "POST",
+        });
+      }
     } catch (e) {
       console.error("Error marking notification as read:", e);
+      notif.read = previousRead;
+      showError(
+        "Error al marcar notificación",
+        extractApiErrorMessage(
+          e,
+          "No se pudo marcar la notificación como leída.",
+        ),
+      );
     }
-  }
+  });
 };
 
 const markAllAsRead = async () => {

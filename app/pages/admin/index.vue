@@ -147,7 +147,7 @@
 
     <!-- Section 1: Executive KPI Summary -->
     <div class="mb-8">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2
           class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2"
         >
@@ -534,7 +534,7 @@
         class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-xs"
       >
         <div
-          class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800"
+          class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800"
         >
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-lg text-primary"
@@ -617,7 +617,7 @@
         class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 dark:border-slate-800 rounded-2xl p-5 shadow-xs"
       >
         <div
-          class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800"
+          class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800"
         >
           <div class="flex items-center gap-2">
             <span
@@ -734,7 +734,7 @@
           </div>
 
           <div
-            class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"
+            class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"
           >
             <span>Tasas calculadas con postulaciones de vacantes activas</span>
             <NuxtLink

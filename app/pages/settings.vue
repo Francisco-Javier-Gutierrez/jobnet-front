@@ -2,7 +2,9 @@
   <div
     class="max-w-3xl mx-auto px-4 py-8 w-full bg-background dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200"
   >
-    <div class="mb-8 flex items-center justify-between">
+    <div
+      class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+    >
       <div>
         <span
           class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
@@ -28,12 +30,33 @@
         type="button"
         @click="saveProfile"
         :loading="isSaving"
-        :disabled="isLoadingProfile"
+        :disabled="isLoadingProfile || Boolean(loadError)"
         icon="save"
         loading-text="Guardando..."
         label="Guardar Cambios"
-        class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-6 py-3 rounded-xl shadow-glow active:scale-95"
+        class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-6 py-3 rounded-xl shadow-glow active:scale-95 w-full sm:w-auto shrink-0"
       />
+    </div>
+
+    <!-- Load error banner -->
+    <div
+      v-if="loadError"
+      class="mb-4 p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      role="alert"
+    >
+      <span class="flex items-start gap-2">
+        <span class="material-symbols-outlined text-base flex-shrink-0"
+          >error</span
+        >
+        <span>{{ loadError }}</span>
+      </span>
+      <button
+        type="button"
+        @click="loadProfile"
+        class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition shrink-0 disabled:opacity-50"
+      >
+        Reintentar
+      </button>
     </div>
 
     <!-- Loading Skeleton State -->
@@ -48,7 +71,7 @@
       <!-- Draft Banner -->
       <div
         v-if="hasDraft"
-        class="mb-4 bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between"
+        class="mb-4 bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between gap-3"
       >
         <span class="flex items-center gap-1.5 font-medium">
           <span class="material-symbols-outlined text-base text-primary"
@@ -60,7 +83,7 @@
         <button
           type="button"
           @click="discardDraft"
-          class="text-rose-500 hover:text-rose-600 font-bold transition"
+          class="text-rose-500 hover:text-rose-600 font-bold transition shrink-0"
         >
           Descartar
         </button>
@@ -179,7 +202,7 @@
         <button
           type="button"
           @click="saveProfile"
-          :disabled="isSaving"
+          :disabled="isSaving || Boolean(loadError)"
           class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-8 py-3.5 rounded-2xl transition flex items-center gap-2 shadow-lg shadow-primary/20 active:scale-95 disabled:opacity-50"
         >
           <span
@@ -319,12 +342,15 @@ const isFederatedUser = computed(() => {
 });
 
 const isLoadingProfile = ref(true);
+const loadError = ref("");
 
 const { hasDraft, discardDraft, loadDraft, suspendAutoSave, resumeAutoSave } =
   useDraftAutoSave("jobnet_profile_settings_draft", formData);
 
-onMounted(async () => {
+const loadProfile = async () => {
   suspendAutoSave();
+  isLoadingProfile.value = true;
+  loadError.value = "";
   try {
     catalogStore.fetchCatalog();
     if (session.value?.user?.id) {
@@ -397,6 +423,10 @@ onMounted(async () => {
         }
       } catch (e) {
         console.warn("Failed to load user profile from backend", e);
+        loadError.value = extractApiErrorMessage(
+          e,
+          "No se pudo cargar tu perfil. Reintenta antes de guardar para evitar sobrescribir datos.",
+        );
       }
     }
     // Restore an existing draft AFTER profile hydration, while autosave is
@@ -406,9 +436,14 @@ onMounted(async () => {
     resumeAutoSave();
     isLoadingProfile.value = false;
   }
+};
+
+onMounted(async () => {
+  await loadProfile();
 });
 
 async function saveProfile() {
+  if (isSaving.value || isLoadingProfile.value || loadError.value) return;
   isSaving.value = true;
 
   try {

@@ -10,7 +10,7 @@
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[99960] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+        class="fixed inset-0 z-[99960] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="google-role-modal-title"
@@ -18,7 +18,7 @@
         data-modal-active="true"
       >
         <div
-          class="w-full max-w-lg bg-surface-container-lowest dark:bg-slate-900 border border-amber-500/30 dark:border-amber-500/40 rounded-2xl shadow-lift p-6 sm:p-7 space-y-5 relative"
+          class="w-full max-w-lg my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto bg-surface-container-lowest dark:bg-slate-900 border border-amber-500/30 dark:border-amber-500/40 rounded-2xl shadow-lift p-6 sm:p-7 space-y-5 relative"
         >
           <!-- Header Icon -->
           <div class="flex items-center gap-3.5">

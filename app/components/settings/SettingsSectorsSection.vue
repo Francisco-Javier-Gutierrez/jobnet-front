@@ -48,8 +48,8 @@
     <div
       class="space-y-3 bg-surface-container-low/40 p-4 border border-outline-variant/50 rounded-xl"
     >
-      <div class="flex gap-2">
-        <div class="relative flex-grow">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-grow min-w-0">
           <span
             class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-300 text-sm"
           >
