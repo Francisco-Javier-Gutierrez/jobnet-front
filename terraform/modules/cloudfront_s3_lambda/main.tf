@@ -67,7 +67,7 @@ resource "aws_lambda_function" "ssr_server" {
   function_name    = "jobnet-front-ssr-${var.environment}"
   role             = aws_iam_role.lambda_role.arn
   handler          = "index.handler"
-  runtime          = "nodejs18.x"
+  runtime          = "nodejs22.x"
   memory_size      = 512
   timeout          = 30
   source_code_hash = filebase64sha256(var.lambda_zip_path)
@@ -93,11 +93,7 @@ resource "aws_lambda_function" "ssr_server" {
   }
 
   lifecycle {
-    ignore_changes = [
-      memory_size,
-      timeout,
-      runtime
-    ]
+    ignore_changes = [memory_size, timeout]
   }
 }
 
