@@ -1,2 +1,19 @@
+# Ignore git and node modules
+.git
+node_modules
+.nuxt
+.output
+dist
+coverage
+terraform
+.github/workflows/*.yml
+*.yml
+*.yaml
+package-lock.json
+*.geojson
+public/data/**
+*.zip
+.githooks/**
+
 # Vendored third-party assets copied verbatim from leaflet@1.9.4
 public/leaflet/
