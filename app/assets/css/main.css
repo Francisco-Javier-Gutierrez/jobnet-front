@@ -502,6 +502,15 @@ select:-webkit-autofill:active {
   background-size: 200% 100%;
 }
 
+/* Tailwind v3 fallbacks for currentColor opacity modifiers (used by spinners) */
+.border-current\/20 {
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.border-current\/25 {
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+
 .animate-fade-in {
   animation: jobnetFadeIn 220ms ease-out both;
 }

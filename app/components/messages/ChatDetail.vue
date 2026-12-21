@@ -249,7 +249,7 @@
         <!-- Staged File Pre-send Preview Bar -->
         <div
           v-if="stagedFile"
-          class="px-4 py-2 bg-primary/5 dark:bg-slate-800/80 border-b border-outline-variant/40 flex items-center justify-between gap-3 animate-fadeIn"
+          class="px-4 py-2 bg-primary/5 dark:bg-slate-800/80 border-b border-outline-variant/40 flex items-center justify-between gap-3 animate-fade-in"
         >
           <div class="flex items-center gap-3 min-w-0">
             <div
@@ -365,7 +365,7 @@
     <!-- Modal Lightbox para Imágenes -->
     <div
       v-if="previewModal.isOpen && previewModal.type === 'image'"
-      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex flex-col items-center justify-center p-4"
+      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4"
       @click.self="closePreviewModal"
     >
       <div
@@ -427,7 +427,7 @@
     <!-- Modal Visor Integrado para PDF -->
     <div
       v-if="previewModal.isOpen && previewModal.type === 'pdf'"
-      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex flex-col items-center justify-center p-4"
+      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4"
       @click.self="closePreviewModal"
     >
       <div

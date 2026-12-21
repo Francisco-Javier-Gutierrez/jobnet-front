@@ -354,16 +354,19 @@ const toggleBookmark = async () => {
 };
 
 const updateGlobalPost = () => {
-  if (process.client) {
+  if (!process.client) return;
+  try {
     const saved = localStorage.getItem("jobnet-community-posts");
-    if (saved) {
-      const list = JSON.parse(saved);
-      const idx = list.findIndex((p: Post) => p.uniqueId === postId);
-      if (idx !== -1) {
-        list[idx] = post.value;
-        savePosts(list);
-      }
+    if (!saved) return;
+    const list = JSON.parse(saved);
+    if (!Array.isArray(list)) return;
+    const idx = list.findIndex((p: Post) => p.uniqueId === postId);
+    if (idx !== -1) {
+      list[idx] = post.value;
+      savePosts(list);
     }
+  } catch (e) {
+    console.warn("No se pudo actualizar la caché local de publicaciones:", e);
   }
 };
 

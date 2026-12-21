@@ -59,8 +59,8 @@ export const useChatAttachments = (folderName: string = "chat") => {
 
     if (!isImg && !isPdf) {
       showInfo(
-        "Notificaci├│n",
-        "Solo se permiten archivos en formato PDF o Im├ígenes (JPG, PNG, WebP, GIF).",
+        "Notificación",
+        "Solo se permiten archivos en formato PDF o Imágenes (JPG, PNG, WebP, GIF).",
       );
       if (fileInput.value) fileInput.value.value = "";
       return;

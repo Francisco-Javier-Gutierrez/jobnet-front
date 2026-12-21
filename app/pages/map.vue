@@ -195,7 +195,7 @@
                   >
                 </span>
                 <NuxtLink
-                  :to="`/vacancies/${vac.id}`"
+                  :to="`/jobs/${encodeURIComponent(String(vac.id))}`"
                   @click.stop
                   class="text-secondary dark:text-emerald-400 font-bold hover:underline flex items-center gap-0.5"
                 >

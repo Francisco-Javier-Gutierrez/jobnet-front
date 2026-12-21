@@ -688,7 +688,7 @@
             <!-- Staged File Pre-send Preview Bar -->
             <div
               v-if="stagedAttachment"
-              class="px-4 py-2 bg-primary/5 dark:bg-slate-800/80 border-b border-outline-variant/40 flex items-center justify-between gap-3 animate-fadeIn"
+              class="px-4 py-2 bg-primary/5 dark:bg-slate-800/80 border-b border-outline-variant/40 flex items-center justify-between gap-3 animate-fade-in"
             >
               <div class="flex items-center gap-2.5 min-w-0">
                 <div

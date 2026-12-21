@@ -261,7 +261,7 @@
 
         <div
           v-if="company.vision"
-          class="min-w-0 bg-primary/10/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 p-4 rounded-xl space-y-2"
+          class="min-w-0 bg-primary/10 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 p-4 rounded-xl space-y-2"
         >
           <h4
             class="font-bold text-xs text-primary dark:text-inverse-primary flex items-center gap-1.5 uppercase tracking-wider"

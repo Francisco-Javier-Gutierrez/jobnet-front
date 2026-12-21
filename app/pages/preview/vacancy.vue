@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
 import { usePreviewStore } from "~/stores/preview";
+import { formatSalaryDisplay as formatSalaryFallback } from "~/utils/formatters";
 import type { Job } from "~/types";
 
 const router = useRouter();
@@ -91,7 +92,7 @@ const goBack = () => {
 
 const formatSalaryDisplay = (jobInfo: Job) => {
   if (jobInfo?.salary) return jobInfo.salary;
-  return null;
+  return formatSalaryFallback(jobInfo);
 };
 
 useSeoMeta({

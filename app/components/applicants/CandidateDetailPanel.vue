@@ -1,6 +1,6 @@
 <template>
   <div
-    class="hidden lg:flex lg:col-span-8 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-3xl p-5 flex-col min-h-[650px] shadow-soft animate-fadeIn"
+    class="hidden lg:flex lg:col-span-8 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-3xl p-5 flex-col min-h-[650px] shadow-soft animate-fade-in"
   >
     <template v-if="selectedCandidate">
       <!-- Top Bar -->

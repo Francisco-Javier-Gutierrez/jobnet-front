@@ -69,7 +69,7 @@
     <div v-if="activeTab === 'bookmarks' && isOwner" class="space-y-5">
       <!-- Directiva de privacidad y confidencialidad -->
       <div
-        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-primary/20/60 rounded-xl text-xs text-indigo-900 dark:text-indigo-200"
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-primary/20 rounded-xl text-xs text-indigo-900 dark:text-indigo-200"
       >
         <div class="flex items-center gap-2.5">
           <span

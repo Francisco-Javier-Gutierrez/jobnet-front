@@ -3,6 +3,7 @@ import { useAuth } from "#imports";
 import { useAppFeedback } from "#imports";
 import { useActionLoading } from "~/composables/useActionLoading";
 import { getAuthHeaders } from "~/composables/useApiClient";
+import { useConfirmDialog } from "~/composables/useConfirmDialog";
 import { extractApiErrorMessage } from "~/utils/apiError";
 
 interface CommentData {
@@ -31,6 +32,18 @@ export function useJobComments(jobId: string, jobRef: JobRefLike) {
   const isCreatingComment = ref(false);
   const { isPending: isDeletePending, runWithLoading: runDeleteWithLoading } =
     useActionLoading();
+  const {
+    isOpen: confirmOpen,
+    isConfirming,
+    title: confirmTitle,
+    message: confirmMessage,
+    confirmText,
+    cancelText,
+    variant: confirmVariant,
+    openConfirm,
+    closeConfirm,
+    handleConfirm,
+  } = useConfirmDialog();
   const isDeletingComment = (commentId: string) =>
     isDeletePending(`job-comment-${commentId}`);
 
@@ -176,42 +189,49 @@ export function useJobComments(jobId: string, jobRef: JobRefLike) {
     }
   };
 
-  const deleteComment = async (commentId: string) => {
-    if (confirm("¿Estás seguro de que deseas eliminar este comentario?")) {
-      await runDeleteWithLoading(`job-comment-${commentId}`, async () => {
-        try {
-          await $fetch(
-            `/api/jobs/${jobId}/comment/${encodeURIComponent(commentId)}`,
-            {
-              method: "DELETE",
-              headers: getAuthHeaders(),
-            },
-          );
+  const deleteComment = (commentId: string) => {
+    openConfirm({
+      title: "Eliminar comentario",
+      message: "¿Estás seguro de que deseas eliminar este comentario?",
+      confirmText: "Eliminar",
+      cancelText: "Cancelar",
+      variant: "danger",
+      onConfirm: async () => {
+        await runDeleteWithLoading(`job-comment-${commentId}`, async () => {
+          try {
+            await $fetch(
+              `/api/jobs/${jobId}/comment/${encodeURIComponent(commentId)}`,
+              {
+                method: "DELETE",
+                headers: getAuthHeaders(),
+              },
+            );
 
-          const idsToRemove = new Set<string>();
-          const queue = [commentId];
+            const idsToRemove = new Set<string>();
+            const queue = [commentId];
 
-          while (queue.length > 0) {
-            const currentId = queue.shift();
-            if (!currentId) continue;
-            idsToRemove.add(currentId);
-            commentsList.value
-              .filter((c) => c.parentId === currentId)
-              .forEach((child) => queue.push(child.id));
+            while (queue.length > 0) {
+              const currentId = queue.shift();
+              if (!currentId) continue;
+              idsToRemove.add(currentId);
+              commentsList.value
+                .filter((c) => c.parentId === currentId)
+                .forEach((child) => queue.push(child.id));
+            }
+
+            commentsList.value = commentsList.value.filter(
+              (c) => !idsToRemove.has(c.id),
+            );
+            saveCommentsToLocalStorage();
+            totalComments.value = commentsList.value.length;
+          } catch (e) {
+            console.error("Error deleting comment:", e);
+            const { showError } = useAppFeedback();
+            showError("Error", "No se pudo eliminar el comentario.");
           }
-
-          commentsList.value = commentsList.value.filter(
-            (c) => !idsToRemove.has(c.id),
-          );
-          saveCommentsToLocalStorage();
-          totalComments.value = commentsList.value.length;
-        } catch (e) {
-          console.error("Error deleting comment:", e);
-          const { showError } = useAppFeedback();
-          showError("Error", "No se pudo eliminar el comentario.");
-        }
-      });
-    }
+        });
+      },
+    });
   };
 
   const formatDate = (isoString: string): string => {
@@ -247,5 +267,14 @@ export function useJobComments(jobId: string, jobRef: JobRefLike) {
     isDeletingComment,
     canDeleteComment,
     formatDate,
+    confirmOpen,
+    isConfirming,
+    confirmTitle,
+    confirmMessage,
+    confirmText,
+    cancelText,
+    confirmVariant,
+    closeConfirm,
+    handleConfirm,
   };
 }

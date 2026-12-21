@@ -46,7 +46,7 @@
     <!-- Alert Messages -->
     <div
       v-if="successMsg"
-      class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 p-4 rounded-xl flex items-center gap-2 text-xs font-semibold shadow-sm animate-fadeIn"
+      class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 p-4 rounded-xl flex items-center gap-2 text-xs font-semibold shadow-sm animate-fade-in"
     >
       <span class="material-symbols-outlined text-sm">check_circle</span>
       {{ successMsg }}

@@ -3,6 +3,7 @@ import { useAuth } from "#imports";
 import { useRuntimeConfig } from "#imports";
 import { useAppFeedback } from "#imports";
 import { getAuthHeaders } from "~/composables/useApiClient";
+import { formatSalaryDisplay } from "~/utils/formatters";
 
 export function useJobDetails(jobId: string) {
   const jobsStore = useJobsStore();
@@ -15,21 +16,6 @@ export function useJobDetails(jobId: string) {
   const job = computed(() => {
     return jobsStore.jobs.find((j) => j.id === jobId);
   });
-
-  const formatMoney = (value: unknown): string => {
-    if (typeof value === "number") return value.toLocaleString("es-MX");
-    if (typeof value === "string") return value;
-    return "";
-  };
-
-  const formatSalaryDisplay = (jobInfo: Record<string, unknown>) => {
-    if (!jobInfo.salarioMin && !jobInfo.salarioMax) return null;
-    const min = jobInfo.salarioMin ? `$${formatMoney(jobInfo.salarioMin)}` : "";
-    const max = jobInfo.salarioMax ? `$${formatMoney(jobInfo.salarioMax)}` : "";
-    if (min && max) return `${min} - ${max} MXN`;
-    if (min) return `Desde ${min} MXN`;
-    return `Hasta ${max} MXN`;
-  };
 
   const showReportModal = ref(false);
   const reportReason = ref("Vacante falsa");

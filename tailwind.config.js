@@ -138,6 +138,8 @@ export default {
         "2xl": "24px",
       },
       boxShadow: {
+        "2xs": "0 1px rgb(0 0 0 / 0.05)",
+        xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         soft: "0 1px 2px rgba(11,27,51,.04), 0 8px 24px -12px rgba(11,27,51,.18)",
         lift: "0 2px 4px rgba(11,27,51,.05), 0 24px 48px -24px rgba(11,27,51,.28)",
         glow: "0 10px 20px -10px rgba(36,80,230,.65)",

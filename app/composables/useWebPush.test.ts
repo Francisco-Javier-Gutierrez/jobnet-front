@@ -123,6 +123,50 @@ describe("useWebPush", () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
+    it("replaces a stale browser subscription created with an old VAPID key", async () => {
+      const oldUnsubscribe = vi.fn().mockResolvedValue(true);
+      const oldSubscription = {
+        endpoint: "https://fcm.googleapis.com/fcm/send/old-endpoint",
+        options: {
+          applicationServerKey: new Uint8Array([1, 2, 3]).buffer,
+        },
+        toJSON: () => ({
+          keys: { p256dh: "old-p256dh", auth: "old-auth" },
+        }),
+        unsubscribe: oldUnsubscribe,
+      };
+      mockPushManager.getSubscription = vi
+        .fn()
+        .mockResolvedValue(oldSubscription);
+      mockPushManager.subscribe = vi.fn().mockResolvedValue({
+        endpoint: "https://fcm.googleapis.com/fcm/send/new-endpoint",
+        toJSON: () => ({
+          keys: { p256dh: "new-p256dh", auth: "new-auth" },
+        }),
+      });
+
+      const { subscribe, isSubscribed, checkSupportAndState } = useWebPush();
+      await checkSupportAndState();
+      expect(isSubscribed.value).toBe(false);
+
+      const success = await subscribe("user-123");
+
+      expect(success).toBe(true);
+      expect(oldUnsubscribe).toHaveBeenCalledTimes(1);
+      expect(mockPushManager.subscribe).toHaveBeenCalledTimes(1);
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://api.jobnet.test/profile/user-123/push-subscriptions",
+        expect.objectContaining({
+          method: "POST",
+          body: expect.objectContaining({
+            subscription: expect.objectContaining({
+              endpoint: "https://fcm.googleapis.com/fcm/send/new-endpoint",
+            }),
+          }),
+        }),
+      );
+    });
+
     it("unsubscribes and notifies backend", async () => {
       const mockUnsubscribe = vi.fn().mockResolvedValue(true);
       mockPushManager.getSubscription = vi.fn().mockResolvedValue({
