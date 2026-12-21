@@ -206,7 +206,7 @@
 
               <button
                 type="submit"
-                :disabled="loading"
+                :disabled="loading || !secretCode"
                 class="w-full h-12 bg-primary hover:bg-primary-container disabled:bg-primary/50 text-white font-medium rounded-xl flex items-center justify-center gap-2 transition shadow-sm"
               >
                 <span
@@ -292,15 +292,13 @@ const fetchAssociateToken = async () => {
     return;
   }
   loadingInit.value = true;
+  errorMessage.value = "";
+
   const accessToken =
     sessionData.value?.accessToken || sessionData.value?.idToken;
-
   if (!accessToken) {
-    secretCode.value =
-      "JOBNET" +
-      Math.random().toString(36).substring(2, 10).toUpperCase() +
-      "TOTP";
-    generateQrUrl(secretCode.value);
+    errorMessage.value =
+      "No hay un token de sesión válido para asociar tu autenticador. Inicia sesión nuevamente.";
     loadingInit.value = false;
     return;
   }
@@ -311,23 +309,19 @@ const fetchAssociateToken = async () => {
       body: { accessToken },
     });
 
-    if (res.secretCode) {
-      secretCode.value = res.secretCode;
-      generateQrUrl(res.secretCode);
-    } else {
-      secretCode.value =
-        "JOBNET" +
-        Math.random().toString(36).substring(2, 10).toUpperCase() +
-        "TOTP";
-      generateQrUrl(secretCode.value);
+    if (!res.secretCode) {
+      throw new Error("Cognito no devolvió un secreto TOTP válido.");
     }
+    secretCode.value = res.secretCode;
+    generateQrUrl(res.secretCode);
   } catch (error) {
     console.error("Error associating software token in Cognito:", error);
-    secretCode.value =
-      "JOBNET" +
-      Math.random().toString(36).substring(2, 10).toUpperCase() +
-      "TOTP";
-    generateQrUrl(secretCode.value);
+    secretCode.value = "";
+    qrCodeUrl.value = "";
+    errorMessage.value = extractApiErrorMessage(
+      error,
+      "No se pudo generar el token TOTP en Cognito. Inténtalo de nuevo.",
+    );
   } finally {
     loadingInit.value = false;
     setTimeout(() => {
@@ -365,43 +359,57 @@ const handleSetupVerify = async () => {
     return;
   }
 
-  loading.value = true;
   errorMessage.value = "";
   successMessage.value = "";
 
+  if (isFederatedUser.value) {
+    errorMessage.value =
+      "Las cuentas de Google administran su MFA directamente en Google.";
+    return;
+  }
+  if (!secretCode.value) {
+    errorMessage.value =
+      "Primero debes generar un token TOTP válido desde Cognito.";
+    return;
+  }
+
   const accessToken =
     sessionData.value?.accessToken || sessionData.value?.idToken;
+  if (!accessToken) {
+    errorMessage.value =
+      "No hay un token de sesión válido para verificar el código MFA.";
+    return;
+  }
 
+  loading.value = true;
   try {
-    // 1. Verify with AWS Cognito if session token exists
-    if (accessToken) {
-      await $fetch("/api/mfa/verify", {
-        method: "POST",
-        body: {
-          accessToken,
-          userCode: code,
-        },
-      }).catch((err) => {
-        console.warn("Cognito software token verify exception:", err);
-      });
-    }
+    // 1. Verify with AWS Cognito; do not enable MFA if verification fails
+    await $fetch("/api/mfa/verify", {
+      method: "POST",
+      body: {
+        accessToken,
+        userCode: code,
+      },
+    });
 
     // 2. Save mfaConfigured & mfaEnabled in user profile in DynamoDB
-    if (status.value === "authenticated" && sessionData.value?.user?.id) {
-      const token =
-        sessionData.value?.idToken || sessionData.value?.accessToken;
-      await apiFetch(`/profile/${sessionData.value.user.id}`, {
-        method: "POST",
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          "x-user-id": sessionData.value.user.id,
-        },
-        body: {
-          mfaConfigured: true,
-          mfaEnabled: true,
-        },
-      });
+    if (!sessionData.value?.user?.id) {
+      throw new Error(
+        "La sesión no es válida para guardar la configuración MFA.",
+      );
     }
+    const token = sessionData.value?.idToken || sessionData.value?.accessToken;
+    await apiFetch(`/profile/${sessionData.value.user.id}`, {
+      method: "POST",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        "x-user-id": sessionData.value.user.id,
+      },
+      body: {
+        mfaConfigured: true,
+        mfaEnabled: true,
+      },
+    });
 
     successMessage.value =
       "¡MFA de Cognito activado con éxito! Tu cuenta ahora está protegida.";
