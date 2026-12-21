@@ -3,6 +3,7 @@ import { useAuth } from "#imports";
 import { getAuthHeaders } from "~/composables/useApiClient";
 import type { ApplicantCandidate, ApplicantStage } from "~/types";
 import { useCvInteraction } from "~/composables/useCvInteraction";
+import { useS3Upload } from "~/composables/useS3Upload";
 
 function asString(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -250,7 +251,13 @@ export const useApplicants = () => {
     action: "VIEW" | "DOWNLOAD" = "VIEW",
   ) => {
     if (!candidate) return;
-    selectedPdfUrl.value = candidate.cvUrl || "";
+    const rawCvUrl = candidate.cvUrl || "";
+    let resolvedCvUrl = rawCvUrl;
+    if (rawCvUrl) {
+      const { getSecureViewUrl } = useS3Upload();
+      resolvedCvUrl = (await getSecureViewUrl(rawCvUrl)) || rawCvUrl;
+    }
+    selectedPdfUrl.value = resolvedCvUrl;
     selectedPdfCandidateName.value = candidate.name || "";
     const candidateRecord = candidate as unknown as Record<string, unknown>;
     const candidateId =

@@ -185,7 +185,10 @@
                 class="rounded-xl overflow-hidden border border-white/20 max-w-[220px]"
               >
                 <img
-                  :src="msg.attachmentUrl"
+                  :src="
+                    getSecureAttachmentUrl(msg.attachmentUrl) ||
+                    msg.attachmentUrl
+                  "
                   alt="Adjunto"
                   class="w-full h-auto object-cover max-h-[180px] cursor-pointer hover:opacity-90 transition"
                   @click="openAttachment(msg.attachmentUrl)"
@@ -232,7 +235,7 @@
           type="file"
           ref="fileInput"
           class="hidden"
-          accept="image/*,.pdf,application/pdf"
+          accept="image/jpeg,image/png,image/webp,image/gif,.pdf,application/pdf"
           @change="handleFileUpload"
         />
 
@@ -299,6 +302,7 @@
 <script setup lang="ts">
 import { extractApiErrorMessage } from "~/utils/apiError";
 import { useS3Upload } from "~/composables/useS3Upload";
+import { useSecureFileMap } from "~/composables/useSecureFile";
 import { useAuth } from "#imports";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import type { Appeal, AppealMessage, AppealAttachment } from "~/types";
@@ -322,7 +326,7 @@ type AppealWorkspaceItem = Appeal & {
   messages?: AppealMessageView[];
 };
 
-defineProps<{
+const props = defineProps<{
   activeAppeal: AppealWorkspaceItem | null;
   isProcessingAction: boolean;
   isLoadingMessages?: boolean;
@@ -344,6 +348,8 @@ const {
   uploadError: s3UploadError,
   getSecureViewUrl,
 } = useS3Upload();
+const { get: getSecureAttachmentUrl, prefetch: prefetchAttachmentUrls } =
+  useSecureFileMap();
 const { data: session } = useAuth();
 const { showInfo, showError } = useAppFeedback();
 
@@ -356,6 +362,18 @@ const newMessageText = ref("");
 watch(chatContainerRef, (val) => {
   emit("chat-ref", val);
 });
+
+watch(
+  () => props.activeAppeal?.messages,
+  (list) => {
+    void prefetchAttachmentUrls(
+      (list || []).map(
+        (message) => (message as AppealMessageView).attachmentUrl,
+      ),
+    );
+  },
+  { immediate: true, deep: true },
+);
 
 onMounted(() => {
   if (chatContainerRef.value) {

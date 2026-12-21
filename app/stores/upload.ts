@@ -208,6 +208,12 @@ export const useUploadStore = defineStore("upload", {
       if (keyOrUrl.startsWith("data:") || keyOrUrl.startsWith("blob:")) {
         return keyOrUrl;
       }
+      if (
+        /[?&]X-Amz-(Signature|Credential)=/i.test(keyOrUrl) ||
+        (keyOrUrl.startsWith("http") && !/(^|\/)uploads\//.test(keyOrUrl))
+      ) {
+        return keyOrUrl;
+      }
       try {
         const config = useRuntimeConfig();
         const res = await $fetch<{ url: string }>(

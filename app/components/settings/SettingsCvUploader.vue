@@ -95,7 +95,7 @@
 
           <!-- Abrir en pestaña nueva -->
           <a
-            :href="cvUrl"
+            :href="secureCvUrl || cvUrl"
             target="_blank"
             rel="noopener"
             class="px-2.5 py-1.5 bg-surface border border-outline-variant/60 hover:border-primary/50 text-on-surface hover:text-primary rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer"
@@ -129,7 +129,7 @@
           </button>
         </div>
         <iframe
-          :src="cvUrl"
+          :src="secureCvUrl || cvUrl"
           class="w-full h-96 sm:h-[480px] bg-white border-0"
           title="Visor embebido de Currículum Vitae"
         ></iframe>
@@ -231,7 +231,7 @@
     <!-- Standardized PDF Preview Modal -->
     <AppPdfPreviewModal
       v-model="showPdfModal"
-      :url="cvUrl"
+      :url="secureCvUrl || cvUrl"
       :file-name="cvName || 'Currículum_Principal.pdf'"
       title="Currículum Vitae Principal"
     />
@@ -247,6 +247,7 @@
 
 <script setup lang="ts">
 import { useS3Upload } from "~/composables/useS3Upload";
+import { useSecureFileUrl } from "~/composables/useSecureFile";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import type { CandidateProfile } from "~/types/candidate";
 
@@ -275,6 +276,7 @@ const cvFileInput = ref<HTMLInputElement | null>(null);
 const cvError = ref("");
 const isDragging = ref(false);
 const { isUploading: uploadingCv, uploadFile } = useS3Upload();
+const { secureUrl: secureCvUrl } = useSecureFileUrl(() => props.cvUrl);
 const { showError } = useAppFeedback();
 
 const currentProfileData = computed<CandidateProfile>(() => {

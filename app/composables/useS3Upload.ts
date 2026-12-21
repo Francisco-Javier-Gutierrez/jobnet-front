@@ -121,6 +121,13 @@ export function useS3Upload() {
     if (keyOrUrl.startsWith("data:") || keyOrUrl.startsWith("blob:")) {
       return keyOrUrl;
     }
+    // External links, already-signed URLs and non-upload links need no signing.
+    if (
+      /[?&]X-Amz-(Signature|Credential)=/i.test(keyOrUrl) ||
+      (keyOrUrl.startsWith("http") && !/(^|\/)uploads\//.test(keyOrUrl))
+    ) {
+      return keyOrUrl;
+    }
     try {
       const config = useRuntimeConfig();
       const apiBase =

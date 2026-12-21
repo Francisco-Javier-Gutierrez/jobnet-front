@@ -6,6 +6,7 @@ import {
 } from "#imports";
 import { useShare } from "~/composables/useShare";
 import { useConfirmDialog } from "~/composables/useConfirmDialog";
+import { useS3Upload } from "~/composables/useS3Upload";
 import { getAuthHeaders } from "~/composables/useApiClient";
 import {
   isItemBookmarked,
@@ -502,8 +503,15 @@ export const useCompanyProfile = () => {
   const activePreviewUrl = ref("");
   const activePreviewName = ref("");
 
-  const previewCompanyDoc = (doc: Record<string, unknown>) => {
-    activePreviewUrl.value = asString(doc.url);
+  const previewCompanyDoc = async (doc: Record<string, unknown>) => {
+    const rawUrl = asString(doc.url);
+    let resolvedUrl = rawUrl;
+    if (rawUrl) {
+      const { getSecureViewUrl } = useS3Upload();
+      resolvedUrl =
+        (await getSecureViewUrl(rawUrl).catch(() => rawUrl)) || rawUrl;
+    }
+    activePreviewUrl.value = resolvedUrl;
     activePreviewName.value = asString(doc.nombre) || asString(doc.tipo);
     isPdfModalOpen.value = true;
   };

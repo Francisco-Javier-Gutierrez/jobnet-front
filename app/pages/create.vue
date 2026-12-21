@@ -174,7 +174,7 @@
           </button>
           <input
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp,image/gif"
             ref="imageInput"
             @change="handleImageSelect"
             class="hidden"

@@ -41,7 +41,7 @@
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <!-- Open in New Tab Button -->
           <a
-            :href="url"
+            :href="secureUrl || url"
             target="_blank"
             rel="noopener noreferrer"
             @click="handleOpenExternal"
@@ -102,7 +102,7 @@
         >
       </div>
       <a
-        :href="url"
+        :href="secureUrl || url"
         target="_blank"
         @click="handleOpenExternal"
         class="px-2.5 py-1 bg-indigo-600 text-white font-bold text-[10px] rounded-lg shadow flex-shrink-0 flex items-center gap-1"
@@ -122,7 +122,7 @@
         class="w-full h-full p-2 sm:p-4 flex items-center justify-center overflow-auto"
       >
         <img
-          :src="url"
+          :src="secureUrl || url"
           :alt="title || 'Vista previa de documento'"
           class="max-w-full max-h-full object-contain rounded-lg shadow-lift"
         />
@@ -131,7 +131,11 @@
       <!-- Case B: PDF File Dual Engine View -->
       <template v-else>
         <!-- 1. Native Object / Embed Player -->
-        <object :data="url" type="application/pdf" class="w-full h-full block">
+        <object
+          :data="secureUrl || url"
+          type="application/pdf"
+          class="w-full h-full block"
+        >
           <!-- 2. Fallback Google Docs Embedded Viewer -->
           <iframe
             :src="googleViewerUrl"
@@ -146,6 +150,7 @@
 
 <script setup lang="ts">
 import { useCvInteraction } from "~/composables/useCvInteraction";
+import { useSecureFileUrl } from "~/composables/useSecureFile";
 
 const props = defineProps<{
   modelValue: boolean;
@@ -161,6 +166,7 @@ const emit = defineEmits<{
 }>();
 
 const { notifyCvInteraction } = useCvInteraction();
+const { secureUrl } = useSecureFileUrl(() => props.url);
 
 const close = () => {
   emit("update:modelValue", false);
@@ -193,8 +199,9 @@ const isImage = computed(() => {
 });
 
 const googleViewerUrl = computed(() => {
-  if (!props.url) return "";
-  return `https://docs.google.com/gview?url=${encodeURIComponent(props.url)}&embedded=true`;
+  const target = secureUrl.value || props.url;
+  if (!target) return "";
+  return `https://docs.google.com/gview?url=${encodeURIComponent(target)}&embedded=true`;
 });
 
 const isDownloading = ref(false);
@@ -209,7 +216,8 @@ const handleOpenExternal = () => {
 };
 
 const triggerDirectDownload = async () => {
-  if (!props.url || isDownloading.value) return;
+  const targetUrl = secureUrl.value || props.url;
+  if (!targetUrl || isDownloading.value) return;
 
   // Notificación de Interacción con el CV al descargar el documento
   if (props.candidateId) {
@@ -221,7 +229,7 @@ const triggerDirectDownload = async () => {
 
   isDownloading.value = true;
   try {
-    const res = await fetch(props.url);
+    const res = await fetch(targetUrl);
     const blob = await res.blob();
     const blobUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -233,7 +241,7 @@ const triggerDirectDownload = async () => {
     URL.revokeObjectURL(blobUrl);
   } catch (err) {
     const link = document.createElement("a");
-    link.href = props.url;
+    link.href = targetUrl;
     link.target = "_blank";
     link.download = props.fileName || props.title || "Documento.pdf";
     link.click();

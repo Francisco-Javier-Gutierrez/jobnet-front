@@ -39,7 +39,7 @@
       </button>
       <a
         v-if="doc.url"
-        :href="doc.url"
+        :href="secureDocUrl || doc.url"
         download
         target="_blank"
         rel="noopener"
@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useSecureFileUrl } from "~/composables/useSecureFile";
 import type { CompanyVerificationDoc } from "~/types";
 
 export interface CompanyDocItem extends Partial<CompanyVerificationDoc> {
@@ -76,6 +77,10 @@ const props = withDefaults(
 defineEmits<{
   (e: "preview", doc: CompanyDocItem): void;
 }>();
+
+const { secureUrl: secureDocUrl } = useSecureFileUrl(() =>
+  typeof props.doc?.url === "string" ? props.doc.url : "",
+);
 
 const isEmerald = computed(() => props.variant === "emerald");
 
