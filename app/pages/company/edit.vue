@@ -207,16 +207,6 @@ useSeoMeta({
     "Administra la identidad visual, perfil corporativo y documentos relevantes de la organización",
 });
 
-useHead({
-  link: [
-    {
-      rel: "stylesheet",
-      href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-      crossorigin: "",
-    },
-  ],
-});
-
 const router = useRouter();
 const config = useRuntimeConfig();
 const { data: sessionData, status } = useAuth();
