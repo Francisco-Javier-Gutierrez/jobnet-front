@@ -151,7 +151,10 @@
                 class="rounded-xl overflow-hidden border border-white/20 max-w-[220px]"
               >
                 <img
-                  :src="msg.attachmentUrl"
+                  :src="
+                    getSecureAttachmentUrl(msg.attachmentUrl) ||
+                    msg.attachmentUrl
+                  "
                   alt="Adjunto"
                   class="w-full h-auto object-cover max-h-[180px] cursor-pointer hover:opacity-90 transition"
                   @click="openImagePreview(msg.attachmentUrl)"
@@ -159,7 +162,9 @@
               </div>
               <a
                 v-else
-                :href="msg.attachmentUrl"
+                :href="
+                  getSecureAttachmentUrl(msg.attachmentUrl) || msg.attachmentUrl
+                "
                 target="_blank"
                 rel="noopener"
                 class="flex items-center gap-2 p-2.5 rounded-xl bg-black/10 hover:bg-black/20 text-current transition font-medium border border-white/10"
@@ -199,7 +204,7 @@
           type="file"
           ref="fileInput"
           class="hidden"
-          accept="image/*,.pdf,application/pdf"
+          accept="image/jpeg,image/png,image/webp,image/gif,.pdf,application/pdf"
           @change="handleFileUpload"
         />
 
@@ -268,6 +273,7 @@ import { extractApiErrorMessage } from "~/utils/apiError";
 import { useAppFeedback } from "~/composables/useAppFeedback";
 import type { AppealAttachment } from "~/types";
 import { apiFetch } from "~/composables/useApiClient";
+import { useSecureFileMap } from "~/composables/useSecureFile";
 const { showError, showInfo } = useAppFeedback();
 
 const props = defineProps<{
@@ -316,6 +322,18 @@ interface AppealChatMessage {
 const socket = ref<WebSocket | null>(null);
 const wsConnected = ref(false);
 const messages = ref<AppealChatMessage[]>([]);
+const {
+  get: getSecureAttachmentUrl,
+  resolveOne: resolveAttachmentUrl,
+  prefetch: prefetchAttachmentUrls,
+} = useSecureFileMap();
+watch(
+  messages,
+  (list) => {
+    void prefetchAttachmentUrls(list.map((message) => message.attachmentUrl));
+  },
+  { immediate: true, deep: true },
+);
 let wsReconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let wsShouldReconnect = false;
 
@@ -511,8 +529,8 @@ const handleFileUpload = async (event: Event) => {
   if (!file) return;
 
   const isImg =
-    file.type.startsWith("image/") ||
-    /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(file.name);
+    (file.type.startsWith("image/") && !file.type.includes("svg")) ||
+    /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name);
   const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
 
   if (!isImg && !isPdf) {
@@ -668,11 +686,12 @@ const sendHttpFallback = async (
 const isImageUrl = (url?: string) => {
   if (!url) return false;
   const cleanUrl = url.split("?")[0] ?? url;
-  return /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(cleanUrl);
+  return /\.(jpg|jpeg|png|webp|gif)$/i.test(cleanUrl);
 };
 
-const openImagePreview = (url: string) => {
-  window.open(url, "_blank");
+const openImagePreview = async (url: string) => {
+  const secureUrl = await resolveAttachmentUrl(url);
+  window.open(secureUrl || url, "_blank", "noopener,noreferrer");
 };
 
 const scrollToBottom = () => {

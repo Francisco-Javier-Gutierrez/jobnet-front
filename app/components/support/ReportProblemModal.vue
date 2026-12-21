@@ -79,7 +79,7 @@
           <input
             ref="fileInputRef"
             type="file"
-            accept="image/*,application/pdf"
+            accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
             class="hidden"
             @change="handleFileChange"
           />

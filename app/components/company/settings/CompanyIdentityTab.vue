@@ -57,7 +57,7 @@
           type="file"
           ref="logoFileInput"
           @change="handleLogoUpload"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp"
           class="hidden"
         />
       </div>

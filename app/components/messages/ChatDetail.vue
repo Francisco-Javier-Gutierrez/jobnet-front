@@ -133,7 +133,10 @@
                   class="rounded-xl overflow-hidden border border-white/20 max-w-[240px] group relative bg-black/5"
                 >
                   <img
-                    :src="msg.attachmentUrl"
+                    :src="
+                      getSecureAttachmentUrl(msg.attachmentUrl) ||
+                      msg.attachmentUrl
+                    "
                     :alt="msg.attachmentName || 'Adjunto'"
                     class="w-full h-auto object-cover max-h-[190px] cursor-pointer group-hover:scale-102 transition duration-200"
                     @click="
@@ -506,6 +509,7 @@
 <script setup lang="ts">
 import ReportModal from "~/components/ReportModal.vue";
 import { useAppFeedback } from "~/composables/useAppFeedback";
+import { useSecureFileMap } from "~/composables/useSecureFile";
 import type { ChatConversation, ChatMessage } from "~/types";
 import {
   formatChatDayLabel as defaultFormatDayLabel,
@@ -535,6 +539,18 @@ const props = defineProps<{
   formatFullDateTime?: (isoString?: string) => string;
   getMessageDateKey?: (isoString?: string) => string;
 }>();
+
+const { get: getSecureAttachmentUrl, prefetch: prefetchAttachmentUrls } =
+  useSecureFileMap();
+watch(
+  () => props.messages,
+  (list) => {
+    void prefetchAttachmentUrls(
+      (list || []).map((message) => message.attachmentUrl),
+    );
+  },
+  { immediate: true, deep: true },
+);
 
 const resolveDayLabel = (isoString?: string) =>
   (props.formatDayLabel || defaultFormatDayLabel)(isoString);
