@@ -207,7 +207,7 @@
       <div
         class="p-4 sm:p-5 bg-surface-container-lowest dark:bg-slate-900 border-t border-outline-variant/50 dark:border-slate-800 flex-shrink-0 space-y-3"
       >
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h4
             class="text-xs font-bold text-on-surface dark:text-slate-200 flex items-center gap-1.5"
           >

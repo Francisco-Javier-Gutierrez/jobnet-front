@@ -1,7 +1,7 @@
 <template>
   <!-- LEFT COLUMN: Postulantes List (4 Cols) -->
   <div
-    class="lg:col-span-4 bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 flex flex-col min-h-[620px] max-h-[850px] shadow-soft"
+    class="lg:col-span-4 bg-surface-container-low dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 flex flex-col min-h-0 lg:min-h-[620px] max-h-none lg:max-h-[850px] shadow-soft"
   >
     <div
       class="flex items-center justify-between mb-3 pb-2 border-b border-outline-variant/60"
@@ -57,7 +57,7 @@
         ]"
       >
         <div class="flex items-start justify-between gap-2 mb-1.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <div
               class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-soft transition"
               :class="
@@ -68,7 +68,7 @@
             >
               {{ candidate.name.substring(0, 2).toUpperCase() }}
             </div>
-            <div>
+            <div class="min-w-0">
               <h3 class="text-xs font-bold text-on-background line-clamp-1">
                 {{ candidate.name }}
               </h3>

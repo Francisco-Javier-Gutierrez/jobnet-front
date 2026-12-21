@@ -293,7 +293,7 @@
     <!-- Listado de Documentos y Certificaciones Registradas -->
     <div v-if="docList.length > 0" class="space-y-3 pt-2">
       <div
-        class="flex items-center justify-between border-b border-outline-variant/40 pb-2"
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-2"
       >
         <h3
           class="text-xs font-bold text-on-background uppercase tracking-wider flex items-center gap-1.5"

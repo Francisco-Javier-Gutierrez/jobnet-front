@@ -37,7 +37,7 @@
               customClass ||
                 'bg-surface-container-lowest dark:bg-slate-900 border-t md:border border-outline-variant/60 dark:border-slate-800 rounded-t-3xl md:rounded-3xl shadow-lift overflow-hidden',
             ]"
-            class="relative w-full flex flex-col max-h-[88vh] pb-[env(safe-area-inset-bottom,0px)] md:pb-0"
+            class="relative w-full flex flex-col max-h-[88dvh] pb-[env(safe-area-inset-bottom,0px)] md:pb-0"
             :style="sheetTransformStyle"
             @click.stop
             @touchstart="onTouchStart"
@@ -116,7 +116,7 @@
             <!-- Sheet Footer -->
             <div
               v-if="$slots.footer"
-              class="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-outline-variant/40 dark:border-slate-800/80 bg-surface-container/40 dark:bg-slate-900/80 flex items-center justify-end gap-2.5 flex-shrink-0"
+              class="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-outline-variant/40 dark:border-slate-800/80 bg-surface-container/40 dark:bg-slate-900/80 flex flex-wrap items-center justify-end gap-2.5 flex-shrink-0"
             >
               <slot name="footer" />
             </div>

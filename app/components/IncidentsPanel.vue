@@ -126,7 +126,7 @@
         class="p-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4"
       >
         <div class="min-w-0">
-          <div class="flex items-center gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
             <span
               class="text-[9px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded"
             >

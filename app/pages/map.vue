@@ -63,12 +63,12 @@
               v-model:lng="initialLng"
               :markers="mapMarkers"
               label="Filtro Geográfico — Estado de México"
-              height="550px"
+              height="clamp(320px, 55vh, 550px)"
               @select-marker="handleMarkerSelect"
             />
             <template #fallback>
               <div
-                class="h-[550px] w-full rounded-2xl bg-surface-container-low/40 dark:bg-slate-900/60 border border-outline-variant/40 animate-pulse flex items-center justify-center"
+                class="h-[320px] sm:h-[550px] w-full rounded-2xl bg-surface-container-low/40 dark:bg-slate-900/60 border border-outline-variant/40 animate-pulse flex items-center justify-center"
               >
                 <span
                   class="text-xs text-on-surface-variant dark:text-slate-400"
@@ -81,7 +81,7 @@
         </div>
 
         <!-- Vacantes en el área -->
-        <div class="space-y-3 flex flex-col max-h-[550px]">
+        <div class="space-y-3 flex flex-col max-h-[400px] lg:max-h-[550px]">
           <div class="flex items-center justify-between">
             <h2
               class="text-sm font-bold text-on-surface dark:text-slate-200 flex items-center gap-2"

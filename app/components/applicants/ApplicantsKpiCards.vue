@@ -7,7 +7,10 @@
     class="mb-6"
     label="Cargando resumen de postulantes..."
   />
-  <div v-else class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+  <div
+    v-else
+    class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6"
+  >
     <div
       class="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/60 rounded-2xl p-4 shadow-soft flex items-center gap-3"
     >

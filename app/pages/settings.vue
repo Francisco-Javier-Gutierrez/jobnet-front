@@ -2,7 +2,9 @@
   <div
     class="max-w-3xl mx-auto px-4 py-8 w-full bg-background dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200"
   >
-    <div class="mb-8 flex items-center justify-between">
+    <div
+      class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+    >
       <div>
         <span
           class="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary dark:text-primary"
@@ -32,7 +34,7 @@
         icon="save"
         loading-text="Guardando..."
         label="Guardar Cambios"
-        class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-6 py-3 rounded-xl shadow-glow active:scale-95"
+        class="bg-primary hover:bg-primary-container text-white font-bold text-xs px-6 py-3 rounded-xl shadow-glow active:scale-95 w-full sm:w-auto shrink-0"
       />
     </div>
 
@@ -48,7 +50,7 @@
       <!-- Draft Banner -->
       <div
         v-if="hasDraft"
-        class="mb-4 bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between"
+        class="mb-4 bg-primary/10 border border-primary/20 text-on-surface text-xs p-3 rounded-xl flex items-center justify-between gap-3"
       >
         <span class="flex items-center gap-1.5 font-medium">
           <span class="material-symbols-outlined text-base text-primary"
@@ -60,7 +62,7 @@
         <button
           type="button"
           @click="discardDraft"
-          class="text-rose-500 hover:text-rose-600 font-bold transition"
+          class="text-rose-500 hover:text-rose-600 font-bold transition shrink-0"
         >
           Descartar
         </button>

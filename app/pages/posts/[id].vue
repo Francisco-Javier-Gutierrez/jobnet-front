@@ -113,7 +113,7 @@
               icon="delete"
               spinner-size="xs"
               icon-class="text-sm"
-              class="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 focus:opacity-100"
+              class="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
               :class="{ 'opacity-100': isDeletingComment(node.id) }"
               title="Eliminar comentario"
             />
@@ -194,7 +194,7 @@
                   icon="delete"
                   spinner-size="xs"
                   icon-class="text-xs"
-                  class="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1 rounded-md opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  class="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1 rounded-md opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
                   :class="{ 'opacity-100': isDeletingComment(reply.id) }"
                   title="Eliminar respuesta"
                 />
@@ -213,10 +213,10 @@
     <!-- Auth Intercept Modal -->
     <div
       v-if="showAuthModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-all duration-300"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-all duration-300 p-4"
     >
       <div
-        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 w-full max-w-md mx-4 p-6 rounded-2xl shadow-2xl text-center space-y-5 transform transition-all scale-100"
+        class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto p-6 rounded-2xl shadow-2xl text-center space-y-5 transform transition-all scale-100"
       >
         <div
           class="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto shadow-inner"

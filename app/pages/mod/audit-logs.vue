@@ -16,7 +16,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <NuxtLink
           to="/mod/incidents"
           class="px-4 py-2 bg-surface border border-outline-variant hover:border-primary text-on-surface-variant dark:text-slate-300 hover:text-primary text-xs font-bold rounded-xl transition flex items-center gap-1.5"
@@ -39,7 +39,7 @@
       class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-3xl overflow-hidden shadow-xl space-y-4"
     >
       <div
-        class="p-6 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low/30"
+        class="p-4 sm:p-6 border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2 bg-surface-container-low/30"
       >
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-primary text-2xl"

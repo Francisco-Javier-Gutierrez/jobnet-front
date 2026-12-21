@@ -52,7 +52,7 @@
       <!-- Results Body -->
       <div
         ref="resultsContainerRef"
-        class="flex-1 overflow-y-auto p-2 space-y-4 min-h-[160px] max-h-[55vh]"
+        class="flex-1 overflow-y-auto p-2 space-y-4 min-h-[160px] max-h-[55dvh]"
       >
         <!-- Empty Results -->
         <div

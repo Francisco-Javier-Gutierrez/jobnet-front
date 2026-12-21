@@ -163,147 +163,159 @@
     <div
       class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-soft"
     >
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr
-            class="bg-surface-container-low/30 border-b border-outline-variant/60 text-xs text-on-surface-variant dark:text-slate-300 uppercase tracking-wider font-bold"
-          >
-            <th class="py-3.5 px-6">Nombre de la Habilidad o Sector</th>
-            <th class="py-3.5 px-6 hidden sm:table-cell">Categoría</th>
-            <th class="py-3.5 px-6 hidden md:table-cell">Fecha de Registro</th>
-            <th class="py-3.5 px-6 text-right">Acciones</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-outline-variant/30 text-sm">
-          <!-- Skeleton Loading Rows -->
-          <template v-if="loading">
-            <tr v-for="i in 5" :key="i" class="animate-pulse">
-              <td class="py-4 px-6">
-                <div class="h-4 w-40 bg-outline/20 rounded animate-pulse"></div>
-              </td>
-              <td class="py-4 px-6 hidden sm:table-cell">
-                <div
-                  class="h-5 w-20 bg-outline/20 rounded-full animate-pulse"
-                ></div>
-              </td>
-              <td class="py-4 px-6 hidden md:table-cell font-mono">
-                <div class="h-4 w-28 bg-outline/15 rounded animate-pulse"></div>
-              </td>
-              <td class="py-4 px-6 text-right flex justify-end gap-2">
-                <div
-                  class="h-7 w-12 bg-outline/20 rounded-lg animate-pulse"
-                ></div>
-                <div
-                  class="h-7 w-12 bg-outline/20 rounded-lg animate-pulse"
-                ></div>
-              </td>
-            </tr>
-          </template>
-
-          <template v-else>
-            <tr v-if="paginatedItems.length === 0">
-              <td colspan="4" class="p-0">
-                <AppEmptyState
-                  icon="inventory_2"
-                  title="Sin elementos registrados"
-                  description="No hay registros disponibles en esta categoría actualmente."
-                />
-              </td>
-            </tr>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
             <tr
-              v-for="item in paginatedItems"
-              :key="item.id"
-              class="hover:bg-surface-container-low/10 transition-colors"
+              class="bg-surface-container-low/30 border-b border-outline-variant/60 text-xs text-on-surface-variant dark:text-slate-300 uppercase tracking-wider font-bold"
             >
-              <!-- Name (and Inline Editing Field) -->
-              <td class="py-4 px-6 font-medium text-on-background">
-                <div
-                  v-if="editingId === item.id"
-                  class="flex items-center gap-2 max-w-sm"
-                >
-                  <input
-                    v-model="editingName"
-                    type="text"
-                    class="flex-grow bg-surface border border-primary focus:border-primary rounded-lg px-3 py-1.5 text-sm text-on-background outline-none transition"
-                    @keyup.enter="handleSaveEdit(item.id)"
-                    @keyup.esc="cancelEdit"
-                  />
-                </div>
-                <span v-else>{{ item.name }}</span>
-              </td>
-
-              <!-- Category -->
-              <td class="py-4 px-6 hidden sm:table-cell">
-                <AppStatusBadge
-                  :status="item.category"
-                  :label="
-                    item.category === 'Habilidad'
-                      ? 'Habilidad Técnica'
-                      : 'Sector Laboral'
-                  "
-                  :icon="
-                    item.category === 'Habilidad'
-                      ? 'psychology'
-                      : 'business_center'
-                  "
-                  :dot="false"
-                />
-              </td>
-
-              <!-- Registration Date -->
-              <td
-                class="py-4 px-6 text-on-surface-variant dark:text-slate-300 text-xs hidden md:table-cell font-mono"
-              >
-                {{ formatDate(item.createdAt) }}
-              </td>
-
-              <!-- Actions (Edit/Delete/Save/Cancel) -->
-              <td class="py-4 px-6 text-right">
-                <div
-                  v-if="editingId === item.id"
-                  class="flex items-center justify-end gap-2"
-                >
-                  <AppActionButton
-                    @click="handleSaveEdit(item.id)"
-                    :loading="isSavingEdit(item.id)"
-                    icon="done"
-                    spinner-size="xs"
-                    loading-text="Guardando..."
-                    label="Guardar"
-                    class="bg-secondary text-white hover:bg-[#005236] px-3 py-1.5 rounded-lg text-xs font-bold shadow-soft cursor-pointer"
-                    title="Guardar cambios"
-                  />
-                  <button
-                    @click="cancelEdit"
-                    class="bg-surface border border-outline-variant hover:bg-surface-container-high text-on-surface-variant dark:text-slate-300 transition px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-                    title="Cancelar edición"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-                <div v-else class="flex items-center justify-end gap-2">
-                  <button
-                    @click="startEdit(item)"
-                    class="text-primary hover:bg-primary/5 transition p-1.5 rounded-lg flex items-center cursor-pointer"
-                    title="Editar registro"
-                  >
-                    <span class="material-symbols-outlined text-sm">edit</span>
-                  </button>
-                  <button
-                    @click="handleDeleteItem(item)"
-                    class="text-rose-600 hover:bg-rose-50/50 transition p-1.5 rounded-lg flex items-center cursor-pointer"
-                    title="Eliminar registro"
-                  >
-                    <span class="material-symbols-outlined text-sm"
-                      >delete</span
-                    >
-                  </button>
-                </div>
-              </td>
+              <th class="py-3.5 px-6">Nombre de la Habilidad o Sector</th>
+              <th class="py-3.5 px-6 hidden sm:table-cell">Categoría</th>
+              <th class="py-3.5 px-6 hidden md:table-cell">
+                Fecha de Registro
+              </th>
+              <th class="py-3.5 px-6 text-right">Acciones</th>
             </tr>
-          </template>
-        </tbody>
-      </table>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/30 text-sm">
+            <!-- Skeleton Loading Rows -->
+            <template v-if="loading">
+              <tr v-for="i in 5" :key="i" class="animate-pulse">
+                <td class="py-4 px-6">
+                  <div
+                    class="h-4 w-40 bg-outline/20 rounded animate-pulse"
+                  ></div>
+                </td>
+                <td class="py-4 px-6 hidden sm:table-cell">
+                  <div
+                    class="h-5 w-20 bg-outline/20 rounded-full animate-pulse"
+                  ></div>
+                </td>
+                <td class="py-4 px-6 hidden md:table-cell font-mono">
+                  <div
+                    class="h-4 w-28 bg-outline/15 rounded animate-pulse"
+                  ></div>
+                </td>
+                <td class="py-4 px-6 text-right">
+                  <div class="flex justify-end gap-2">
+                    <div
+                      class="h-7 w-12 bg-outline/20 rounded-lg animate-pulse"
+                    ></div>
+                    <div
+                      class="h-7 w-12 bg-outline/20 rounded-lg animate-pulse"
+                    ></div>
+                  </div>
+                </td>
+              </tr>
+            </template>
+
+            <template v-else>
+              <tr v-if="paginatedItems.length === 0">
+                <td colspan="4" class="p-0">
+                  <AppEmptyState
+                    icon="inventory_2"
+                    title="Sin elementos registrados"
+                    description="No hay registros disponibles en esta categoría actualmente."
+                  />
+                </td>
+              </tr>
+              <tr
+                v-for="item in paginatedItems"
+                :key="item.id"
+                class="hover:bg-surface-container-low/10 transition-colors"
+              >
+                <!-- Name (and Inline Editing Field) -->
+                <td class="py-4 px-6 font-medium text-on-background">
+                  <div
+                    v-if="editingId === item.id"
+                    class="flex items-center gap-2 max-w-sm"
+                  >
+                    <input
+                      v-model="editingName"
+                      type="text"
+                      class="flex-grow min-w-0 bg-surface border border-primary focus:border-primary rounded-lg px-3 py-1.5 text-sm text-on-background outline-none transition"
+                      @keyup.enter="handleSaveEdit(item.id)"
+                      @keyup.esc="cancelEdit"
+                    />
+                  </div>
+                  <span v-else>{{ item.name }}</span>
+                </td>
+
+                <!-- Category -->
+                <td class="py-4 px-6 hidden sm:table-cell">
+                  <AppStatusBadge
+                    :status="item.category"
+                    :label="
+                      item.category === 'Habilidad'
+                        ? 'Habilidad Técnica'
+                        : 'Sector Laboral'
+                    "
+                    :icon="
+                      item.category === 'Habilidad'
+                        ? 'psychology'
+                        : 'business_center'
+                    "
+                    :dot="false"
+                  />
+                </td>
+
+                <!-- Registration Date -->
+                <td
+                  class="py-4 px-6 text-on-surface-variant dark:text-slate-300 text-xs hidden md:table-cell font-mono"
+                >
+                  {{ formatDate(item.createdAt) }}
+                </td>
+
+                <!-- Actions (Edit/Delete/Save/Cancel) -->
+                <td class="py-4 px-6 text-right">
+                  <div
+                    v-if="editingId === item.id"
+                    class="flex items-center justify-end gap-2"
+                  >
+                    <AppActionButton
+                      @click="handleSaveEdit(item.id)"
+                      :loading="isSavingEdit(item.id)"
+                      icon="done"
+                      spinner-size="xs"
+                      loading-text="Guardando..."
+                      label="Guardar"
+                      class="bg-secondary text-white hover:bg-[#005236] px-3 py-1.5 rounded-lg text-xs font-bold shadow-soft cursor-pointer"
+                      title="Guardar cambios"
+                    />
+                    <button
+                      @click="cancelEdit"
+                      class="bg-surface border border-outline-variant hover:bg-surface-container-high text-on-surface-variant dark:text-slate-300 transition px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                      title="Cancelar edición"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                  <div v-else class="flex items-center justify-end gap-2">
+                    <button
+                      @click="startEdit(item)"
+                      class="text-primary hover:bg-primary/5 transition p-1.5 rounded-lg flex items-center cursor-pointer"
+                      title="Editar registro"
+                    >
+                      <span class="material-symbols-outlined text-sm"
+                        >edit</span
+                      >
+                    </button>
+                    <button
+                      @click="handleDeleteItem(item)"
+                      class="text-rose-600 hover:bg-rose-50/50 transition p-1.5 rounded-lg flex items-center cursor-pointer"
+                      title="Eliminar registro"
+                    >
+                      <span class="material-symbols-outlined text-sm"
+                        >delete</span
+                      >
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
 
       <!-- Reusable AppPagination Component -->
       <div class="px-4 border-t border-outline-variant/60">

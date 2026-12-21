@@ -2,7 +2,9 @@
   <section
     class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 rounded-xl shadow-soft p-lg md:p-xl space-y-6"
   >
-    <div class="flex items-center gap-3 border-b border-surface-container pb-4">
+    <div
+      class="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-surface-container pb-4"
+    >
       <button
         type="button"
         @click="activeTab = 'posts'"
@@ -92,7 +94,7 @@
       </div>
 
       <!-- Filtro rápido de tipo de favorito -->
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           @click="favoriteSubTab = 'ALL'"

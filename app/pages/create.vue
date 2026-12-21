@@ -159,7 +159,7 @@
 
       <!-- Footer Actions -->
       <div
-        class="flex items-center justify-between border-t border-outline-variant/30 pt-4"
+        class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/30 pt-4"
       >
         <div class="flex gap-2">
           <!-- Add Image -->

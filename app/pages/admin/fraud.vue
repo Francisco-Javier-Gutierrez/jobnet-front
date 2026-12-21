@@ -1,10 +1,10 @@
 <template>
   <div
-    class="max-w-5xl mx-auto px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200 transition-colors duration-200"
+    class="max-w-5xl mx-auto px-4 sm:px-6 py-8 w-full bg-background dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-200 transition-colors duration-200"
   >
     <div class="mb-8">
       <h1
-        class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"
+        class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"
       >
         Reportes de Fraude (Administrador)
       </h1>

@@ -69,7 +69,7 @@
 
       <!-- Filtros por tipo de contenido -->
       <div
-        class="flex items-center gap-2 pt-2 border-t border-outline-variant/30"
+        class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/30"
       >
         <button
           type="button"
@@ -169,7 +169,7 @@
         "
         class="space-y-4"
       >
-        <div class="flex items-center justify-between px-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2
             class="text-sm font-bold uppercase tracking-wider text-on-surface-variant dark:text-slate-400 flex items-center gap-2"
           >
@@ -209,7 +209,7 @@
         "
         class="space-y-4"
       >
-        <div class="flex items-center justify-between px-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2
             class="text-sm font-bold uppercase tracking-wider text-on-surface-variant dark:text-slate-400 flex items-center gap-2"
           >

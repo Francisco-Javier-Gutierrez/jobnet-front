@@ -17,7 +17,7 @@
       class="bg-surface-container-lowest dark:bg-slate-900 dark:border-slate-800 border border-outline-variant/60 rounded-2xl overflow-hidden shadow-soft"
     >
       <div
-        class="p-6 border-b border-outline-variant/60 flex items-center justify-between bg-surface-container-low/20"
+        class="p-4 sm:p-6 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 bg-surface-container-low/20"
       >
         <h2 class="text-sm font-bold text-on-background">
           Solicitudes de verificación

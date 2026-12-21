@@ -28,7 +28,7 @@
 
       <!-- Content Area: Tabs / Split View -->
       <div
-        class="mt-4 flex-grow grid grid-cols-1 md:grid-cols-2 gap-6 overflow-hidden"
+        class="mt-4 flex-grow grid grid-cols-1 xl:grid-cols-2 gap-6 overflow-hidden"
       >
         <!-- Column 1: Details -->
         <div class="space-y-4 overflow-y-auto pr-2 pb-4">
@@ -183,20 +183,20 @@
             "
           >
             <div
-              class="flex items-center justify-between pb-2 mb-2 border-b border-outline-variant/40 flex-shrink-0"
+              class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-outline-variant/40 flex-shrink-0"
             >
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="material-symbols-outlined text-sky-500 text-base"
                   >forum</span
                 >
                 <span
-                  class="text-xs font-bold text-on-background dark:text-slate-200"
+                  class="text-xs font-bold text-on-background dark:text-slate-200 truncate"
                   >Chat con {{ selectedCandidate.name }}</span
                 >
               </div>
               <nuxt-link
                 :to="`/messages?jobId=${selectedCandidate.jobId}&candidateId=${selectedCandidate.id}`"
-                class="text-[11px] font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 flex items-center gap-1 transition hover:underline"
+                class="text-[11px] font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 flex items-center gap-1 transition hover:underline flex-shrink-0"
               >
                 <span>Abrir en Mensajería</span>
                 <span class="material-symbols-outlined text-xs"

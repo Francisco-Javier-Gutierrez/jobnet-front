@@ -42,7 +42,7 @@
         >
           Subir imagen (PNG, JPG, WEBP - Máx 5MB).
         </p>
-        <div class="flex items-center gap-2 mt-1">
+        <div class="flex flex-wrap items-center gap-2 mt-1">
           <button
             type="button"
             @click="triggerPhotoSelect"

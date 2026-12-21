@@ -92,7 +92,7 @@
           <!-- Modal Footer (Slot or Standard Action Buttons) -->
           <div
             v-if="$slots.footer"
-            class="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-outline-variant/60 dark:border-slate-800/80 bg-surface-container-low/60 dark:bg-slate-900/80 flex items-center justify-end gap-2.5 flex-shrink-0"
+            class="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-outline-variant/60 dark:border-slate-800/80 bg-surface-container-low/60 dark:bg-slate-900/80 flex flex-wrap items-center justify-end gap-2.5 flex-shrink-0"
           >
             <slot name="footer" />
           </div>

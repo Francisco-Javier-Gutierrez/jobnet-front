@@ -14,17 +14,17 @@
       <div
         class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 flex-shrink-0"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <div
-            class="w-10 h-10 rounded-xl bg-primary text-white font-extrabold flex items-center justify-center"
+            class="w-10 h-10 rounded-xl bg-primary text-white font-extrabold flex items-center justify-center flex-shrink-0"
           >
             {{ selectedCandidate.name.substring(0, 2).toUpperCase() }}
           </div>
-          <div>
+          <div class="min-w-0">
             <h3 class="text-sm font-bold text-on-background line-clamp-1">
               {{ selectedCandidate.name }}
             </h3>
-            <p class="text-[11px] text-primary font-semibold">
+            <p class="text-[11px] text-primary font-semibold truncate">
               {{ selectedCandidate.job }}
             </p>
           </div>
@@ -32,7 +32,7 @@
 
         <button
           @click="isMobileDetailModalOpen = false"
-          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500"
+          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 flex-shrink-0"
         >
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
@@ -120,9 +120,9 @@
         <!-- CV Preview Trigger -->
         <div
           v-if="selectedCandidate.cvUrl"
-          class="bg-surface-container-low dark:bg-slate-950 p-4 rounded-2xl border border-outline-variant/40 flex items-center justify-between"
+          class="bg-surface-container-low dark:bg-slate-950 p-4 rounded-2xl border border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-rose-500 text-2xl"
               >picture_as_pdf</span
             >
@@ -130,7 +130,7 @@
           </div>
           <button
             @click="openPdfViewer(selectedCandidate)"
-            class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl"
+            class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl w-full sm:w-auto justify-center"
           >
             Abrir CV PDF
           </button>
